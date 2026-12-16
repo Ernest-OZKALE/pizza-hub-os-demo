@@ -46,9 +46,12 @@ Les points suivants sont volontairement exclus du périmètre Scénario C et dev
 
 ## 3. Licences et propriété intellectuelle
 
-| Composant | Licence | Remarque |
+| Composant | Licence / Provenance | Remarque |
 |---|---|---|
 | Code projet (Node.js, HTML/JS/CSS, PHP WordPress) | **GNU GPL v2 ou ultérieure** (`GPL-2.0-or-later`) | Cohérent avec l'écosystème WordPress (extension + thème). Voir [LICENSE](../LICENSE). |
+| Captures d'écran réelles (`docs/screenshots/*.png`) | **Captures directes du projet** (servies aussi via `/demo-screens`) | Générées localement depuis l'application en mode démo Slice Up. Remplacent toutes les anciennes images générées de `public/assets/landing/` (supprimées). |
+| Aperçus de thèmes (`plugins/.../previews/`, `themes/.../previews/`) | **Aperçus d'interfaces du projet** | Utilisés par le sélecteur de thèmes WordPress. |
+| Visuels 3D & miniatures catalogue (`studio-3d/*.png`, `demo-images/*.jpg`) | **Visuels de prototype (sans certificat de licence banque d'images)** | Conservés uniquement pour ne pas casser les modules démontrés (Storefront 3D et catalogue démo Slice Up). Non revendiqués comme libres de droits tiers. |
 | Polices (`Plus Jakarta Sans`, `Barlow Condensed`, `JetBrains Mono`) | **SIL Open Font License 1.1** | Libres d'utilisation commerciale et open source. |
 | Dépendances npm (`express`, `socket.io`, `axios`, `dotenv`, `nodemailer`, `stripe`, `web-push`, `tailwindcss`) | **MIT / Apache-2.0 / BSD** | Installées via `npm install`, non vendues dans le dépôt. |
 
