@@ -1,0 +1,436 @@
+/* ============================================================================
+   PIZZA HUB OS — GLOBAL GPU 60FPS MOTION SYSTEM (motion-system.css)
+   Partagé par Borne (kiosk.html), App Mobile (app.html), Suivi (track.html),
+   Écran Retrait (pickup.html) et les 4 thèmes WordPress (pizza-hub-storefront).
+   Propriétés animées : transform & opacity uniquement (GPU composite 60fps).
+   ============================================================================ */
+
+:root {
+  --ph-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ph-ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --ph-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 1. FEEDBACK TACTILE UNIVERSEL (120ms, scale 0.96) */
+button:not(:disabled),
+a.ph-cta-btn,
+a.ph-btn-primary,
+[data-press],
+.ph-pressable,
+.btn-press,
+.btn-press-flat,
+.ph-card,
+.ph-opt-btn,
+.ph-mode-card,
+.ph-visual-card,
+.cat-pill,
+.tag-pill {
+  transition: transform 120ms var(--ph-ease-press), opacity 160ms ease, box-shadow 180ms ease, border-color 150ms ease, background-color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled):active,
+a.ph-cta-btn:active,
+a.ph-btn-primary:active,
+[data-press]:active,
+.ph-pressable:active,
+.btn-press:active,
+.btn-press-flat:active,
+.ph-card:not(.is-outofstock):active,
+.ph-opt-btn:active,
+.ph-mode-card:active,
+.ph-visual-card:active,
+.cat-pill:active,
+.tag-pill:active {
+  transform: scale(0.96) !important;
+}
+
+/* 2. TRANSITIONS DE VUES, MODALES & WIZARD */
+@keyframes ph-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes ph-modal-pop {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.96); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes ph-drawer-slide-in {
+  from { opacity: 0.4; transform: translate3d(100%, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes ph-screen-enter-up {
+  from { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes ph-step-slide-next {
+  from { opacity: 0; transform: translate3d(32px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes ph-step-slide-prev {
+  from { opacity: 0; transform: translate3d(-32px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes ph-line-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.ph-anim-backdrop { animation: ph-fade-in 220ms var(--ph-ease-out) both; }
+.ph-anim-modal    { animation: ph-modal-pop 320ms var(--ph-ease-out) both; will-change: transform, opacity; }
+.ph-anim-drawer   { animation: ph-drawer-slide-in 340ms var(--ph-ease-out) both; will-change: transform, opacity; }
+.ph-screen-enter  { animation: ph-screen-enter-up 360ms var(--ph-ease-out) both; will-change: transform, opacity; }
+.ph-step-next     { animation: ph-step-slide-next 280ms var(--ph-ease-out) both; will-change: transform, opacity; }
+.ph-step-prev     { animation: ph-step-slide-prev 280ms var(--ph-ease-out) both; will-change: transform, opacity; }
+.ph-line-enter    { animation: ph-line-enter 240ms var(--ph-ease-out) both; }
+.ph-line-exit {
+  opacity: 0 !important;
+  transform: translate3d(34px, 0, 0) scale(0.97) !important;
+  transition: transform 200ms var(--ph-ease-out), opacity 180ms ease !important;
+}
+
+/* 3. ATTRACT SCREEN KEN BURNS & HALO CTA PULSANT */
+@keyframes ph-ken-burns {
+  0%   { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.11) translate3d(-1.5%, -1%, 0); }
+}
+.ph-ken-burns-active {
+  animation: ph-ken-burns 9s linear forwards;
+  will-change: transform;
+}
+
+@keyframes ph-cta-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 12px 32px rgba(214, 40, 40, 0.38), 0 0 0 0 rgba(214, 40, 40, 0.45); }
+  50%      { transform: scale(1.025); box-shadow: 0 16px 38px rgba(214, 40, 40, 0.48), 0 0 0 14px rgba(214, 40, 40, 0); }
+}
+.ph-cta-pulse {
+  animation: ph-cta-pulse 2.2s var(--ph-ease-out) infinite;
+  will-change: transform;
+}
+
+/* 4. COCHE VERTE ANIMÉE (DESSIN SVG + POP) */
+@keyframes ph-check-circle-draw {
+  from { stroke-dashoffset: 166; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes ph-check-tick-draw {
+  from { stroke-dashoffset: 48; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes ph-check-badge-pop {
+  0%   { opacity: 0; transform: scale(0.4); }
+  65%  { opacity: 1; transform: scale(1.16); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.ph-svg-check-circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  animation: ph-check-circle-draw 520ms var(--ph-ease-out) forwards;
+}
+.ph-svg-check-tick {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: ph-check-tick-draw 340ms var(--ph-ease-out) 340ms forwards;
+}
+.ph-check-pop {
+  animation: ph-check-badge-pop 240ms var(--ph-ease-spring) both;
+}
+
+/* 5. PANIER : FLY-TO-CART, REBOND & COMPTEUR DE PRIX ANIMÉ */
+.ph-motion-fly-dot {
+  position: fixed;
+  z-index: 99999;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 3px solid var(--brand-primary, #D62828);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  will-change: transform, opacity;
+  background: var(--brand-primary, #D62828);
+}
+.ph-motion-fly-dot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@keyframes ph-spring-bump {
+  0%   { transform: scale(1); }
+  32%  { transform: scale(1.2); }
+  60%  { transform: scale(0.93); }
+  85%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.ph-spring-bump {
+  animation: ph-spring-bump 420ms var(--ph-ease-spring);
+}
+
+@keyframes ph-price-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+.ph-price-pop {
+  display: inline-block;
+  animation: ph-price-pop 300ms var(--ph-ease-spring);
+}
+
+@keyframes ph-order-num-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.055); }
+}
+.ph-order-num-pulse {
+  display: inline-block;
+  animation: ph-order-num-breathe 2.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* 6. SKELETON LOADERS GPU (SHIMMER PAR TRANSFORM) */
+.ph-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #E5E7EB;
+  border-radius: 10px;
+}
+.ph-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.62) 50%, transparent 100%);
+  animation: ph-shimmer 1.35s linear infinite;
+  will-change: transform;
+}
+html[data-theme="dark"] .ph-skeleton,
+body.skin-dark-atelier .ph-skeleton {
+  background: #23232B;
+}
+html[data-theme="dark"] .ph-skeleton::after,
+body.skin-dark-atelier .ph-skeleton::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+}
+@keyframes ph-shimmer {
+  0%   { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(100%, 0, 0); }
+}
+
+.ph-skel-card {
+  background: #FFFFFF;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #ECECEF;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html[data-theme="dark"] .ph-skel-card {
+  background: #18181D;
+  border-color: #2A2A35;
+}
+
+/* 7. TOASTS NON-BLOQUANTS AVEC BARRE DE PROGRESSION */
+.ph-motion-toast-host {
+  position: fixed;
+  z-index: 99990;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  width: min(440px, calc(100vw - 24px));
+}
+.ph-motion-toast {
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  width: 100%;
+  background: #111827;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 11px 14px 14px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  transform: translate3d(0, -18px, 0) scale(0.96);
+  transition: transform 280ms var(--ph-ease-out), opacity 220ms ease;
+}
+.ph-motion-toast.is-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.ph-motion-toast.is-error { background: #991B1B; }
+.ph-motion-toast.is-success { background: #111827; }
+.ph-motion-toast-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.ph-motion-toast-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3.5px;
+  background: var(--brand-primary, #D62828);
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+.ph-motion-toast.is-success .ph-motion-toast-progress { background: #22C55E; }
+.ph-motion-toast.is-error .ph-motion-toast-progress   { background: #FCA5A5; }
+@keyframes ph-toast-bar {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+/* 8. ÉCRAN RETRAIT & SUIVI : ANIMATION PASSAGE "PRÊT AU COMPTOIR" */
+@keyframes ph-ready-callout-pop {
+  0%   { opacity: 0; transform: scale(0.76) translate3d(0, 26px, 0); }
+  58%  { opacity: 1; transform: scale(1.06) translate3d(0, -4px, 0); }
+  80%  { transform: scale(0.98) translate3d(0, 0, 0); }
+  100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+@keyframes ph-ready-card-flash {
+  0%   { transform: scale(0.92); opacity: 0.3; }
+  35%  { transform: scale(1.07); opacity: 1; }
+  65%  { transform: scale(0.98); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ph-pickup-halo {
+  0%   { transform: scale(0.86); box-shadow: 0 0 0 0 rgba(242, 183, 5, 0.85), 0 0 28px rgba(242, 183, 5, 0.7); }
+  12%  { transform: scale(1.07); box-shadow: 0 0 0 14px rgba(242, 183, 5, 0.35), 0 0 46px rgba(242, 183, 5, 0.85); }
+  26%  { transform: scale(1.01); box-shadow: 0 0 0 22px rgba(242, 183, 5, 0), 0 0 26px rgba(242, 183, 5, 0.55); }
+  45%  { transform: scale(1.045); box-shadow: 0 0 0 12px rgba(242, 183, 5, 0.3), 0 0 42px rgba(242, 183, 5, 0.75); }
+  68%  { transform: scale(1); box-shadow: 0 0 0 22px rgba(242, 183, 5, 0), 0 0 24px rgba(242, 183, 5, 0.45); }
+  85%  { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(242, 183, 5, 0.22), 0 0 32px rgba(242, 183, 5, 0.5); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(242, 183, 5, 0), 0 0 0 rgba(242, 183, 5, 0); }
+}
+.ph-ready-callout-enter {
+  animation: ph-ready-callout-pop 480ms var(--ph-ease-spring) both;
+  will-change: transform, opacity;
+}
+.ph-ready-flash-card {
+  animation: ph-ready-card-flash 650ms var(--ph-ease-spring) both;
+  will-change: transform, opacity;
+}
+.ph-pickup-halo-5s {
+  animation: ph-pickup-halo 5s var(--ph-ease-out) both;
+  will-change: transform;
+}
+
+/* 9. BOTTOM SHEET MOBILE & BARRE PANIER FLOTTANTE (app.html) */
+@keyframes ph-sheet-up {
+  from { opacity: 0.4; transform: translate3d(0, 100%, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes ph-float-bar-in {
+  0%   { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.92); }
+  65%  { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.02); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.ph-bottom-sheet {
+  animation: ph-sheet-up 320ms var(--ph-ease-out) both;
+  will-change: transform, opacity;
+}
+.ph-sheet-handle {
+  width: 42px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.35);
+  margin: 8px auto 2px;
+  flex-shrink: 0;
+}
+.ph-float-bar-enter {
+  animation: ph-float-bar-in 380ms var(--ph-ease-spring) both;
+  will-change: transform, opacity;
+}
+
+/* 10. CAISSE POS : SURLIGNAGE DERNIÈRE LIGNE & BANDEAU CONFIRMATION */
+@keyframes ph-pos-line-flash {
+  0%   { transform: scale(0.97); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.55); background-color: #DCFCE7; }
+  55%  { transform: scale(1.015); box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25); background-color: #ECFDF5; }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+}
+.ph-pos-line-flash {
+  animation: ph-pos-line-flash 750ms var(--ph-ease-out) both;
+  will-change: transform;
+}
+.ph-pos-banner-in {
+  animation: ph-float-bar-in 320ms var(--ph-ease-spring) both;
+  will-change: transform, opacity;
+}
+
+/* 11. KDS CUISINE : PULSE RETARD > 15 MIN & SORTIE FLUIDE TICKET */
+@keyframes ph-kds-urgent-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65), 4px 4px 0px #DC2626; }
+  50%      { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0), 4px 4px 0px #DC2626; }
+}
+.ph-kds-urgent-pulse {
+  animation: ph-kds-urgent-pulse 1.5s ease-in-out infinite;
+  will-change: transform;
+}
+.ph-kds-card-exit {
+  opacity: 0 !important;
+  transform: translate3d(44px, -6px, 0) scale(0.95) !important;
+  transition: transform 220ms var(--ph-ease-out), opacity 200ms ease !important;
+  pointer-events: none !important;
+}
+
+/* 12. SUIVI COMMANDE : STEPPER ACTIF PULSANT */
+@keyframes ph-step-ring-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(214, 40, 40, 0.45); }
+  50%      { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(214, 40, 40, 0); }
+}
+.ph-step-active-pulse {
+  animation: ph-step-ring-pulse 2s var(--ph-ease-out) infinite;
+  will-change: transform;
+}
+
+/* 13. SITE WEB (4 SKINS) : SKELETON IMAGE LOADING PROGRESSIF */
+.ph-media-loading {
+  position: relative;
+  overflow: hidden;
+}
+.ph-media-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  animation: ph-shimmer 1.3s linear infinite;
+  will-change: transform;
+}
+body.skin-dark-atelier .ph-media-loading::after,
+html[data-theme="dark"] .ph-media-loading::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.14) 50%, transparent 100%);
+}
+.ph-media-loading > img {
+  opacity: 0;
+  transition: opacity 280ms var(--ph-ease-out);
+}
+.ph-media-ready > img {
+  opacity: 1;
+}
+
+/* RESPECT ACCESSIBILITÉ PREFERS-REDUCED-MOTION */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

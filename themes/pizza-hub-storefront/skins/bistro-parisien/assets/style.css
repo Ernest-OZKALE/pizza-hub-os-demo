@@ -1,0 +1,160 @@
+/* ===================================================================
+   BISTRO PARISIEN — REFINED FRENCH BRASSERIE STYLE
+   =================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background-color: var(--ph-bg, #F7F4EE);
+    color: var(--ph-text, #1F2421);
+    font-family: var(--ph-font-body, 'DM Sans', sans-serif);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+.bp-container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+.bp-topbar { background: #143628; color: #F7F4EE; font-size: 11px; letter-spacing: 0.14em; padding: 7px 0; }
+.bp-topbar-inner { display: flex; justify-content: space-between; }
+
+.bp-header { background: #F7F4EE; border-bottom: 1px solid #D8CFBC; position: sticky; top: 0; z-index: 90; }
+.bp-header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+.bp-logo { display: flex; flex-direction: column; }
+.bp-logo-sub { font-size: 10px; letter-spacing: 0.2em; color: #B89352; font-weight: 700; text-transform: uppercase; }
+.bp-logo-title { font-family: var(--ph-font-heading, 'Cormorant Garamond', serif); font-size: 30px; font-weight: 700; color: #143628; }
+
+.bp-nav { display: flex; gap: 28px; }
+.bp-nav a { font-size: 14px; font-weight: 600; color: #1F2421; transition: color 0.15s ease; }
+.bp-nav a:hover { color: #B89352; }
+
+.bp-header-actions { display: flex; align-items: center; gap: 14px; }
+.bp-btn {
+    font-family: var(--ph-font-body, 'DM Sans', sans-serif);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: var(--ph-btn-radius, 4px);
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.bp-btn-primary { background: #143628; color: #F7F4EE; border: 1px solid #143628; }
+.bp-btn-primary:hover { background: #0E251C; transform: translateY(-1px); }
+.bp-btn-outline { background: transparent; color: #143628; border: 1px solid #143628; }
+.bp-btn-outline:hover { background: #143628; color: #F7F4EE; }
+.bp-btn:active { transform: scale(0.97); }
+
+.bp-cart-btn {
+    background: #FFFFFF;
+    border: 1px solid #D8CFBC;
+    padding: 9px 14px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.bp-cart-count { background: #B89352; color: #FFFFFF; font-size: 11px; padding: 2px 6px; border-radius: 999px; }
+
+/* HERO */
+.bp-hero { padding: 48px 0; border-bottom: 1px solid #D8CFBC; }
+.bp-hero-frame {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 40px;
+    align-items: center;
+    background: #FFFFFF;
+    border: 1px solid #D8CFBC;
+    border-radius: 8px;
+    padding: 44px;
+    box-shadow: 0 8px 24px rgba(20, 54, 40, 0.05);
+}
+.bp-eyebrow { font-size: 11px; letter-spacing: 0.18em; color: #B89352; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; display: block; }
+.bp-hero-title { font-family: var(--ph-font-heading, 'Cormorant Garamond', serif); font-size: clamp(36px, 4.5vw, 54px); line-height: 1.1; margin-bottom: 16px; color: #143628; }
+.bp-hero-lead { font-size: 16px; color: #5C6460; margin-bottom: 26px; line-height: 1.6; }
+.bp-hero-actions { display: flex; gap: 14px; }
+.bp-hero-img-wrap { border-radius: 6px; overflow: hidden; border: 1px solid #D8CFBC; aspect-ratio: 4/3; }
+.bp-hero-img { width: 100%; height: 100%; object-fit: cover; }
+
+/* BARRE CATÉGORIES */
+.bp-cat-bar { background: #F7F4EE; border-bottom: 1px solid #D8CFBC; position: sticky; top: 80px; z-index: 80; padding: 12px 0; }
+.bp-cat-track { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+.bp-cat-btn {
+    background: #FFFFFF;
+    border: 1px solid #D8CFBC;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.bp-cat-btn:hover { border-color: #B89352; }
+.bp-cat-btn.is-active { background: #143628; color: #F7F4EE; border-color: #143628; }
+.bp-cat-badge { font-size: 11px; opacity: 0.8; }
+
+/* CARTES BISTRO */
+.bp-sec { padding: 48px 0; }
+.bp-cat-head { text-align: center; margin-bottom: 30px; }
+.bp-cat-title { font-family: var(--ph-font-heading, 'Cormorant Garamond', serif); font-size: 32px; color: #143628; }
+.bp-cat-sub { font-size: 14px; color: #5C6460; margin-top: 4px; font-style: italic; }
+
+.bp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+.bp-card {
+    background: #FFFFFF;
+    border: 1px solid #D8CFBC;
+    border-radius: var(--ph-radius, 6px);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    display: flex;
+    flex-direction: column;
+}
+@media (hover: hover) and (pointer: fine) {
+    .bp-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20, 54, 40, 0.08); border-color: #B89352; }
+}
+.bp-card:active { transform: scale(0.98); }
+.bp-card.is-oos { opacity: 0.55; }
+.bp-card-img-wrap { aspect-ratio: 16/9; overflow: hidden; background: #EFE9DC; }
+.bp-card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.bp-card:hover .bp-card-img-wrap img { transform: scale(1.04); }
+
+.bp-card-body { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
+.bp-card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.bp-card-title { font-family: var(--ph-font-heading, 'Cormorant Garamond', serif); font-size: 20px; font-weight: 700; color: #143628; }
+.bp-card-price { font-family: var(--ph-font-heading, 'Cormorant Garamond', serif); font-size: 20px; font-weight: 700; color: #B89352; }
+.bp-card-desc { font-size: 13.5px; color: #5C6460; line-height: 1.5; margin-bottom: 16px; flex-grow: 1; }
+.bp-card-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #EFE9DC; padding-top: 12px; }
+.bp-card-badge { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #143628; font-weight: 700; }
+.bp-btn-add { background: transparent; border: 1px solid #143628; color: #143628; padding: 6px 14px; border-radius: 4px; font-weight: 600; font-size: 13px; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.bp-btn-add:hover { background: #143628; color: #F7F4EE; }
+
+/* FOOTER */
+.bp-footer { background: #143628; color: #F7F4EE; padding: 50px 0 24px; margin-top: 60px; }
+.bp-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; margin-bottom: 30px; }
+.bp-footer-lead { font-size: 14px; color: #B4C4BC; max-width: 400px; margin-top: 8px; }
+.bp-footer-heading { font-size: 16px; margin-bottom: 10px; color: #B89352; }
+.bp-footer-bottom { border-top: 1px solid rgba(247, 244, 238, 0.15); padding-top: 20px; display: flex; justify-content: space-between; font-size: 12.5px; color: #8FA499; }
+.bp-mobile-cart-bar { display: none; position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 95; }
+.bp-mobile-cart-btn { width: 100%; display: flex; justify-content: space-between; background: #143628; color: #F7F4EE; border: 1px solid #B89352; border-radius: 6px; padding: 14px 20px; font-weight: 700; font-size: 15px; cursor: pointer; }
+
+@media (max-width: 768px) {
+    .bp-nav { display: none; }
+    .bp-hero-frame { grid-template-columns: 1fr; padding: 24px; }
+    .bp-mobile-cart-bar { display: block; }
+}
+
+/* Mobile-Native & Accessibility Foundation */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"] { touch-action: manipulation; }
+@media (pointer: coarse) { input, select, textarea { font-size: 16px; } }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--ph-primary, currentColor); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

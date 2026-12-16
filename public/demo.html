@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Démo guidée multi-écrans : Pizza Hub OS</title>
+  <meta name="description" content="Testez en direct le parcours complet Pizza Hub OS sur le bac à sable officiel : Borne tactile, Caisse POS multi-TVA, Cuisine KDS trois colonnes, Retrait salle, TV 4K et Table QR.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="canonical" href="https://pizza.nodecore.dev/demo">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Pizza Hub OS">
+  <meta property="og:title" content="Démo guidée en direct : Pizza Hub OS">
+  <meta property="og:description" content="Passez une commande sur la borne, encaissez en caisse POS, pilotez la cuisson sur le KDS trois colonnes et observez le suivi client en temps réel.">
+  <meta property="og:url" content="https://pizza.nodecore.dev/demo">
+  <meta property="og:image" content="https://pizza.nodecore.dev/assets/landing/pos-counter-live.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css?v=1203">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <style>
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-panel: #FCF7F6;
+      --bg-stage: #F6ECEA;
+      --ink: #271917;
+      --ink-secondary: #5E4A47;
+      --ink-muted: #7A6360;
+      --border-hairline: rgba(58, 28, 22, 0.11);
+      --border-strong: rgba(58, 28, 22, 0.22);
+      --accent: #BC241A;
+      --accent-hover: #9F1C13;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html {
+      height: 100%;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-color: rgba(24, 24, 27, 0.2) transparent;
+      scrollbar-width: thin;
+    }
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: var(--bg-stage);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.024em;
+      text-wrap: balance;
+    }
+    a:focus-visible, button:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+    a, button, select { touch-action: manipulation; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hairline { border-color: var(--border-hairline); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      transition: background-color 150ms ease, transform 130ms var(--ease-out);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-ink {
+      background: var(--ink);
+      color: #FFFFFF;
+      transition: background-color 150ms ease, transform 130ms var(--ease-out);
+    }
+    .btn-ink:hover { background: #27272A; }
+    .btn-ink:active { transform: scale(0.97); }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1px solid rgba(24, 24, 27, 0.14);
+      transition: background-color 150ms ease, border-color 150ms ease, transform 130ms var(--ease-out);
+    }
+    .btn-outline:hover { background: #F4F4F5; border-color: rgba(24, 24, 27, 0.26); }
+    .btn-outline:active { transform: scale(0.97); }
+    .btn-outline:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .step-tab {
+      color: var(--ink-secondary);
+      border: 1px solid transparent;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 130ms var(--ease-out);
+    }
+    .step-tab:hover {
+      color: var(--ink);
+      background: #F4F4F5;
+    }
+    .step-tab[aria-selected="true"] {
+      color: #FFFFFF;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .step-tab:active { transform: scale(0.98); }
+
+    .demo-progress-fill {
+      transition: width 360ms var(--ease-out);
+    }
+
+    .demo-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100svh;
+    }
+    .demo-workspace {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .demo-rail {
+      width: 344px;
+      flex: 0 0 344px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-hairline);
+      overflow-y: auto;
+      transition: width 240ms var(--ease-out), flex-basis 240ms var(--ease-out), opacity 200ms ease;
+    }
+    .demo-rail.is-collapsed {
+      width: 0;
+      flex-basis: 0;
+      border-right-width: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .demo-stage {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      background: var(--bg-stage);
+    }
+    .demo-frames-grid {
+      flex: 1 1 auto;
+      min-height: 540px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .demo-frames-grid.is-split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .device-frame {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+      background: #FFFFFF;
+      border: 1px solid rgba(24, 24, 27, 0.11);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 46px -20px rgba(24, 24, 27, 0.14);
+    }
+    .device-frame.hidden,
+    .demo-frames-grid:not(.is-split) #demo-pane-secondary {
+      display: none !important;
+    }
+    .device-iframe-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 490px;
+      background: #FFFFFF;
+    }
+    .device-iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #FFFFFF;
+    }
+    .device-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      z-index: 5;
+      transition: opacity 220ms ease;
+    }
+    .device-loader.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .loader-bar {
+      width: 140px;
+      height: 3px;
+      border-radius: 3px;
+      background: #E4E4E7;
+      overflow: hidden;
+    }
+    .loader-bar-inner {
+      width: 45%;
+      height: 100%;
+      background: var(--accent);
+      animation: demoSlide 1.1s var(--ease-out) infinite;
+    }
+    @keyframes demoSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
+    @media (min-width: 1024px) {
+      .demo-shell { height: 100svh; overflow: hidden; }
+      .demo-workspace { overflow: hidden; }
+      .demo-frames-grid, .device-frame, .device-iframe-wrap { min-height: 0; }
+    }
+    @media (max-width: 1023px) {
+      .demo-workspace { flex-direction: column; }
+      .demo-rail {
+        width: 100%;
+        flex: 0 0 auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-hairline);
+        max-height: none;
+      }
+      .demo-rail.is-collapsed { display: none; }
+      .demo-frames-grid.is-split { grid-template-columns: 1fr; }
+      .device-frame { min-height: 640px; }
+      .device-iframe-wrap { min-height: 590px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="demo-shell">
+    <!-- BARRE STUDIO EN-TÊTE -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b hairline shrink-0">
+      <div class="px-4 sm:px-5 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <a href="/" class="inline-flex items-center gap-2 shrink-0" aria-label="Accueil Pizza Hub OS">
+            <span class="w-8 h-8 rounded-lg bg-[#B91C1C] text-white flex items-center justify-center" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+            </span>
+            <span class="font-display font-semibold text-sm sm:text-base text-[#18181B] hidden sm:inline">Pizza Hub OS</span>
+          </a>
+          <span class="h-5 w-px bg-[rgba(24,24,27,0.12)] hidden sm:inline-block" aria-hidden="true"></span>
+          <a href="/" class="inline-flex items-center px-2.5 sm:px-3 min-h-[36px] rounded-lg btn-outline text-xs font-medium shrink-0">
+            <span class="hidden sm:inline">Retour au site</span>
+            <span class="sm:hidden">Retour</span>
+          </a>
+        </div>
+
+        <!-- SÉLECTEUR DE POSTES (DESKTOP) -->
+        <nav id="demo-step-tabs" class="hidden xl:flex items-center gap-1" role="tablist" aria-label="Postes de la démonstration">
+          <button type="button" role="tab" data-demo-step="kiosk" aria-selected="true" class="step-tab px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Borne salle</button>
+          <button type="button" role="tab" data-demo-step="pos" aria-selected="false" class="step-tab px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Caisse POS</button>
+          <button type="button" role="tab" data-demo-step="kds" aria-selected="false" class="step-tab px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Cuisine KDS</button>
+          <button type="button" role="tab" data-demo-step="pickup" aria-selected="false" class="step-tab px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Retrait et suivi</button>
+          <button type="button" role="tab" data-demo-step="tv_table" aria-selected="false" class="step-tab px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">TV 4K et Table QR</button>
+        </nav>
+
+        <!-- ACTIONS VUE & ESSAI -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="hidden lg:inline-flex items-center bg-[#F4F4F5] border hairline rounded-lg p-0.5" role="group" aria-label="Mode d'affichage des écrans">
+            <button type="button" id="demo-view-single" class="px-2.5 py-1.5 rounded-md bg-white text-[#18181B] text-xs font-medium shadow-2xs cursor-pointer">Écran unique</button>
+            <button type="button" id="demo-view-split" class="px-2.5 py-1.5 rounded-md text-[#52525B] text-xs font-medium cursor-pointer">Vue synchronisée</button>
+          </div>
+          <button type="button" id="demo-toggle-rail" class="px-2.5 sm:px-3 min-h-[36px] rounded-lg btn-outline text-xs font-medium cursor-pointer whitespace-nowrap" aria-expanded="true" aria-controls="demo-guide-rail" aria-label="Masquer ou afficher le guide">
+            <span id="demo-toggle-rail-desktop" class="hidden sm:inline">Masquer le guide</span>
+            <span id="demo-toggle-rail-mobile" class="sm:hidden">Guide</span>
+          </button>
+          <a href="/#demo" class="px-3 sm:px-3.5 min-h-[36px] inline-flex items-center rounded-lg btn-primary text-xs font-medium whitespace-nowrap">
+            Essai 14 jours
+          </a>
+        </div>
+      </div>
+
+      <!-- SÉLECTEUR DE POSTES COMPACT (TABLETTE & MOBILE) -->
+      <div class="xl:hidden border-t hairline px-4 py-2 overflow-x-auto bg-[#F8F9FA]">
+        <div id="demo-step-tabs-mobile" class="flex items-center gap-1.5 min-w-max" role="tablist" aria-label="Postes de la démonstration">
+          <button type="button" role="tab" data-demo-step="kiosk" aria-selected="true" class="step-tab px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">Borne salle</button>
+          <button type="button" role="tab" data-demo-step="pos" aria-selected="false" class="step-tab px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">Caisse POS</button>
+          <button type="button" role="tab" data-demo-step="kds" aria-selected="false" class="step-tab px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">Cuisine KDS</button>
+          <button type="button" role="tab" data-demo-step="pickup" aria-selected="false" class="step-tab px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">Retrait et suivi</button>
+          <button type="button" role="tab" data-demo-step="tv_table" aria-selected="false" class="step-tab px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">TV 4K et Table QR</button>
+        </div>
+      </div>
+
+      <!-- BARRE DE PROGRESSION FINE -->
+      <div class="h-[2px] w-full bg-[#E4E4E7]" role="progressbar" aria-label="Avancement du parcours guidé" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" id="demo-progress-bar">
+        <div id="demo-progress-fill" class="h-full bg-[#B91C1C] demo-progress-fill" style="width: 20%"></div>
+      </div>
+    </header>
+
+    <!-- ESPACE DE TRAVAIL PRINCIPAL -->
+    <main class="demo-workspace">
+      <!-- COLONNE GAUCHE : GUIDE INTERACTIF & ACTIVITÉ LIVE -->
+      <aside id="demo-guide-rail" class="demo-rail flex flex-col justify-between">
+        <div class="p-5 space-y-6">
+          <!-- ÉTAT ERREUR BOOTSTRAP (MASQUÉ PAR DÉFAUT) -->
+          <div id="demo-error-banner" class="hidden rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-4 space-y-2.5">
+            <div class="text-xs font-semibold text-[#991B1B]">Environnement de démonstration indisponible</div>
+            <p id="demo-error-text" class="text-xs text-[#7F1D1D] leading-relaxed"></p>
+            <button type="button" id="demo-retry-btn" class="px-3 py-2 rounded-lg btn-outline text-xs font-medium cursor-pointer">Réessayer la connexion</button>
+          </div>
+
+          <!-- CONSIGNE DU POSTE ACTIF -->
+          <section class="space-y-3" aria-live="polite">
+            <div class="flex items-center justify-between gap-2 text-xs text-[#71717A] tabular-nums">
+              <span id="demo-tenant-label">Bac à sable officiel</span>
+              <span id="demo-step-counter">Poste 1 sur 5</span>
+            </div>
+            <h1 id="demo-step-title" class="font-display text-xl text-[#18181B] leading-snug">
+              Prise de commande sur la borne tactile
+            </h1>
+            <p id="demo-step-desc" class="text-sm text-[#5E4A47] leading-relaxed">
+              Composez une commande directement sur l'écran de droite comme un client en salle, puis choisissez le paiement au comptoir pour observer le passage en caisse.
+            </p>
+            <div class="rounded-xl bg-white border hairline p-3 text-xs text-[#5E4A47] leading-relaxed">
+              Accès démo restreint : les paramètres, clôtures Z, export FEC et configurations TPE sont verrouillés côté serveur.
+            </div>
+          </section>
+
+          <!-- POINTS À TESTER SUR CE POSTE -->
+          <section class="border-t hairline pt-4 space-y-2.5">
+            <h2 class="text-xs font-semibold text-[#18181B]">Actions à tester sur cet écran</h2>
+            <ul id="demo-step-actions" class="space-y-2 text-xs text-[#52525B] leading-relaxed"></ul>
+          </section>
+
+          <!-- RACCOURCI COMMANDE TEST (BORNE) & RAPPEL PIN SI ACTIF -->
+          <section id="demo-helper-box" class="border-t hairline pt-4 space-y-3">
+            <div id="demo-quick-order-block" class="space-y-2.5">
+              <div class="text-xs font-medium text-[#18181B]">Gagner du temps sur le parcours</div>
+              <p class="text-xs text-[#52525B] leading-relaxed">
+                Envoyez une commande borne en attente de paiement directement dans la caisse POS pour vérifier la synchronisation instantanée.
+              </p>
+              <button type="button" id="demo-send-sample-btn" class="w-full min-h-[44px] px-4 py-2.5 rounded-xl btn-primary text-xs font-medium cursor-pointer">
+                Créer une commande borne de test
+              </button>
+              <div id="demo-sample-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
+            </div>
+
+            <div id="demo-pin-hint-box" class="hidden rounded-xl bg-white border hairline p-3.5 text-xs text-[#52525B] space-y-1">
+              <div class="font-semibold text-[#18181B]">Code PIN équipier démo</div>
+              <p>Si la caisse demande un code d'accès sur ce bac à sable, saisissez <strong id="demo-pin-code" class="font-mono text-[#18181B]">1234</strong>.</p>
+            </div>
+
+            <div id="demo-track-shortcut-box" class="hidden rounded-xl bg-white border hairline p-3.5 space-y-2">
+              <div class="text-xs font-semibold text-[#18181B]">Commande suivie dans cette session</div>
+              <div id="demo-tracked-meta" class="text-xs text-[#52525B] tabular-nums"></div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="demo-open-tracked-in-pane" class="px-3 py-2 rounded-lg btn-ink text-xs font-medium cursor-pointer">Afficher son suivi mobile</button>
+                <a id="demo-tracked-ext-link" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg btn-outline text-xs font-medium">Ouvrir dans un onglet</a>
+              </div>
+            </div>
+          </section>
+
+          <!-- JOURNAL TEMPS RÉEL DU BAC À SABLE -->
+          <section class="border-t hairline pt-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold text-[#18181B]">Activité synchronisée</h2>
+              <span id="demo-sync-state" class="text-[11px] font-medium text-[#71717A]">Connexion...</span>
+            </div>
+            <div id="demo-event-feed" class="space-y-2 text-xs">
+              <div class="rounded-xl bg-white border hairline p-3 text-[#71717A] leading-relaxed">
+                Les commandes passées, encaissées et cuites pendant votre test s'affichent ici en direct.
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PIED DE NAVIGATION DU GUIDE -->
+        <div class="p-4 border-t hairline bg-white space-y-2.5 shrink-0">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="demo-prev-btn" class="min-h-[44px] px-3 py-2 rounded-xl btn-outline text-xs font-medium cursor-pointer" disabled>
+              Poste précédent
+            </button>
+            <button type="button" id="demo-next-btn" class="min-h-[44px] px-3 py-2 rounded-xl btn-ink text-xs font-medium cursor-pointer">
+              Poste suivant
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs text-[#5E4A47] pt-1">
+            <a href="/tv-studio" class="underline hover:text-[#BC241A]">Studio Menus 4K</a>
+            <a href="/#tarifs" class="underline hover:text-[#BC241A]">Tarifs</a>
+            <a href="/guides" class="underline hover:text-[#BC241A]">Guides</a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- SCÈNE LIVE MULTI-ÉCRANS -->
+      <section class="demo-stage" aria-label="Aperçu interactif des écrans Pizza Hub OS">
+        <div id="demo-frames-grid" class="demo-frames-grid">
+          <!-- ÉCRAN PRINCIPAL -->
+          <div class="device-frame" id="demo-pane-primary">
+            <div class="h-11 px-3.5 bg-white border-b hairline flex items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <label for="demo-select-primary" class="sr-only">Choisir l'écran principal</label>
+                <select id="demo-select-primary" class="text-xs font-semibold text-[#18181B] bg-transparent pr-2 py-1 rounded-md cursor-pointer focus:bg-[#F4F4F5]">
+                  <option value="kiosk">Borne tactile salle</option>
+                  <option value="pos">Caisse POS Pro</option>
+                  <option value="kds">Cuisine KDS 3 colonnes</option>
+                  <option value="pickup">Écran Retrait salle</option>
+                  <option value="track">Suivi commande client</option>
+                  <option value="tv">TV Menu Board 4K</option>
+                  <option value="table">App Table QR (Table 4)</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="demo-reload-primary" class="px-2.5 py-1.5 rounded-lg btn-outline text-xs font-medium cursor-pointer" title="Recharger cet écran">
+                  Recharger
+                </button>
+                <a id="demo-ext-primary" href="/demo/borne" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg btn-outline text-xs font-medium">
+                  Plein écran
+                </a>
+              </div>
+            </div>
+            <div class="device-iframe-wrap">
+              <div id="demo-loader-primary" class="device-loader">
+                <div class="text-xs font-medium text-[#52525B]">Chargement de l'écran en direct...</div>
+                <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+              </div>
+              <iframe id="demo-iframe-primary" class="device-iframe" title="Écran principal de démonstration Pizza Hub OS" allow="autoplay; fullscreen"></iframe>
+            </div>
+          </div>
+
+          <!-- ÉCRAN SECONDAIRE (VUE SYNCHRONISÉE CÔTE À CÔTE) -->
+          <div class="device-frame hidden" id="demo-pane-secondary">
+            <div class="h-11 px-3.5 bg-white border-b hairline flex items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <label for="demo-select-secondary" class="sr-only">Choisir l'écran synchronisé</label>
+                <select id="demo-select-secondary" class="text-xs font-semibold text-[#18181B] bg-transparent pr-2 py-1 rounded-md cursor-pointer focus:bg-[#F4F4F5]">
+                  <option value="pos">Caisse POS Pro</option>
+                  <option value="kds">Cuisine KDS 3 colonnes</option>
+                  <option value="pickup">Écran Retrait salle</option>
+                  <option value="track">Suivi commande client</option>
+                  <option value="kiosk">Borne tactile salle</option>
+                  <option value="tv">TV Menu Board 4K</option>
+                  <option value="table">App Table QR (Table 4)</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="demo-reload-secondary" class="px-2.5 py-1.5 rounded-lg btn-outline text-xs font-medium cursor-pointer" title="Recharger l'écran synchronisé">
+                  Recharger
+                </button>
+                <a id="demo-ext-secondary" href="/demo/pos" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg btn-outline text-xs font-medium">
+                  Plein écran
+                </a>
+              </div>
+            </div>
+            <div class="device-iframe-wrap">
+              <div id="demo-loader-secondary" class="device-loader">
+                <div class="text-xs font-medium text-[#52525B]">Chargement de l'écran synchronisé...</div>
+                <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+              </div>
+              <iframe id="demo-iframe-secondary" class="device-iframe" title="Écran secondaire synchronisé Pizza Hub OS" allow="autoplay; fullscreen"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/js/cookie-consent.js?v=1203"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/assets/js/demo-app.js?v=1203"></script>
+</body>
+</html>

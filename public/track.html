@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title data-wl-title-suffix=" — Suivi de Commande">Suivi de Commande</title>
+  <link rel="stylesheet" href="/assets/css/ph-themes-core.css?v=900">
+  <script src="/assets/js/ph-theme-sync.js?v=900"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/whitelabel.js?v=900"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+    ::selection { background: rgba(214, 28, 28, 0.12); color: var(--ph-primary, #D61C1C); }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--ph-primary, #D61C1C); outline-offset: 2px; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      background: var(--ph-bg, #F8F8FA);
+      color: var(--ph-text, #141416);
+      caret-color: var(--ph-primary, #D61C1C);
+      font-family: var(--ph-font-body, 'Plus Jakarta Sans', -apple-system, sans-serif);
+      font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    .tr-shell { min-height: 100vh; display: flex; flex-direction: column; }
+    .tr-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--ph-surface, #FFFFFF);
+      border-bottom: 1px solid var(--ph-border, rgba(15,23,42,0.08));
+      padding: 14px 20px;
+    }
+    .tr-header-in { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tr-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; min-width: 0; }
+    .tr-logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--ph-primary, #D61C1C); color: var(--ph-primary-contrast, #FFFFFF);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--ph-font-display, 'Plus Jakarta Sans', sans-serif);
+      font-weight: var(--ph-font-display-weight, 700); font-size: 16px; overflow: hidden; flex-shrink: 0;
+    }
+    .tr-brand-name {
+      font-family: var(--ph-font-display, 'Plus Jakarta Sans', sans-serif);
+      font-weight: var(--ph-font-display-weight, 700); font-size: 20px; line-height: 1.1;
+    }
+    .tr-back-btn {
+      padding: 9px 16px; border-radius: 10px;
+      border: 1px solid var(--ph-border, rgba(15,23,42,0.12));
+      background: var(--ph-surface, #FFFFFF); color: var(--ph-text, #141416);
+      font-weight: 700; font-size: 13.5px; text-decoration: none; white-space: nowrap;
+    }
+    .tr-main { flex: 1; width: 100%; max-width: 820px; margin: 0 auto; padding: 32px 20px 56px; display: flex; flex-direction: column; gap: 22px; }
+    .tr-card {
+      background: var(--ph-surface, #FFFFFF);
+      border: 1px solid var(--ph-border, rgba(15,23,42,0.08));
+      border-radius: var(--ph-radius-card, 20px);
+      box-shadow: var(--ph-shadow-card, 0 12px 32px rgba(15,23,42,0.06));
+      padding: 28px;
+    }
+    .tr-search-card { max-width: 540px; width: 100%; margin: 36px auto; text-align: center; }
+    .tr-title {
+      font-family: var(--ph-font-display, 'Plus Jakarta Sans', sans-serif);
+      font-weight: var(--ph-font-display-weight, 700);
+      font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.15; margin: 0 0 8px;
+    }
+    .tr-sub { color: var(--ph-text-muted, #64748B); font-size: 15px; margin: 0 0 22px; }
+    .tr-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .tr-input {
+      flex: 1; min-width: 180px; padding: 14px 16px; border-radius: 14px;
+      border: 1.5px solid var(--ph-border, rgba(15,23,42,0.14));
+      background: var(--ph-bg, #F8F8FA); color: var(--ph-text, #141416);
+      font-size: 17px; font-weight: 700; outline: none; font-variant-numeric: tabular-nums;
+    }
+    .tr-input:focus { border-color: var(--ph-primary, #D61C1C); background: var(--ph-surface, #FFFFFF); }
+    .tr-btn {
+      padding: 14px 24px; border-radius: var(--ph-radius-btn, 14px); border: none;
+      background: var(--ph-primary, #D61C1C); color: var(--ph-primary-contrast, #FFFFFF);
+      font-family: var(--ph-font-display, 'Plus Jakarta Sans', sans-serif);
+      font-weight: var(--ph-font-display-weight, 700); font-size: 15px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+      min-height: 50px; transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .tr-btn:active { transform: scale(0.97); }
+    .tr-btn-ghost {
+      background: transparent; color: var(--ph-text, #141416);
+      border: 1.5px solid var(--ph-border, rgba(15,23,42,0.14));
+    }
+    .tr-order-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--ph-border, rgba(15,23,42,0.08)); }
+    .tr-order-num { font-family: var(--ph-font-display, 'Plus Jakarta Sans', sans-serif); font-weight: var(--ph-font-display-weight, 700); font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1; font-variant-numeric: tabular-nums; }
+    .tr-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 800; background: var(--ph-primary-soft, rgba(214,28,28,0.1)); color: var(--ph-primary, #D61C1C);
+    }
+    .tr-badge--ok { background: #DCFCE7; color: #15803D; }
+    .tr-badge--warn { background: #FEF3C7; color: #B45309; }
+    .tr-badge--cancel { background: #FEE2E2; color: #B91C1C; }
+    .tr-alert-box { border-radius: 16px; padding: 18px 20px; margin-top: 20px; display: none; }
+    .tr-alert-box--warn { background: #FFFBEB; border: 1.5px solid #F59E0B; color: #92400E; }
+    .tr-alert-box--cancel { background: #FEF2F2; border: 1.5px solid #EF4444; color: #991B1B; }
+    .tr-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+    @media (max-width: 560px) { .tr-steps { grid-template-columns: 1fr; } }
+    .tr-step {
+      padding: 16px; border-radius: 16px;
+      border: 1.5px solid var(--ph-border, rgba(15,23,42,0.08));
+      background: var(--ph-bg, #F8F8FA); opacity: 0.55;
+      transition: opacity 220ms var(--ease-out), border-color 180ms ease, background-color 180ms ease, box-shadow 220ms var(--ease-out);
+    }
+    .tr-step.is-done { opacity: 1; border-color: #16A34A; background: #F0FDF4; }
+    .tr-step.is-active { opacity: 1; border-color: var(--ph-primary, #D61C1C); background: var(--ph-surface, #FFFFFF); box-shadow: 0 8px 20px rgba(0,0,0,0.07); }
+    .tr-step-num {
+      width: 28px; height: 28px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; background: rgba(15,23,42,0.08); margin-bottom: 8px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    .tr-step.is-done .tr-step-num { background: #16A34A; color: #FFFFFF; }
+    .tr-step.is-active .tr-step-num { background: var(--ph-primary, #D61C1C); color: #FFFFFF; }
+    .tr-step-label { font-weight: 800; font-size: 15px; display: block; }
+    .tr-step-hint { font-size: 12.5px; color: var(--ph-text-muted, #64748B); margin-top: 3px; display: block; }
+    .tr-items { list-style: none; padding: 0; margin: 0; }
+    .tr-items li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ph-border, rgba(15,23,42,0.07)); font-size: 15px; }
+    .tr-items li:last-child { border-bottom: none; }
+    .tr-total-row { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; margin-top: 8px; border-top: 1.5px solid var(--ph-border, rgba(15,23,42,0.12)); font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tr-info-grid { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .tr-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .tr-hidden { display: none !important; }
+    .tr-err { background: #FEF2F2; color: #991B1B; border: 1.5px solid #FCA5A5; border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 14px; text-align: center; }
+  
+    html { -webkit-tap-highlight-color: transparent; }
+    a, button, summary, [role="button"] { touch-action: manipulation; }
+  </style>
+</head>
+<body>
+<div class="tr-shell">
+  <header class="tr-header">
+    <div class="tr-header-in">
+      <a id="tr-brand-link" href="#tr-search-section" class="tr-brand">
+        <div data-wl-logo class="tr-logo">PH</div>
+        <div>
+          <div data-wl-brand-name class="tr-brand-name">Mon Restaurant</div>
+          <div style="font-size:12px;color:var(--ph-text-muted,#64748B);font-weight:600;">Suivi de votre commande</div>
+        </div>
+      </a>
+      <a id="tr-back-btn" href="#" class="tr-btn" style="min-height:44px;padding:10px 18px;font-size:14px;border-radius:10px;white-space:nowrap;">Nouvelle commande</a>
+    </div>
+  </header>
+
+  <main class="tr-main">
+    <!-- MODE RECHERCHE MANUEL PROPRE -->
+    <section id="tr-search-section" class="tr-card tr-search-card">
+      <h1 class="tr-title">Suivre ma commande</h1>
+      <p class="tr-sub">Indiquez votre numéro de commande pour consulter son avancement en direct.</p>
+      <form id="tr-search-form" class="tr-form">
+        <input id="tr-order-input" class="tr-input" type="text" inputmode="numeric" placeholder="Ex : #1042" autocomplete="off" />
+        <button type="submit" class="tr-btn">Suivre ma commande</button>
+      </form>
+      <div id="tr-error-box" class="tr-err tr-hidden" style="margin-top:16px;">Commande introuvable. Vérifiez le numéro sur votre ticket ou confirmation.</div>
+    </section>
+
+    <!-- INTERFACE DE SUIVI PLEIN ÉCRAN -->
+    <section id="tr-order-section" class="tr-hidden" style="display:flex;flex-direction:column;gap:20px;">
+      <div class="tr-card">
+        <div class="tr-order-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="tr-order-num" id="tr-order-title">Commande #--</div>
+              <span id="tr-buzzer-pill" class="tr-hidden" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius: 10px;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;font-size:13px;font-weight:800;">🔔 Bipeur #--</span>
+            </div>
+            <div id="tr-order-meta" style="font-size:14.5px;font-weight:500;color:var(--ph-text-muted,#64748B);margin-top:6px;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+            <span id="tr-status-badge" class="tr-badge">Validée</span>
+            <button type="button" id="tr-change-order-btn" style="background:none;border:none;color:var(--ph-text-muted,#64748B);font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px;">Suivre un autre numéro</button>
+          </div>
+        </div>
+
+        <!-- État AWAITING_PAYMENT -->
+        <div id="tr-awaiting-box" class="tr-alert-box tr-alert-box--warn">
+          <div style="font-weight:800;font-size:16px;margin-bottom:4px;">À régler au comptoir</div>
+          <div id="tr-awaiting-msg" style="font-size:14.5px;">Présentez votre numéro de commande en caisse pour lancer la préparation.</div>
+        </div>
+
+        <!-- État CANCELLED -->
+        <div id="tr-cancelled-box" class="tr-alert-box tr-alert-box--cancel">
+          <div style="font-weight:800;font-size:16px;margin-bottom:4px;">Cette commande a été annulée</div>
+          <div id="tr-cancelled-msg" style="font-size:14.5px;margin-bottom:12px;">Pour toute question, notre équipe est disponible par téléphone.</div>
+          <a id="tr-cancel-call-btn" href="tel:" class="tr-btn" style="padding:10px 18px;min-height:42px;font-size:14px;">Appeler le restaurant</a>
+        </div>
+
+        <!-- Alerte Bipeur Actif -->
+        <div id="tr-buzzer-ring-box" class="tr-hidden" style="margin-top:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#ECFDF5,#D1FAE5);border:1px solid rgba(22,163,74,0.28);color:#065F46;">
+          <div style="font-weight:800;font-size:16px;" id="tr-buzzer-ring-title">🔔 Votre bipeur sonne — Votre commande est prête !</div>
+          <div style="font-size:14px;margin-top:3px;">Présentez votre palet au comptoir pour récupérer votre commande chaude.</div>
+        </div>
+
+        <!-- Timeline 3 étapes -->
+        <div id="tr-timeline" class="tr-steps">
+          <div class="tr-step" id="tr-step-1">
+            <span class="tr-step-num">1</span>
+            <span class="tr-step-label">Validée</span>
+            <span class="tr-step-hint">Commande reçue</span>
+          </div>
+          <div class="tr-step" id="tr-step-2">
+            <span class="tr-step-num">2</span>
+            <span class="tr-step-label">En préparation</span>
+            <span class="tr-step-hint">Préparée minute</span>
+          </div>
+          <div class="tr-step" id="tr-step-3">
+            <span class="tr-step-num">3</span>
+            <span class="tr-step-label">Prête</span>
+            <span class="tr-step-hint">Disponible au comptoir</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Récapitulatif Articles -->
+      <div class="tr-card">
+        <h2 style="font-family:var(--ph-font-display);font-weight:var(--ph-font-display-weight,700);font-size:18px;margin:0 0 12px;">Récapitulatif de votre commande</h2>
+        <ul id="tr-items-list" class="tr-items"></ul>
+        <div class="tr-total-row">
+          <span>Total TTC</span>
+          <span id="tr-order-total" style="color:var(--ph-primary,#D61C1C);">0,00 &euro;</span>
+        </div>
+      </div>
+
+      <!-- Carte Boost Avis Google 5★ (affichée uniquement quand Prête / Remise et URL configurée) -->
+      <div id="tr-google-review-card" class="tr-card tr-hidden" style="background:linear-gradient(145deg,#FFFBEB,#FFFFFF);border:1px solid rgba(245,158,11,0.32);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div style="min-width:220px;flex:1;">
+            <div id="tr-google-stars" style="margin-bottom:6px;">★★★★★</div>
+            <div style="font-family:var(--ph-font-display);font-weight:800;font-size:17px;color:#1C1917;">Vous vous êtes régalé ?</div>
+            <div id="tr-google-incentive" style="font-size:14px;color:#57534E;margin-top:3px;">Votre avis 5★ aide énormément notre équipe !</div>
+          </div>
+          <a id="tr-google-review-btn" href="#" target="_blank" rel="noopener noreferrer" class="tr-btn" style="background:#1C1917;color:#FFFFFF;min-height:46px;padding:12px 20px;font-size:14px;">Laisser un avis 5★ sur Google</a>
+        </div>
+      </div>
+
+      <!-- Carte Fidélité Digitale (Code court 4 chiffres pour borne + QR personnel + Solde) -->
+      <div id="tr-loyalty-card" class="tr-card tr-hidden" style="background:#FFFFFF;border:1px solid rgba(20,20,22,0.1);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div style="min-width:210px;flex:1;">
+            <div style="font-size:12px;font-weight:700;color:#57534E;margin-bottom:3px;">Votre Carte Fidélité Digitale</div>
+            <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+              <span id="tr-loy-points" style="font-family:var(--ph-font-display);font-size:28px;font-weight:800;color:#141416;font-variant-numeric:tabular-nums;">0 pts</span>
+              <span id="tr-loy-status" style="font-size:12.5px;font-weight:600;color:#57534E;"></span>
+            </div>
+            <div style="display:inline-flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;background:#F4F4F5;border:1px solid rgba(20,20,22,0.08);">
+              <span style="font-size:11px;font-weight:700;color:#57534E;">Votre code court pour la borne en salle</span>
+              <span id="tr-loy-code" style="font-family:var(--ph-font-display);font-size:24px;font-weight:800;letter-spacing:0.18em;color:#141416;font-variant-numeric:tabular-nums;">----</span>
+            </div>
+          </div>
+          <div style="text-align:center;padding:10px;border-radius:14px;background:#F8F9FA;border:1px solid rgba(20,20,22,0.08);flex-shrink:0;">
+            <img id="tr-loy-qr" src="" alt="QR Fidélité" style="width:104px;height:104px;display:block;border-radius:6px;margin:0 auto 4px;" />
+            <div style="font-size:11px;font-weight:700;color:#141416;">Mon QR Fidélité</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carte Infos Restaurant -->
+      <div class="tr-card">
+        <div class="tr-info-grid">
+          <div>
+            <div data-wl-brand-name style="font-weight:800;font-size:16px;">Mon Restaurant</div>
+            <div id="tr-resto-address" data-wl-address style="font-size:14px;color:var(--ph-text-muted,#64748B);margin-top:2px;"></div>
+            <div id="tr-resto-hours" data-wl-hours style="font-size:13px;color:var(--ph-text-muted,#64748B);margin-top:2px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/assets/motion-system.js?v=1105"></script>
+<script src="/assets/js/track-app.js?v=1106"></script>
+</body>
+</html>

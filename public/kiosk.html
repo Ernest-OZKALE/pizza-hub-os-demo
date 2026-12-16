@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-wl-title-suffix=" — Borne de Commande">Borne de Commande</title>
+  <link rel="manifest" href="/manifest-kiosk.json">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="stylesheet" href="/assets/css/ph-themes-core.css?v=900">
+  <script src="/assets/js/ph-theme-sync.js?v=900"></script>
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/whitelabel.js?v=1001"></script>
+  <link rel="stylesheet" href="/assets/motion-system.css">
+  <script src="/assets/motion-system.js"></script>
+  <script src="/assets/merchandising-engine.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #F7F7F8;
+      --surface: #FFFFFF;
+      --ink: #1A1A1A;
+      --muted: #6B7280;
+      --red: #D62828;
+      --red-dark: #B91C1C;
+      --brand-primary: #D62828;
+      --brand-secondary: #1A1A1A;
+      --brand-font: 'Outfit', 'Montserrat', sans-serif;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    ::selection { background: rgba(214, 40, 40, 0.12); color: var(--brand-primary, #D62828); }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--brand-primary, #D62828);
+      outline-offset: 2px;
+    }
+    h1, h2, h3, .font-display { text-wrap: balance; }
+    .tabular-nums, [id*="price"], [id*="total"], #inactivity-countdown { font-variant-numeric: tabular-nums; }
+    .btn-press, .btn-press-flat, .cat-pill {
+      transition: transform 130ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, box-shadow 180ms var(--ease-out);
+    }
+    .btn-press:active, .btn-press-flat:active, .cat-pill:active {
+      transform: scale(0.97);
+      transition: transform 90ms var(--ease-out);
+    }
+    .card-soft {
+      transition: transform 180ms var(--ease-out), border-color 160ms ease, box-shadow 180ms var(--ease-out);
+    }
+    .card-soft:active { transform: scale(0.985); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    .bg-\[\#D62828\] { background-color: var(--brand-primary, #D62828) !important; }
+    .text-\[\#D62828\] { color: var(--brand-primary, #D62828) !important; }
+    .border-\[\#D62828\] { border-color: var(--brand-primary, #D62828) !important; }
+    .font-display { font-family: var(--brand-font, 'Outfit', 'Montserrat', sans-serif); line-height: 1.08; letter-spacing: -0.02em; }
+    @media print {
+      @page { size: 80mm auto; margin: 2mm; }
+      body > *:not(#kiosk-thermal-receipt) { display: none !important; }
+      #kiosk-thermal-receipt {
+        display: block !important;
+        width: 76mm;
+        margin: 0 auto;
+        font-family: monospace;
+        font-size: 12px;
+        line-height: 1.35;
+        color: #000000;
+        background: #FFFFFF;
+      }
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      background-color: var(--ph-bg, #F7F7F8);
+      color: var(--ph-text, #1A1A1A);
+      font-family: var(--ph-font-body, 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+    }
+    .font-display { font-family: var(--ph-font-display, var(--brand-font, 'Outfit', sans-serif)) !important; font-weight: var(--ph-font-display-weight, 700); }
+    .card-soft {
+      background-color: var(--ph-surface, #FFFFFF) !important;
+      color: var(--ph-text, #1A1A1A);
+      border: 1.5px solid var(--ph-border, rgba(15,23,42,0.08));
+      border-radius: var(--ph-radius-card, 20px) !important;
+      box-shadow: var(--ph-shadow-card, 0 8px 24px rgba(0, 0, 0, 0.06)) !important;
+    }
+    .cat-pill {
+      min-height: 88px;
+    }
+    .btn-press {
+      min-height: 64px;
+      border-radius: var(--ph-radius-btn, 18px);
+    }
+    .font-sans { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-tag { font-family: 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; }
+    .card-soft {
+      background-color: #FFFFFF;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    .btn-press {
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+    .cart-pulsing { animation: ph-spring-bump 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .ph-fly-dot {
+      position: fixed; z-index: 9999; width: 54px; height: 54px; border-radius: 50%; overflow: hidden;
+      border: 3px solid var(--brand-primary, #D62828); box-shadow: 0 12px 28px rgba(0,0,0,0.28); pointer-events: none;
+    }
+    .ph-fly-dot img { width: 100%; height: 100%; object-fit: cover; }
+    @keyframes ph-soft-step-next {
+      from { opacity: 0.55; transform: translate3d(10px, 0, 0); }
+      to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+    }
+    @keyframes ph-soft-step-prev {
+      from { opacity: 0.55; transform: translate3d(-10px, 0, 0); }
+      to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+    }
+    .kwiz-anim-next { animation: ph-soft-step-next 210ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .kwiz-anim-prev { animation: ph-soft-step-prev 210ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .kwiz-same-step, .kwiz-same-step * { animation: none !important; }
+    #kwiz-body button, #custom-step-body button {
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #kwiz-body button:active, #custom-step-body button:active {
+      transform: scale(0.985);
+    }
+
+    /* Attract Screen Ken Burns Carousel */
+    .attract-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      pointer-events: none;
+    }
+    .attract-slide.is-active { opacity: 1; }
+    .attract-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1);
+    }
+    .attract-slide.is-active img {
+      animation: ph-ken-burns 9s linear forwards;
+    }
+
+    /* Sliding Vertical Category Pill (McDo Sidebar) */
+    #cat-active-pill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      border-radius: 16px;
+      background: var(--brand-primary, #D62828);
+      box-shadow: 0 10px 22px rgba(214, 40, 40, 0.28);
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), height 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+    .cat-pill {
+      position: relative;
+      z-index: 2;
+      background: transparent !important;
+    }
+    .cat-pill.is-active {
+      color: #FFFFFF !important;
+    }
+    .cat-pill:not(.is-active):hover {
+      background: #F4F4F5 !important;
+    }
+
+    /* Fast-Food High-Craft & 3D Soft Realism (Anti-AI-Slop) */
+    #ph-kiosk-studio-bar {
+      background: #FFFFFF !important;
+      border-bottom: 1px solid #E4E4E7 !important;
+      padding: 10px 20px !important;
+      gap: 8px !important;
+    }
+    .kiosk-diet-btn {
+      border-radius: 10px !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.01em !important;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease !important;
+    }
+    .kiosk-diet-btn:active {
+      transform: scale(0.97) !important;
+    }
+    #catalog-container > article,
+    #catalog-container > div {
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 20, 22, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 6px 22px rgba(20, 20, 22, 0.055), 0 1px 3px rgba(20, 20, 22, 0.04);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+    }
+    #catalog-container > article:active,
+    #catalog-container > div:active {
+      transform: scale(0.98);
+      box-shadow: 0 3px 10px rgba(20, 20, 22, 0.08);
+    }
+    #catalog-container img {
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    /* Mode Accessibilité PMR (Signature McDonald's : moitié inférieure de l'écran) */
+    #pmr-top-curtain {
+      display: none;
+    }
+    body.kiosk-pmr-mode #pmr-top-curtain {
+      display: flex;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40vh;
+      z-index: 100;
+      background: linear-gradient(180deg, #111827 0%, #1F2937 100%);
+      color: #FFFFFF;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 20px;
+      border-bottom: 3px solid var(--brand-primary, #D62828);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    body.kiosk-pmr-mode #kiosk-app,
+    body.kiosk-pmr-mode #service-mode-screen,
+    body.kiosk-pmr-mode #modal-unified-wizard,
+    body.kiosk-pmr-mode #modal-cart-drawer,
+    body.kiosk-pmr-mode #modal-upsell,
+    body.kiosk-pmr-mode #modal-payment-method,
+    body.kiosk-pmr-mode #modal-payment,
+    body.kiosk-pmr-mode #modal-formula,
+    body.kiosk-pmr-mode #modal-inactivity {
+      top: 40vh !important;
+      height: 60vh !important;
+    }
+    body.kiosk-pmr-mode #modal-unified-wizard > div,
+    body.kiosk-pmr-mode #modal-formula > div {
+      max-height: 56vh !important;
+    }
+
+    @keyframes error-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .error-shake { animation: error-shake 0.3s ease-in-out; }
+    .field-group-error {
+      border: 2px solid #D62828 !important;
+      border-radius: 14px;
+      padding: 14px;
+      background-color: #FEF2F2;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  
+    html { -webkit-tap-highlight-color: transparent; }
+    a, button, summary, [role="button"] { touch-action: manipulation; }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body class="bg-[#F7F7F8] text-[#1A1A1A] h-screen flex flex-col font-sans select-none antialiased overflow-hidden">
+
+  <!-- RIDEAU SUPÉRIEUR MODE ACCESSIBILITÉ PMR -->
+  <div id="pmr-top-curtain">
+    <div class="text-center max-w-md space-y-2.5">
+      <div class="inline-flex items-center gap-2 bg-white/10 px-4 py-1.5 rounded-full text-xs font-semibold text-white/90">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="1.8"/><path d="M9 10h6m-3 0v5l-2.5 5m2.5-5 2.5 5"/></svg>
+        <span>Mode accessibilité PMR actif</span>
+      </div>
+      <p class="text-xs text-white/75 font-medium">L'interface est abaissée dans la moitié inférieure de l'écran pour un confort optimal.</p>
+      <button type="button" data-kiosk-act="toggle-pmr" class="btn-press px-5 py-2.5 rounded-full bg-[#FFFFFF] text-[#111827] font-display text-sm font-bold shadow-lg">
+        Revenir en plein écran
+      </button>
+    </div>
+  </div>
+
+  <!-- Ticket thermique 80mm pour impression borne -->
+  <div id="kiosk-thermal-receipt" class="hidden"></div>
+
+  <!-- TOAST LEGACY FALLBACK -->
+  <div id="kiosk-toast" class="fixed bottom-24 right-4 sm:right-6 z-[80] hidden items-center gap-2.5 bg-[#1A1A1A] text-[#FFFFFF] px-4 py-3 rounded-xl text-xs font-bold shadow-[0_12px_28px_rgba(0,0,0,0.2)]">
+    <span class="w-6 h-6 rounded-full bg-[#16A34A] text-[#FFFFFF] inline-flex items-center justify-center shrink-0">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </span>
+    <span id="kiosk-toast-text">Ajouté au panier</span>
+  </div>
+
+  <!-- MODALE D'INACTIVITÉ (90s -> COMPTE À REBOURS 10s) -->
+  <div id="modal-inactivity" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 z-[90]">
+    <div class="ph-anim-modal bg-[#FFFFFF] rounded-3xl max-w-md w-full p-7 text-center shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#FEF2F2] text-[#D62828] mb-4">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+      </div>
+      <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-[#1A1A1A]">Êtes-vous toujours là ?</h3>
+      <p class="text-sm text-[#334155] mt-2 font-medium">
+        Votre panier sera réinitialisé dans <span id="inactivity-countdown" class="inline-block bg-[#FEF2F2] text-[#D62828] px-2.5 py-0.5 rounded-lg font-extrabold text-base">10</span> s
+      </p>
+      <div class="mt-4 h-3 bg-[#F1F5F9] rounded-full overflow-hidden">
+        <div id="inactivity-bar" class="h-full bg-[#D62828] rounded-full" style="width: 100%; transition: width 1000ms linear;"></div>
+      </div>
+      <button type="button" data-kiosk-act="dismiss-inactivity" class="btn-press mt-6 w-full py-4 bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-xl font-extrabold rounded-2xl">
+        Oui, continuer ma commande
+      </button>
+    </div>
+  </div>
+
+  <!-- MODALE DE CONFIRMATION TACTILE -->
+  <div id="modal-confirm" data-kiosk-backdrop="confirm" class="fixed inset-0 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-4 z-[95]">
+    <div class="ph-anim-modal bg-[#FFFFFF] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.22)]">
+      <div class="flex items-center gap-3 pb-3 mb-4 border-b border-[#ECECEF]">
+        <div class="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#D62828] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <h3 id="confirm-modal-title" class="font-display text-xl font-extrabold text-[#1A1A1A] leading-tight">Confirmer l'action</h3>
+      </div>
+      <p id="confirm-modal-message" class="text-sm font-medium text-[#334155] leading-relaxed mb-6">
+        Voulez-vous confirmer cette opération ?
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" data-kiosk-act="close-confirm" class="btn-press-flat py-3.5 bg-[#F7F7F8] hover:bg-[#ECECEF] text-[#1A1A1A] font-display text-base font-bold rounded-xl">
+          Annuler
+        </button>
+        <button id="confirm-modal-ok" type="button" class="btn-press py-3.5 bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-base font-bold rounded-xl">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       0. ÉCRAN D'ACCUEIL / VEILLE ("ATTRACT SCREEN" 100vw × 100vh)
+       Carrousel HD Ken Burns + Toute la surface cliquable + CTA pulsant
+       ======================================================================== -->
+  <section id="splash-screen" data-kiosk-act="open-service-mode" class="fixed inset-0 w-screen h-screen z-50 bg-[#0D0D10] text-[#FFFFFF] flex flex-col justify-between overflow-hidden cursor-pointer">
+    <!-- Carrousel HD plein écran avec effet Ken Burns -->
+    <div id="attract-carousel" class="absolute inset-0 z-0 overflow-hidden">
+      <div class="attract-slide is-active" data-slide-idx="0">
+        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1600&q=85" alt="Burgers Smash Gourmet">
+      </div>
+      <div class="attract-slide" data-slide-idx="1">
+        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1600&q=85" alt="Pizzas Napolitaines 450°C">
+      </div>
+      <div class="attract-slide" data-slide-idx="2">
+        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1600&q=85" alt="Menus & Box Gourmands">
+      </div>
+      <div class="attract-slide" data-slide-idx="3">
+        <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1600&q=85" alt="Recettes Artisanales">
+      </div>
+    </div>
+    <!-- Voile dégradé cinématique pour une lisibilité parfaite -->
+    <div class="absolute inset-0 z-[1] bg-gradient-to-b from-black/65 via-black/25 to-black/88 pointer-events-none"></div>
+
+    <!-- Barre haute : Logo + Statut Service -->
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-6 sm:px-10 pt-7 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <span data-wl-logo class="w-14 h-14 rounded-2xl bg-[#D62828] text-[#FFFFFF] flex items-center justify-center shadow-[0_10px_28px_rgba(214,40,40,0.45)] font-bold overflow-hidden border-2 border-white/20">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 19h20L12 2z"/><circle cx="12" cy="11" r="1.4" fill="currentColor"/><circle cx="9.5" cy="15" r="1.4" fill="currentColor"/></svg>
+        </span>
+        <div>
+          <span data-wl-brand-name class="font-display text-2xl sm:text-3xl font-black text-[#FFFFFF] block leading-none tracking-tight">Mon Restaurant</span>
+          <span data-wl-tagline class="text-xs sm:text-sm font-semibold text-white/80 block mt-1">Fait Minute • Ingrédients Frais • Servi Chaud</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="attract-eta-pill" class="hidden inline-flex items-center gap-2 bg-black/50 backdrop-blur-md border border-white/15 text-[#FFFFFF] text-xs sm:text-sm font-extrabold px-4 py-2 rounded-full"></span>
+      </div>
+    </div>
+
+    <!-- Centre / Bas : Accroche Gourmande + Bouton Géant Pulsant -->
+    <div class="relative z-10 w-full max-w-4xl mx-auto px-6 sm:px-10 pb-10 sm:pb-14 text-center flex flex-col items-center">
+      <div id="attract-slide-caption" class="inline-flex items-center gap-2 bg-[#F59E0B] text-[#111111] text-xs sm:text-sm font-black uppercase tracking-wider px-4 py-1.5 rounded-full shadow-lg mb-4">
+        ★ Préparé minute • 100 % Bœuf &amp; Volaille
+      </div>
+      <h1 id="kiosk-attract-headline" class="font-display text-4xl sm:text-6xl md:text-7xl font-black text-[#FFFFFF] leading-[1.02] drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
+        Envie de vous régaler ?
+      </h1>
+      <p class="text-base sm:text-xl text-white/85 font-semibold mt-3 max-w-2xl">
+        Pizzas napolitaines, Smash Burgers en Menu, Panuozzos chauds &amp; Desserts gourmands.
+      </p>
+
+      <!-- Indicateurs slides -->
+      <div id="attract-dots" class="flex items-center gap-2 mt-6 mb-7">
+        <span class="w-8 h-1.5 rounded-full bg-[#FFFFFF] transition-all"></span>
+        <span class="w-2.5 h-1.5 rounded-full bg-white/40 transition-all"></span>
+        <span class="w-2.5 h-1.5 rounded-full bg-white/40 transition-all"></span>
+        <span class="w-2.5 h-1.5 rounded-full bg-white/40 transition-all"></span>
+      </div>
+
+      <!-- BOUTON GÉANT PULSANT -->
+      <button type="button" data-kiosk-act="open-service-mode" data-stop="1" class="ph-cta-pulse w-full max-w-xl py-6 sm:py-7 px-8 rounded-3xl bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-2xl sm:text-3xl font-black tracking-wide flex items-center justify-center gap-4 border-2 border-white/25 cursor-pointer">
+        <span>TOUCHER POUR COMMANDER</span>
+      </button>
+      <p class="text-xs font-semibold text-white/65 mt-4 uppercase tracking-widest">
+        Touchez n'importe où sur l'écran pour démarrer
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       1. ÉTAPE 1 : CHOIX DU MODE DE SERVICE (1 ÉCRAN = 1 DÉCISION)
+       ======================================================================== -->
+  <section id="service-mode-screen" class="fixed inset-0 z-[48] bg-[#F7F7F8] hidden flex-col justify-between overflow-y-auto">
+    <div class="w-full max-w-5xl mx-auto px-6 sm:px-10 pt-6 flex items-center justify-between shrink-0">
+      <button type="button" data-kiosk-act="show-splash" class="btn-press-flat inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] text-sm font-extrabold text-[#1A1A1A] shadow-sm">
+        <span>Accueil</span>
+      </button>
+      <div class="flex items-center gap-3">
+        <span data-wl-logo class="w-10 h-10 rounded-xl bg-[#D62828] text-[#FFFFFF] flex items-center justify-center font-bold overflow-hidden shadow-sm">PH</span>
+        <span data-wl-brand-name class="font-display text-xl font-black text-[#1A1A1A]">Mon Restaurant</span>
+      </div>
+      <span id="svc-screen-eta" class="hidden"></span>
+    </div>
+
+    <div class="ph-screen-enter flex-1 flex flex-col items-center justify-center px-6 sm:px-10 py-6 max-w-5xl mx-auto w-full">
+      <span class="inline-block bg-[#FEF2F2] text-[#D62828] text-xs font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full mb-3">
+        Étape 1 sur 2
+      </span>
+      <h2 class="font-display text-3xl sm:text-5xl font-black text-[#1A1A1A] text-center leading-tight mb-8 sm:mb-10">
+        Où souhaitez-vous déguster ?
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 w-full max-w-3xl">
+        <!-- CARTE GÉANTE SUR PLACE -->
+        <button id="svc-card-dine" type="button" data-kiosk-act="pick-service-anim" data-val="Sur Place" class="relative group bg-[#FFFFFF] hover:border-[#D62828] border-4 border-transparent rounded-[28px] p-8 sm:p-10 shadow-[0_16px_42px_rgba(0,0,0,0.08)] flex flex-col items-center text-center gap-5 cursor-pointer">
+          <span id="svc-check-dine" class="hidden absolute top-5 right-5 w-11 h-11 rounded-full bg-[#16A34A] text-[#FFFFFF] items-center justify-center shadow-lg">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-[#FEF2F2] text-[#D62828] flex items-center justify-center shadow-inner">
+            <!-- Grande icône Plateau / Table -->
+            <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 38h44"/>
+              <path d="M14 38c0-10 8-18 18-18s18 8 18 18"/>
+              <circle cx="32" cy="16" r="3"/>
+              <path d="M6 44h52l-3 6H9l-3-6z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-display text-3xl sm:text-4xl font-black text-[#1A1A1A] block">SUR PLACE</span>
+            <span class="text-sm font-semibold text-[#334155] block mt-1.5">Servi chaud sur plateau en salle</span>
+          </div>
+        </button>
+
+        <!-- CARTE GÉANTE À EMPORTER -->
+        <button id="svc-card-take" type="button" data-kiosk-act="pick-service-anim" data-val="À Emporter" class="relative group bg-[#FFFFFF] hover:border-[#D62828] border-4 border-transparent rounded-[28px] p-8 sm:p-10 shadow-[0_16px_42px_rgba(0,0,0,0.08)] flex flex-col items-center text-center gap-5 cursor-pointer">
+          <span id="svc-check-take" class="hidden absolute top-5 right-5 w-11 h-11 rounded-full bg-[#16A34A] text-[#FFFFFF] items-center justify-center shadow-lg">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-[#D62828] text-[#FFFFFF] flex items-center justify-center shadow-[0_12px_28px_rgba(214,40,40,0.3)]">
+            <!-- Grande icône Sac Kraft -->
+            <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 22h32l4 32H12l4-32z"/>
+              <path d="M23 22v-5a9 9 0 0 1 18 0v5"/>
+              <path d="M24 34h16"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-display text-3xl sm:text-4xl font-black text-[#1A1A1A] block">À EMPORTER</span>
+            <span class="text-sm font-semibold text-[#334155] block mt-1.5">Sac kraft &amp; boîte isotherme express</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="w-full max-w-5xl mx-auto px-6 sm:px-10 pb-6 flex items-center justify-between text-xs font-bold text-[#334155] shrink-0">
+      <button type="button" data-kiosk-act="toggle-pmr" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] text-[#1A1A1A] font-extrabold shadow-sm">
+        <span>♿</span><span>Accessibilité PMR</span>
+      </button>
+      <span>Fait Minute • Paiement Carte ou Comptoir</span>
+    </div>
+  </section>
+
+  <!-- WIDGET COIN FIDÉLITÉ NON BLOQUANT (indépendant de la commande, activable/désactivable dans WordPress) -->
+  <aside id="kiosk-loyalty-corner" class="hidden fixed bottom-24 right-5 z-[38] w-[285px] max-w-[calc(100vw-24px)]" aria-label="Compte fidélité">
+    <!-- Bouton replié -->
+    <button type="button" id="kiosk-loy-corner-pill" class="hidden ml-auto flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#141416] text-[#FFFFFF] text-xs font-extrabold shadow-[0_10px_28px_rgba(20,20,22,0.22)] border border-white/10" style="background:#141416 !important;color:#FFFFFF !important;">
+      <span id="kiosk-loy-pill-text">Compte fidélité</span>
+    </button>
+
+    <!-- Panneau compact déplié (Multi-méthodes façon McDo / Burger King) -->
+    <div id="kiosk-loy-corner-panel" class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-3.5 shadow-[0_14px_38px_rgba(20,20,22,0.16)]">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div>
+          <div class="font-display text-sm font-black text-[#141416] leading-tight">Compte fidélité</div>
+          <div class="text-[11px] font-medium text-[#52525B]">Gagnez ou utilisez vos points</div>
+        </div>
+        <button type="button" id="kiosk-loy-corner-min" title="Réduire" class="w-7 h-7 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#141416] text-sm font-black flex items-center justify-center shrink-0" style="background:#F4F4F5 !important;color:#141416 !important;">&minus;</button>
+      </div>
+
+      <!-- Onglets des méthodes activées dans WordPress -->
+      <div id="kiosk-loy-method-tabs" class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#F4F4F5] mb-2.5">
+        <button type="button" data-loy-mode="phone" class="py-1.5 rounded-lg text-[11px] font-extrabold transition-colors" style="background:#141416 !important;color:#FFFFFF !important;">Tél.</button>
+        <button type="button" data-loy-mode="code" class="py-1.5 rounded-lg text-[11px] font-extrabold transition-colors" style="background:transparent !important;color:#52525B !important;">Code</button>
+        <button type="button" data-loy-mode="email" class="py-1.5 rounded-lg text-[11px] font-extrabold transition-colors" style="background:transparent !important;color:#52525B !important;">Email</button>
+        <button type="button" data-loy-mode="qr" class="py-1.5 rounded-lg text-[11px] font-extrabold transition-colors" style="background:transparent !important;color:#52525B !important;">QR</button>
+      </div>
+
+      <!-- Mode Téléphone / Code (Pavé numérique tactile) -->
+      <div id="kiosk-loy-pane-num">
+        <input id="kiosk-welcome-loy-input" type="tel" inputmode="numeric" autocomplete="off" placeholder="06 12 34 56 78" class="w-full text-center font-display text-base font-black tracking-wider text-[#141416] bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl py-2 px-3 mb-2 outline-none focus:border-[#141416]" />
+        <div class="grid grid-cols-3 gap-1.5 mb-2.5" id="kiosk-welcome-keypad">
+          <button type="button" data-kiosk-loy-key="1" class="btn-press py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] font-display text-sm font-extrabold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">1</button>
+          <button type="button" data-kiosk-loy-key="2" class="btn-press py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] font-display text-sm font-extrabold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">2</button>
+          <button type="button" data-kiosk-loy-key="3" class="btn-press py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] font-display text-sm font-extrabold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">3</button>
+          <button type="button" data-kiosk-loy-key="4" class="btn-press py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] font-display text-sm font-extrabold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">4</button>
+          <button type="button" data-kiosk-loy-key="5" class="btn-press py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] font-display text-sm font-extrabold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">5</button>
+          <button type="button" data-kiosk-loy-key="6" class="btn-press py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] font-display text-sm font-extrabold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">6</button>
+          <button type="button" data-kiosk-loy-key="7" class="btn-press py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] font-display text-sm font-extrabold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">7</button>
+          <button type="button" data-kiosk-loy-key="8" class="btn-press py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] font-display text-sm font-extrabold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">8</button>
+          <button type="button" data-kiosk-loy-key="9" class="btn-press py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] font-display text-sm font-extrabold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">9</button>
+          <button type="button" data-kiosk-loy-key="clear" class="btn-press py-2 rounded-lg bg-[#FFFFFF] border border-[#E4E4E7] text-[11px] font-extrabold text-[#52525B]" style="background:#FFFFFF !important;color:#52525B !important;">Effacer</button>
+          <button type="button" data-kiosk-loy-key="0" class="btn-press py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] font-display text-sm font-extrabold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">0</button>
+          <button type="button" data-kiosk-loy-key="back" class="btn-press py-2 rounded-lg bg-[#FFFFFF] border border-[#E4E4E7] text-[11px] font-extrabold text-[#52525B]" style="background:#FFFFFF !important;color:#52525B !important;">Retour</button>
+        </div>
+      </div>
+
+      <!-- Mode Email -->
+      <div id="kiosk-loy-pane-email" class="hidden mb-2.5">
+        <input id="kiosk-welcome-loy-email" type="email" autocomplete="off" placeholder="nom@exemple.fr" class="w-full font-display text-xs font-bold text-[#141416] bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl py-2.5 px-3 mb-2 outline-none focus:border-[#141416]" />
+        <div class="grid grid-cols-2 gap-1.5" id="kiosk-loy-email-domains">
+          <button type="button" data-email-dom="@gmail.com" class="py-1.5 rounded-lg bg-[#F4F4F5] text-[11px] font-bold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">@gmail.com</button>
+          <button type="button" data-email-dom="@icloud.com" class="py-1.5 rounded-lg bg-[#F4F4F5] text-[11px] font-bold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">@icloud.com</button>
+          <button type="button" data-email-dom="@orange.fr" class="py-1.5 rounded-lg bg-[#F4F4F5] text-[11px] font-bold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">@orange.fr</button>
+          <button type="button" data-email-dom="@outlook.fr" class="py-1.5 rounded-lg bg-[#F4F4F5] text-[11px] font-bold text-[#141416]" style="background:#F4F4F5 !important;color:#141416 !important;">@outlook.fr</button>
+        </div>
+      </div>
+
+      <!-- Mode QR Code Smartphone -->
+      <div id="kiosk-loy-pane-qr" class="hidden text-center mb-2.5">
+        <div id="kiosk-loy-qr-img-wrap" class="inline-block p-2 bg-[#FFFFFF] border border-[#E4E4E7] rounded-xl mb-1.5"></div>
+        <div class="text-[11px] font-medium text-[#52525B] leading-snug">Scannez ce QR code depuis votre téléphone pour accéder à votre compte fidélité.</div>
+      </div>
+
+      <div id="kiosk-welcome-loy-fb" class="hidden mb-2 text-center text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534]"></div>
+
+      <button type="button" id="kiosk-welcome-loy-submit" class="btn-press w-full py-2.5 rounded-xl font-display text-xs font-extrabold" style="background:#141416 !important;color:#FFFFFF !important;">
+        Valider mon compte
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       2. INTERFACE BORNE PRINCIPALE (MISE EN PAGE MCDONALD'S ULTRA-LISIBLE)
+       ======================================================================== -->
+  <div id="kiosk-app" class="hidden fixed inset-0 flex-1 flex-col h-screen overflow-hidden bg-[#F7F7F8]">
+    <div class="hidden" id="ticker-text"></div>
+
+    <!-- Header Blanc Épuré -->
+    <header class="bg-[#FFFFFF] border-b border-[#ECECEF] px-4 md:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 z-20">
+      <div class="flex items-center gap-3">
+        <button type="button" data-kiosk-act="req-back-splash" title="Accueil" class="btn-press-flat bg-[#F7F7F8] hover:bg-[#ECECEF] px-3.5 py-2 rounded-2xl flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-[#1A1A1A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          <div class="text-left">
+            <div id="store-title" data-wl-brand-name class="font-display text-base sm:text-lg font-extrabold text-[#1A1A1A] leading-none">Mon Restaurant</div>
+            <div class="text-[11px] font-semibold text-[#334155] mt-0.5">Recommencer</div>
+          </div>
+        </button>
+
+        <div class="flex bg-[#F1F5F9] p-1 rounded-2xl gap-1">
+          <button id="btn-dine" type="button" data-kiosk-act="select-type" data-val="Sur Place" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FFFFFF] text-[#1A1A1A] shadow-sm">Sur place</button>
+          <button id="btn-take" type="button" data-kiosk-act="select-type" data-val="À Emporter" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-[#334155]">À emporter</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="kiosk-eta-badge" class="hidden"></span>
+        <span id="badge-type" class="hidden bg-[#FEF2F2] text-[#D62828] rounded-full text-xs font-extrabold px-3.5 py-1.5">Sur Place</span>
+      </div>
+    </header>
+
+    <!-- Zone Principale : Sidebar Visuelle Gauche + Catalogue Central -->
+    <div class="flex-1 flex overflow-hidden min-h-0">
+      <!-- BARRE LATÉRALE GAUCHE : VIGNETTES PHOTO FAST-FOOD + BOUTON PMR -->
+      <aside id="category-sidebar" class="w-32 sm:w-48 md:w-60 bg-[#FFFFFF] border-r border-[#E4E4E7] flex flex-col shrink-0 overflow-hidden">
+        <div id="category-sidebar-scroll" class="flex-1 overflow-y-auto no-scrollbar p-3 md:p-4">
+          <div id="category-sidebar-list" class="relative flex flex-col gap-2">
+            <!-- Pilule animée qui glisse verticalement -->
+            <div id="cat-active-pill" style="height:64px;transform:translate3d(0,0,0);"></div>
+
+            <button type="button" data-kiosk-act="set-cat" data-val="featured" data-cat="featured" class="cat-pill is-active flex items-center gap-3 p-2 md:p-2.5 rounded-2xl text-left">
+              <span data-cat-thumb="featured" class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-white/15 flex items-center justify-center shrink-0 overflow-hidden">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </span>
+              <span class="font-display text-xs md:text-[15px] font-extrabold leading-tight tracking-tight">Incontournables</span>
+            </button>
+            <button type="button" data-kiosk-act="set-cat" data-val="menus-box" data-cat="menus-box" class="cat-pill flex items-center gap-3 p-2 md:p-2.5 rounded-2xl text-[#141416] text-left">
+              <span data-cat-thumb="menus-box" class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-[#F4F4F5] flex items-center justify-center shrink-0 overflow-hidden">
+                <svg class="w-5 h-5 text-[#52525B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13"/><path d="M3 12h18"/></svg>
+              </span>
+              <span class="font-display text-xs md:text-[15px] font-extrabold leading-tight tracking-tight">Menus &amp; Box</span>
+            </button>
+            <button type="button" data-kiosk-act="set-cat" data-val="pizzas" data-cat="pizzas" class="cat-pill flex items-center gap-3 p-2 md:p-2.5 rounded-2xl text-[#141416] text-left">
+              <span data-cat-thumb="pizzas" class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-[#F4F4F5] flex items-center justify-center shrink-0 overflow-hidden">
+                <svg class="w-5 h-5 text-[#52525B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/></svg>
+              </span>
+              <span class="font-display text-xs md:text-[15px] font-extrabold leading-tight tracking-tight">Pizzas</span>
+            </button>
+            <button type="button" data-kiosk-act="set-cat" data-val="burgers-smash" data-cat="burgers-smash" class="cat-pill flex items-center gap-3 p-2 md:p-2.5 rounded-2xl text-[#141416] text-left">
+              <span data-cat-thumb="burgers-smash" class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-[#F4F4F5] flex items-center justify-center shrink-0 overflow-hidden">
+                <svg class="w-5 h-5 text-[#52525B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16a1 1 0 0 0 0-2C20 5.5 16.5 4 12 4S4 5.5 4 9a1 1 0 0 0 0 2z"/><path d="M3 15h18"/><path d="M5 19h14a2 2 0 0 0 2-2v-2H3v2a2 2 0 0 0 2 2z"/></svg>
+              </span>
+              <span class="font-display text-xs md:text-[15px] font-extrabold leading-tight tracking-tight">Burgers Smash</span>
+            </button>
+            <button type="button" data-kiosk-act="set-cat" data-val="sides-entrees" data-cat="sides-entrees" class="cat-pill flex items-center gap-3 p-2 md:p-2.5 rounded-2xl text-[#141416] text-left">
+              <span data-cat-thumb="sides-entrees" class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-[#F4F4F5] flex items-center justify-center shrink-0 overflow-hidden">
+                <svg class="w-5 h-5 text-[#52525B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10h14l-1.5 10h-11z"/><path d="M8 10V5"/><path d="M12 10V4"/><path d="M16 10V6"/></svg>
+              </span>
+              <span class="font-display text-xs md:text-[15px] font-extrabold leading-tight tracking-tight">Sides &amp; Entrées</span>
+            </button>
+            <button type="button" data-kiosk-act="set-cat" data-val="desserts" data-cat="desserts" class="cat-pill flex items-center gap-3 p-2 md:p-2.5 rounded-2xl text-[#141416] text-left">
+              <span data-cat-thumb="desserts" class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-[#F4F4F5] flex items-center justify-center shrink-0 overflow-hidden">
+                <svg class="w-5 h-5 text-[#52525B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10a5 5 0 0 1 10 0"/><path d="M5 10h14l-2 10H7z"/></svg>
+              </span>
+              <span class="font-display text-xs md:text-[15px] font-extrabold leading-tight tracking-tight">Desserts</span>
+            </button>
+            <button type="button" data-kiosk-act="set-cat" data-val="boissons" data-cat="boissons" class="cat-pill flex items-center gap-3 p-2 md:p-2.5 rounded-2xl text-[#141416] text-left">
+              <span data-cat-thumb="boissons" class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-[#F4F4F5] flex items-center justify-center shrink-0 overflow-hidden">
+                <svg class="w-5 h-5 text-[#52525B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 8h10l-1.2 12H8.2z"/><path d="M12 8V3l4-1"/></svg>
+              </span>
+              <span class="font-display text-xs md:text-[15px] font-extrabold leading-tight tracking-tight">Boissons</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BOUTON ACCESSIBILITÉ PMR -->
+        <div class="p-3 border-t border-[#E4E4E7] bg-[#FAFAFB] shrink-0">
+          <button id="btn-pmr-toggle" type="button" data-kiosk-act="toggle-pmr" class="w-full py-2.5 px-3 rounded-xl bg-[#FFFFFF] border border-[#E4E4E7] hover:border-[#141416] text-[#27272A] text-xs font-extrabold flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4.5" r="2"/><path d="M12 8v5l4 2"/><path d="M8.5 14.5A4.5 4.5 0 1 0 15 19"/></svg>
+            <span>Accessibilité</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- GRILLE CENTRALE PRODUITS FAST-FOOD -->
+      <main id="catalog-main" class="flex-1 overflow-y-auto p-5 sm:p-7 bg-[#F4F4F6]">
+        <!-- BANDEAU HAUT : NOS RECOMMANDATIONS / BEST-SELLERS -->
+        <section id="kiosk-bestsellers-wrap" class="mb-6 hidden">
+          <div class="flex items-baseline justify-between mb-3">
+            <h3 class="font-display text-xl sm:text-2xl font-black tracking-tight text-[#141416]">Les plus commandés</h3>
+            <span class="text-xs font-semibold text-[#52525B] hidden sm:inline">Touchez un plat pour l'ajouter</span>
+          </div>
+          <div id="kiosk-bestsellers-rail" class="flex gap-4 overflow-x-auto no-scrollbar pb-2 snap-x"></div>
+        </section>
+
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+          <div>
+            <span id="catalog-context-badge" class="hidden"></span>
+            <h2 id="catalog-section-title" class="font-display text-3xl sm:text-4xl font-black tracking-tight text-[#141416]">Nos Incontournables</h2>
+            <p id="catalog-section-sub" class="text-xs sm:text-sm font-medium text-[#52525B] mt-1">Touchez un plat pour le personnaliser ou l'ajouter à votre commande</p>
+          </div>
+          <span id="catalog-count-label" class="text-xs font-bold text-[#52525B] bg-[#FFFFFF] border border-[#E4E4E7] px-3 py-1.5 rounded-lg tabular-nums">-- articles</span>
+        </div>
+
+        <!-- FILTRES EXPRESS (conservés masqués pour compatibilité JS, la barre unique en haut gère les filtres) -->
+        <div id="tag-filters" class="hidden">
+          <button type="button" data-kiosk-act="toggle-tag" data-val="best-seller" data-tag="best-seller" class="tag-pill"></button>
+          <button type="button" data-kiosk-act="toggle-tag" data-val="vegetarien" data-tag="vegetarien" class="tag-pill"></button>
+          <button type="button" data-kiosk-act="toggle-tag" data-val="epice" data-tag="epice" class="tag-pill"></button>
+          <button type="button" data-kiosk-act="toggle-tag" data-val="ready-now" data-tag="ready-now" class="tag-pill"></button>
+        </div>
+
+        <div id="catalog-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 pb-10"></div>
+      </main>
+    </div>
+
+    <!-- DOCK PANIER FIXE EN BAS (ZONE DE POUCE FAÇON MCDO) -->
+    <footer id="bottom-cart-bar" class="bg-[#FFFFFF] border-t-2 border-[#ECECEF] px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0 z-30 shadow-[0_-10px_32px_rgba(0,0,0,0.08)]">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <button id="cart-fab-btn" type="button" data-kiosk-act="open-drawer" class="btn-press relative w-14 h-14 bg-[#F7F7F8] border border-[#E5E7EB] rounded-2xl flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-[#1A1A1A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span id="cart-count-badge" class="absolute -top-2 -right-2 bg-[#D62828] text-[#FFFFFF] rounded-full text-xs font-black min-w-[26px] h-[26px] px-1 flex items-center justify-center shadow-md">0</span>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="bottom-cart-items-label" class="text-xs font-extrabold text-[#334155] uppercase tracking-wide">0 article</span>
+            <span id="bottom-discount-pill" class="hidden bg-[#DCFCE7] text-[#15803D] px-2.5 py-0.5 rounded-full text-[11px] font-extrabold truncate"></span>
+          </div>
+          <div id="cart-sum" class="font-display text-2xl sm:text-3xl font-black text-[#1A1A1A] leading-none mt-0.5">0,00 €</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <button type="button" data-kiosk-act="open-drawer" class="btn-press-flat px-4 sm:px-5 py-3.5 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#1A1A1A] rounded-2xl font-display text-sm sm:text-base font-extrabold">
+          Voir mon panier
+        </button>
+        <button id="checkout-btn" type="button" data-kiosk-act="checkout-attempt" class="px-5 sm:px-8 py-4 rounded-2xl font-display text-base sm:text-xl font-black bg-[#E5E7EB] text-[#9CA3AF] cursor-pointer flex items-center gap-2">
+          <span>TERMINER MA COMMANDE</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- WIZARD UNIFIÉ BORNE 5 ÉTAPES (AUTO-AVANCEMENT INTELLIGENT FAÇON MCDO) -->
+  <div id="modal-unified-wizard" data-kiosk-backdrop="kwiz" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-5 z-[75]">
+    <div class="ph-anim-modal bg-[#FFFFFF] w-full max-w-3xl max-h-[94vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 border-b border-[#ECECEF] flex items-center justify-between gap-3 shrink-0 bg-[#FFFFFF]">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="kwiz-top-back" data-kiosk-act="kwiz-prev" class="hidden px-3.5 py-2.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#1A1A1A] font-display text-xs sm:text-sm font-extrabold shrink-0">
+            Retour
+          </button>
+          <img id="kwiz-img" src="" alt="" class="w-14 h-14 rounded-2xl object-cover hidden shrink-0 bg-[#F7F7F8] border border-[#ECECEF]">
+          <div class="min-w-0">
+            <h3 id="kwiz-title" class="font-display text-xl sm:text-2xl font-black text-[#1A1A1A] truncate">Personnaliser</h3>
+            <p id="kwiz-sub" class="text-xs font-semibold text-[#334155] truncate"></p>
+          </div>
+        </div>
+        <button type="button" data-kiosk-act="close-kwiz" class="w-11 h-11 rounded-2xl bg-[#F7F7F8] hover:bg-[#ECECEF] font-extrabold text-xl shrink-0">&times;</button>
+      </div>
+
+      <div id="kwiz-prog" class="hidden px-5 sm:px-6 py-3 bg-[#F8FAFC] border-b border-[#ECECEF] shrink-0">
+        <div id="kwiz-steps" class="flex gap-1.5 mb-2 text-[11px] font-extrabold"></div>
+        <div class="h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+          <div id="kwiz-bar" class="h-full bg-[#D62828] transition-all duration-300 rounded-full" style="width:20%;"></div>
+        </div>
+      </div>
+
+      <div id="kwiz-scroll" class="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
+        <div id="kwiz-error" class="hidden bg-[#FEF2F2] text-[#991B1B] border-2 border-[#FCA5A5] rounded-2xl p-3.5 text-xs font-extrabold"></div>
+        <div id="kwiz-body"></div>
+      </div>
+
+      <div id="kwiz-footer" class="px-5 sm:px-6 py-4 border-t border-[#ECECEF] bg-[#FFFFFF] flex items-center gap-3 shrink-0">
+        <button type="button" id="kwiz-prev" data-kiosk-act="kwiz-prev" class="hidden btn-press-flat px-5 py-4 rounded-2xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#1A1A1A] font-display text-sm sm:text-base font-extrabold">Retour</button>
+        <button type="button" id="kwiz-next" data-kiosk-act="kwiz-next" class="btn-press flex-1 px-6 py-4 rounded-2xl bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-base sm:text-xl font-black flex items-center justify-between shadow-[0_8px_24px_rgba(214,40,40,0.28)]">
+          <span id="kwiz-next-lbl">AJOUTER AU PANIER</span>
+          <span id="kwiz-price">0,00 €</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIROIR PANIER MODERNE -->
+  <div id="modal-cart-drawer" data-kiosk-backdrop="drawer" class="ph-anim-backdrop fixed inset-0 bg-black/50 backdrop-blur-sm hidden justify-end z-50">
+    <div class="ph-anim-drawer bg-[#FFFFFF] w-full max-w-lg h-full flex flex-col shadow-[-14px_0_48px_rgba(0,0,0,0.2)]">
+      <div class="p-5 border-b border-[#ECECEF] flex items-center justify-between bg-[#FFFFFF]">
+        <div>
+          <span class="text-xs font-bold text-[#D62828] uppercase tracking-wider">Votre sélection</span>
+          <h3 class="font-display text-2xl font-extrabold text-[#1A1A1A] leading-tight">Mon panier</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="cart-clear-btn" type="button" data-kiosk-act="req-clear-cart" class="hidden btn-press-flat px-3 h-10 bg-[#FEF2F2] text-[#D62828] rounded-xl font-bold text-xs">Vider</button>
+          <button type="button" data-kiosk-act="close-drawer" class="btn-press-flat w-10 h-10 bg-[#F7F7F8] rounded-xl flex items-center justify-center font-bold text-base text-[#1A1A1A]">&#10005;</button>
+        </div>
+      </div>
+
+      <!-- CARTE ERREUR RÉSEAU NON-BLOQUANTE -->
+      <div id="cart-network-error" class="hidden mx-4 mt-4 rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-4 shadow-sm">
+        <div class="flex items-center gap-2 bg-[#D62828] text-[#FFFFFF] px-3 py-1.5 rounded-lg mb-2.5 text-xs font-bold">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Échec de transmission</span>
+        </div>
+        <p id="cart-network-error-msg" class="text-xs font-semibold text-[#1A1A1A] mb-3">
+          Erreur réseau : votre panier est conservé. Vérifiez la connexion et réessayez.
+        </p>
+        <div class="flex gap-2">
+          <button type="button" data-kiosk-act="retry-submit" class="btn-press flex-1 py-2.5 bg-[#D62828] text-[#FFFFFF] font-display text-sm font-bold rounded-xl">
+            Réessayer
+          </button>
+          <button type="button" data-kiosk-act="clear-net-err" class="btn-press-flat px-4 py-2.5 bg-[#FFFFFF] text-[#1A1A1A] rounded-xl text-xs font-bold">
+            Fermer
+          </button>
+        </div>
+      </div>
+
+      <!-- BANDEAU ERREUR INLINE PANIER (contraste élevé garanti sur tous les thèmes) -->
+      <div id="cart-inline-error" class="hidden mx-4 mt-4 rounded-xl p-4" style="background:#FEF2F2 !important;color:#991B1B !important;border:1px solid #FECACA !important;">
+        <div class="flex items-start gap-2.5">
+          <svg class="w-4 h-4 shrink-0 mt-0.5" style="color:#B91C1C !important;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div class="flex-1">
+            <p id="cart-inline-error-msg" class="text-xs font-extrabold leading-snug" style="color:#991B1B !important;"></p>
+            <div id="cart-inline-error-actions" class="mt-2.5 flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cart-menu-promo" class="hidden mx-4 mt-4 p-3.5 bg-[#FEF3C7] rounded-xl flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-[#92400E] leading-tight">Ajoutez boisson + dessert pour passer en Menu Solo (18,90 €)</span>
+        <button type="button" data-kiosk-act="drawer-solo-builder" class="shrink-0 px-3.5 py-2 bg-[#1A1A1A] text-[#FFFFFF] rounded-lg font-bold text-xs">Choisir</button>
+      </div>
+
+      <ul id="cart-box" class="flex-1 overflow-y-auto p-5 divide-y divide-[#ECECEF]"></ul>
+
+      <!-- UPSELL AUTOMATIQUE DANS LE TIROIR PANIER BORNE -->
+      <div id="kiosk-cart-upsell" class="hidden px-5 py-3 bg-[#FFFFFF] border-t border-dashed border-[#CBD5E1]">
+        <div class="text-[11px] font-extrabold text-[#334155] uppercase mb-2">Complétez votre commande (ajout 1 clic)</div>
+        <div id="kiosk-cart-upsell-rail" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <div class="p-5 bg-[#F7F7F8] border-t border-[#ECECEF] space-y-2.5">
+        <!-- Créneau & Code Promo masqués par défaut sur borne fast-food -->
+        <div id="kiosk-slot-promo-row" class="hidden grid-cols-2 gap-2">
+          <select id="kiosk-slot-select" class="bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl px-2.5 py-2 text-xs font-bold text-[#1A1A1A]">
+            <option value="">Dès que possible</option>
+          </select>
+          <div class="flex gap-1">
+            <input id="kiosk-promo-input" type="text" placeholder="Code promo" class="flex-1 min-w-0 bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl px-2.5 py-2 text-xs font-extrabold uppercase outline-none">
+            <button type="button" data-kiosk-act="apply-promo" class="px-3 py-2 rounded-xl bg-[#1A1A1A] text-[#FFFFFF] text-xs font-extrabold">OK</button>
+          </div>
+        </div>
+        <div class="flex gap-1.5 items-center">
+          <input id="kiosk-loyalty-phone" type="tel" placeholder="N° tél. Fidélité (optionnel)" class="flex-1 bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl px-3 py-2 text-xs font-bold outline-none">
+          <button type="button" data-kiosk-act="check-loyalty" class="px-3 py-2 rounded-xl bg-[#16A34A] text-[#FFFFFF] text-xs font-extrabold shrink-0">Points</button>
+        </div>
+        <div id="kiosk-promo-loy-fb" class="hidden text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#E5E7EB] flex items-center justify-between gap-2"></div>
+
+        <div id="cart-discount-row" class="hidden flex justify-between items-center text-[#16A34A] text-xs font-bold">
+          <span id="cart-discount-label">Remise formule</span>
+          <span id="cart-discount-val">-0.00 EUR</span>
+        </div>
+        <div class="flex justify-between items-baseline pb-1">
+          <span class="font-display text-lg font-bold text-[#1A1A1A]">Total TTC</span>
+          <span id="drawer-cart-sum" class="font-display text-3xl font-extrabold text-[#1A1A1A]">0.00 EUR</span>
+        </div>
+        <button id="drawer-checkout-btn" type="button" data-kiosk-act="checkout-attempt" class="w-full py-4 rounded-xl font-display text-lg font-bold bg-[#ECECEF] text-[#334155] cursor-pointer">
+          Payer &amp; Commander
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PARCOURS PIZZA EN 5 ÉTAPES -->
+  <div id="modal-custom" class="fixed inset-0 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-0 sm:p-4 z-[60]">
+    <div class="bg-[#F7F7F8] sm:rounded-2xl max-w-3xl w-full h-full sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.24)]">
+      <div class="bg-[#FFFFFF] p-4 sm:p-6 border-b border-[#ECECEF] shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span id="custom-step-badge" class="inline-block bg-[#FEF2F2] text-[#D62828] rounded-full text-[11px] font-bold px-3 py-0.5">Étape 1 / 5</span>
+            <h3 id="custom-pizza-name" class="font-display text-2xl sm:text-3xl font-extrabold text-[#1A1A1A] leading-tight mt-1.5">Pizza</h3>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[11px] text-[#334155] font-semibold">Prix</span>
+              <span id="custom-live-price" class="font-display text-2xl font-extrabold text-[#D62828] leading-none">0.00 EUR</span>
+            </div>
+            <button type="button" data-kiosk-act="close-custom" class="btn-press-flat w-10 h-10 rounded-xl bg-[#F7F7F8] hover:bg-[#ECECEF] font-bold text-[#1A1A1A] shrink-0">&#10005;</button>
+          </div>
+        </div>
+
+        <div class="mt-3.5 h-2 bg-[#F7F7F8] rounded-full overflow-hidden">
+          <div id="custom-progress-fill" class="h-full bg-[#D62828] transition-all duration-200 rounded-full" style="width: 20%;"></div>
+        </div>
+        <div id="custom-stepper-pills" class="grid grid-cols-5 gap-1.5 mt-2.5"></div>
+      </div>
+
+      <div id="custom-step-body" class="flex-1 overflow-y-auto p-4 sm:p-6"></div>
+
+      <div class="bg-[#FFFFFF] p-4 sm:p-5 border-t border-[#ECECEF] flex items-center justify-between gap-3 shrink-0">
+        <button id="custom-prev-btn" type="button" data-kiosk-act="custom-prev" class="btn-press-flat px-5 py-3.5 bg-[#F7F7F8] hover:bg-[#ECECEF] text-[#1A1A1A] font-display text-base font-bold rounded-xl">
+          Précédent
+        </button>
+        <button id="custom-next-btn" type="button" data-kiosk-act="custom-next" class="btn-press flex-1 py-3.5 bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-base sm:text-lg font-bold rounded-xl">
+          Suivant
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ENTRÉES / SIDES + CHOIX SAUCE -->
+  <div id="modal-side" data-kiosk-backdrop="side" class="fixed inset-0 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
+    <div class="bg-[#FFFFFF] rounded-2xl max-w-lg w-full p-6 max-h-[90vh] flex flex-col shadow-[0_24px_60px_rgba(0,0,0,0.22)]">
+      <div class="flex justify-between items-start pb-4 border-b border-[#ECECEF]">
+        <div>
+          <span class="bg-[#FEF2F2] text-[#D62828] rounded-full text-[11px] font-bold px-2.5 py-0.5">Entrée &amp; Side</span>
+          <h3 id="side-prod-name" class="font-display text-2xl font-extrabold text-[#1A1A1A] mt-1.5 leading-tight">Entrée</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="side-live-price" class="font-display text-2xl font-extrabold text-[#D62828] leading-none">0.00 EUR</span>
+          <button type="button" data-kiosk-act="close-side" class="btn-press-flat w-9 h-9 rounded-xl bg-[#F7F7F8] font-bold text-[#1A1A1A]">&#10005;</button>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-5 flex-1">
+        <div id="side-group-sauce">
+          <label class="font-display text-base font-extrabold text-[#1A1A1A] mb-2.5 block">1. Choisissez 1 à 2 sauces incluses gratuites (<span id="side-inc-count">1</span>/2)</label>
+          <div id="side-included-sauce-container" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+        <div>
+          <label class="font-display text-base font-extrabold text-[#1A1A1A] mb-2.5 block">2. Sauces maison en extra (+)</label>
+          <div id="side-extra-sauces-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <button type="button" data-kiosk-act="confirm-side" class="btn-press w-full py-3.5 bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-lg font-bold rounded-xl">
+        Ajouter au panier
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL PERSONNALISATION PANUOZZO -->
+  <div id="modal-panuozzo" data-kiosk-backdrop="panuozzo" class="fixed inset-0 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
+    <div class="bg-[#FFFFFF] rounded-2xl max-w-xl w-full p-6 max-h-[90vh] flex flex-col shadow-[0_24px_60px_rgba(0,0,0,0.22)]">
+      <div class="flex justify-between items-start pb-4 border-b border-[#ECECEF]">
+        <div>
+          <span class="bg-[#FEF2F2] text-[#D62828] rounded-full text-[11px] font-bold px-2.5 py-0.5">Panuozzo Four 450°C</span>
+          <h3 id="pan-prod-name" class="font-display text-2xl font-extrabold text-[#1A1A1A] mt-1.5 leading-tight">Panuozzo</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="pan-live-price" class="font-display text-2xl font-extrabold text-[#D62828] leading-none">0.00 EUR</span>
+          <button type="button" data-kiosk-act="close-panuozzo" class="btn-press-flat w-9 h-9 rounded-xl bg-[#F7F7F8] font-bold text-[#1A1A1A]">&#10005;</button>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-5 flex-1">
+        <div id="pan-group-sauce">
+          <label class="font-display text-base font-extrabold text-[#1A1A1A] mb-2 block">1. Sauce au choix (obligatoire)</label>
+          <div id="pan-sauce-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+        <div>
+          <label class="font-display text-base font-extrabold text-[#1A1A1A] mb-2 block">2. Retraits gratuits &laquo; SANS... &raquo;</label>
+          <div id="pan-removals-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+        <div>
+          <label class="font-display text-base font-extrabold text-[#1A1A1A] mb-2 block">3. Suppléments Fromage &amp; Viande (100 % sans porc)</label>
+          <div id="pan-extras-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+        <div>
+          <label class="font-display text-sm font-extrabold text-[#1A1A1A] mb-1.5 block">Note cuisine (optionnel)</label>
+          <input id="pan-note-input" type="text" placeholder="Ex: Bien grillé, sauce à part" class="w-full p-3 rounded-xl bg-[#F7F7F8] border border-[#ECECEF] text-xs font-semibold outline-none">
+        </div>
+      </div>
+
+      <button type="button" data-kiosk-act="confirm-panuozzo" class="btn-press w-full py-3.5 bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-lg font-bold rounded-xl">
+        Ajouter au panier
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL PERSONNALISATION MILKSHAKE -->
+  <div id="modal-milkshake" data-kiosk-backdrop="milkshake" class="fixed inset-0 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
+    <div class="bg-[#FFFFFF] rounded-2xl max-w-lg w-full p-6 max-h-[90vh] flex flex-col shadow-[0_24px_60px_rgba(0,0,0,0.22)]">
+      <div class="flex justify-between items-start pb-4 border-b border-[#ECECEF]">
+        <div>
+          <span class="bg-[#FEF2F2] text-[#D62828] rounded-full text-[11px] font-bold px-2.5 py-0.5">Comptoir Frais</span>
+          <h3 id="ms-prod-name" class="font-display text-2xl font-extrabold text-[#1A1A1A] mt-1.5 leading-tight">Milkshake</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="ms-live-price" class="font-display text-2xl font-extrabold text-[#D62828] leading-none">5.50 EUR</span>
+          <button type="button" data-kiosk-act="close-milkshake" class="btn-press-flat w-9 h-9 rounded-xl bg-[#F7F7F8] font-bold text-[#1A1A1A]">&#10005;</button>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-5 flex-1">
+        <div id="ms-group-flavor">
+          <label class="font-display text-base font-extrabold text-[#1A1A1A] mb-2 block">1. Parfum au choix (obligatoire)</label>
+          <div id="ms-flavor-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+        <div>
+          <label class="font-display text-base font-extrabold text-[#1A1A1A] mb-2 block">2. Crème Chantilly</label>
+          <div id="ms-chantilly-container" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <button type="button" data-kiosk-act="confirm-milkshake" class="btn-press w-full py-3.5 bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-lg font-bold rounded-xl">
+        Ajouter au panier
+      </button>
+    </div>
+  </div>
+
+  <!-- ASSISTANT GUIDÉ FORMULES (MENU SOLO / DUO / FAMILLE) -->
+  <div id="modal-formula" class="fixed inset-0 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-0 sm:p-4 z-50">
+    <div class="bg-[#F7F7F8] sm:rounded-2xl max-w-3xl w-full h-full sm:h-auto sm:max-h-[92vh] p-4 sm:p-6 flex flex-col shadow-[0_24px_60px_rgba(0,0,0,0.24)]">
+      <div class="flex justify-between items-start pb-4 border-b border-[#ECECEF] shrink-0">
+        <div>
+          <span class="bg-[#FEF3C7] text-[#92400E] rounded-full text-[11px] font-bold px-3 py-0.5">Formule complète</span>
+          <h3 id="formula-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#1A1A1A] mt-1.5 leading-tight">Menu Solo</h3>
+          <p id="formula-subtitle" class="text-xs font-medium text-[#334155] mt-1"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <span class="block text-[11px] text-[#334155] font-semibold">Tarif formule</span>
+            <span id="formula-live-price" class="font-display text-2xl sm:text-3xl font-extrabold text-[#D62828] leading-none">18.90 EUR</span>
+          </div>
+          <button type="button" data-kiosk-act="close-formula" class="btn-press-flat w-10 h-10 rounded-xl bg-[#FFFFFF] font-bold text-[#1A1A1A]">&#10005;</button>
+        </div>
+      </div>
+
+      <div id="formula-stepper" class="grid grid-cols-3 gap-2 my-3.5 shrink-0"></div>
+
+      <div id="formula-step-content" class="overflow-y-auto pr-1 py-2 flex-1"></div>
+
+      <div class="pt-4 border-t border-[#ECECEF] flex justify-between gap-3 shrink-0">
+        <button id="formula-prev-btn" type="button" data-kiosk-act="formula-prev" class="btn-press-flat px-5 py-3.5 bg-[#FFFFFF] text-[#1A1A1A] font-display text-base font-bold rounded-xl">Retour</button>
+        <button id="formula-next-btn" type="button" data-kiosk-act="formula-next" class="btn-press flex-1 py-3.5 bg-[#D62828] text-[#FFFFFF] font-display text-base sm:text-lg font-bold rounded-xl">Suivant</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN DÉDIÉ DE RECOMMANDATIONS "ET AVEC CECI ?" (UPSELL PLEIN CADRE FAÇON MCDO) -->
+  <div id="modal-upsell" class="fixed inset-0 bg-[#F7F7F8] hidden flex-col justify-between z-[68] overflow-hidden">
+    <header class="bg-[#FFFFFF] border-b border-[#ECECEF] px-5 sm:px-8 py-4 flex items-center justify-between gap-4 shrink-0">
+      <button type="button" data-kiosk-act="close-upsell" class="btn-press-flat px-4 py-2.5 rounded-2xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#1A1A1A] font-display text-sm font-extrabold">
+        Retour à la carte
+      </button>
+      <div class="text-center">
+        <span class="inline-block bg-[#FEF3C7] text-[#92400E] rounded-full text-[11px] font-black uppercase tracking-wider px-3.5 py-0.5 mb-1">Et avec ceci ?</span>
+        <h3 id="upsell-title" class="font-display text-2xl sm:text-3xl font-black text-[#1A1A1A] leading-tight">Complétez votre repas ?</h3>
+      </div>
+      <div class="text-right">
+        <span class="block text-[11px] font-bold text-[#334155] uppercase">Panier actuel</span>
+        <span id="upsell-live-total" class="font-display text-xl sm:text-2xl font-black text-[#D62828]">0,00 €</span>
+      </div>
+    </header>
+
+    <div class="ph-screen-enter flex-1 overflow-y-auto px-5 sm:px-10 py-6 sm:py-8 max-w-6xl mx-auto w-full flex flex-col justify-center">
+      <p id="upsell-subtitle" class="text-center text-sm sm:text-base text-[#334155] font-semibold mb-6">
+        Nos meilleures suggestions en 1 clic pour accompagner votre commande
+      </p>
+
+      <div id="upsell-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-left"></div>
+
+      <button id="upsell-menu-solo-btn" type="button" data-kiosk-act="upsell-solo-builder" class="hidden btn-press max-w-md mx-auto mt-6 px-6 py-3.5 bg-[#FEF3C7] text-[#92400E] font-display text-base font-extrabold rounded-2xl">
+        Passer en Menu Solo (18,90 €)
+      </button>
+    </div>
+
+    <footer class="bg-[#FFFFFF] border-t-2 border-[#ECECEF] px-5 sm:px-10 py-4 shrink-0 shadow-[0_-8px_28px_rgba(0,0,0,0.06)]">
+      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+        <button type="button" data-kiosk-act="go-payment" class="btn-press-flat w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#475569] font-display text-base font-extrabold">
+          Non merci, passer au paiement
+        </button>
+        <button id="upsell-pay-cta" type="button" data-kiosk-act="go-payment" class="ph-cta-pulse w-full sm:flex-1 max-w-lg py-4 px-7 rounded-2xl bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-lg sm:text-2xl font-black flex items-center justify-center gap-3">
+          <span>VALIDER ET PAYER (<span id="upsell-cta-total">0,00 €</span>)</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ÉCRAN PAIEMENT DIRECT (2 GROSSES CARTES + BLOC DISCRET FIDÉLITÉ / CODE PROMO) -->
+  <div id="modal-payment-method" data-kiosk-backdrop="paymethod" class="ph-anim-backdrop fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 z-[70] overflow-y-auto">
+    <div class="ph-anim-modal bg-[#FFFFFF] rounded-3xl max-w-2xl w-full p-6 sm:p-8 text-center shadow-[0_28px_70px_rgba(0,0,0,0.28)] max-h-[94vh] overflow-y-auto">
+      <span class="inline-block bg-[#FEF2F2] text-[#D62828] rounded-full text-xs font-extrabold uppercase tracking-wider px-4 py-1 mb-2">Dernière étape • Paiement</span>
+      <h3 class="font-display text-3xl sm:text-4xl font-black text-[#1A1A1A] leading-tight">Comment souhaitez-vous régler ?</h3>
+      <p class="text-base text-[#334155] mt-2 mb-6 font-semibold">
+        Total TTC à régler : <strong id="method-total-amount" class="text-[#D62828] text-2xl font-black ml-1">0,00 €</strong>
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+        <button type="button" data-kiosk-act="start-pay" data-method="kiosk_nfc" data-title="Carte Bancaire (Sans Contact)" class="btn-press p-7 bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] rounded-3xl flex flex-col items-center justify-center gap-3 shadow-[0_14px_32px_rgba(214,40,40,0.32)]">
+          <div class="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center">
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+          <span class="font-display text-2xl font-black leading-tight">Payer par Carte</span>
+          <span class="text-xs font-bold text-white/85">CB • Sans Contact • Apple / Google Pay</span>
+        </button>
+
+        <button type="button" id="kiosk-pay-counter-btn" data-kiosk-act="start-pay" data-method="cod" data-title="Paiement au Comptoir" class="btn-press p-7 bg-[#F8FAFC] hover:bg-[#F1F5F9] border-2 border-[#E2E8F0] text-[#1A1A1A] rounded-3xl flex flex-col items-center justify-center gap-3">
+          <div class="w-16 h-16 rounded-2xl bg-[#FEF2F2] text-[#D62828] flex items-center justify-center">
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+          </div>
+          <span class="font-display text-2xl font-black leading-tight">Payer au Comptoir</span>
+          <span class="text-xs text-[#334155] font-bold">Espèces • Carte • Titres Restaurant</span>
+        </button>
+      </div>
+
+      <!-- Bloc discret Compte Fidélité sur l'écran paiement -->
+      <details class="text-left bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 mb-5">
+        <summary class="cursor-pointer font-display text-sm font-extrabold text-[#1A1A1A] flex items-center justify-between">
+          <span>Compte Fidélité (optionnel)</span>
+          <span id="pay-perk-pill" class="text-xs font-extrabold text-[#16A34A]"></span>
+        </summary>
+        <div class="mt-3.5 space-y-2.5">
+          <div id="pay-slot-promo-row" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="pay-slot-select" data-kiosk-change="sync-pay-slot" class="bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-2.5 text-xs font-bold text-[#1A1A1A]">
+              <option value="">Dès que possible</option>
+            </select>
+            <div class="flex gap-1.5">
+              <input id="pay-promo-input" type="text" placeholder="Code promo" class="flex-1 min-w-0 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-2.5 text-xs font-extrabold uppercase outline-none">
+              <button type="button" data-kiosk-act="apply-promo-pay" class="px-4 py-2.5 rounded-xl bg-[#1A1A1A] text-[#FFFFFF] text-xs font-extrabold">OK</button>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="pay-loyalty-phone" type="tel" placeholder="Téléphone Fidélité (ex: 06 12 34 56 78)" class="flex-1 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3 py-2.5 text-xs font-bold outline-none">
+            <button type="button" data-kiosk-act="check-loyalty-pay" class="px-4 py-2.5 rounded-xl bg-[#16A34A] text-[#FFFFFF] text-xs font-extrabold shrink-0">Mes points</button>
+          </div>
+          <div id="pay-promo-loy-fb" class="hidden text-xs font-bold px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-between gap-2"></div>
+        </div>
+      </details>
+
+      <button type="button" data-kiosk-act="close-paymethod" class="text-xs font-extrabold text-[#334155] hover:text-[#1A1A1A] underline">
+        Modifier mon panier
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL PAIEMENT + ÉCRAN DE CONFIRMATION MÉMORABLE (SVG CHECK + NUMÉRO GÉANT PULSANT) -->
+  <div id="modal-payment" class="ph-anim-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm hidden flex-col items-center justify-center p-4 sm:p-6 z-[78] overflow-y-auto">
+    <div id="payment-processing-box" class="ph-anim-modal bg-[#FFFFFF] rounded-3xl p-8 max-w-md w-full flex flex-col items-center text-center shadow-[0_24px_60px_rgba(0,0,0,0.3)]">
+      <div class="w-20 h-20 rounded-2xl bg-[#FEF2F2] text-[#D62828] flex items-center justify-center mb-5" id="nfc-icon">
+        <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      </div>
+      <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-[#1A1A1A] mb-2" id="payment-title">Paiement sans contact</h3>
+      <p class="text-xs font-medium text-[#334155]" id="payment-subtitle">Présentez votre carte sur le terminal</p>
+      <p class="font-display text-4xl font-extrabold text-[#D62828] mt-5" id="payment-amount">0,00 €</p>
+    </div>
+
+    <div id="payment-qr-box" class="ph-anim-modal hidden bg-[#FFFFFF] rounded-3xl p-6 sm:p-8 text-center text-[#1A1A1A] max-w-lg w-full shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+      <!-- Grande coche verte animée (dessin SVG) -->
+      <div id="confirm-svg-check-wrap" class="w-20 h-20 mx-auto mb-3 flex items-center justify-center">
+        <svg class="w-20 h-20" viewBox="0 0 56 56" fill="none">
+          <circle class="ph-svg-check-circle" cx="28" cy="28" r="25" stroke="#16A34A" stroke-width="4" fill="#DCFCE7"/>
+          <path class="ph-svg-check-tick" d="M17 29L24.5 36.5L39.5 21" stroke="#16A34A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <span id="qr-confirm-pill" class="inline-block bg-[#DCFCE7] text-[#166534] rounded-full text-xs font-extrabold uppercase tracking-wider px-4 py-1">Commande confirmée !</span>
+      <div class="mt-2 text-xs font-bold text-[#334155]" id="qr-service-badge">Sur Place &bull; Carte TPE</div>
+
+      <div class="my-2">
+        <h4 id="qr-order-number" class="ph-order-num-pulse font-display text-7xl sm:text-8xl font-black text-[#D62828] leading-none">#--</h4>
+      </div>
+      <p id="qr-instruction-banner" class="text-sm font-extrabold text-[#1A1A1A] bg-[#FEF3C7] text-[#92400E] rounded-2xl px-4 py-2.5 mt-2">
+        Retenez votre numéro ou scannez le QR code pour suivre votre commande.
+      </p>
+
+      <div id="payment-qrcode" class="inline-flex justify-center my-4 bg-[#FFFFFF] p-3 rounded-2xl border border-[#ECECEF] shadow-sm"></div>
+
+      <div id="qr-order-recap" class="text-left bg-[#F7F7F8] rounded-2xl p-4 mb-4 max-h-32 overflow-y-auto space-y-1.5 text-xs text-[#1A1A1A]"></div>
+
+      <div id="qr-actions-row" class="grid grid-cols-2 gap-2.5 mb-3">
+        <a id="qr-track-link" href="#" target="_blank" class="flex items-center justify-center py-3 bg-[#F7F7F8] hover:bg-[#ECECEF] rounded-2xl text-xs font-extrabold text-[#1A1A1A]">
+          Suivi sur mon téléphone
+        </a>
+        <button type="button" id="qr-reprint-btn" data-kiosk-act="print-receipt" class="flex items-center justify-center py-3 bg-[#1A1A1A] hover:bg-[#333333] rounded-2xl text-xs font-extrabold text-[#FFFFFF]">
+          Réimprimer mon ticket
+        </button>
+      </div>
+      <button type="button" data-kiosk-act="reset-after-pay" class="btn-press w-full py-4 bg-[#D62828] hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-xl font-black rounded-2xl">
+        Nouvelle commande (<span id="confirm-countdown">15</span>s)
+      </button>
+    </div>
+  </div>
+
+    <script src="/assets/js/kiosk-app.js?v=1122"></script>
+    <script src="/assets/js/kiosk-studio.js?v=1130"></script>
+</body>
+</html>

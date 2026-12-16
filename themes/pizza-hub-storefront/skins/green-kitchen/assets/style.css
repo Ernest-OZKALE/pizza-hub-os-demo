@@ -1,0 +1,146 @@
+/* ===================================================================
+   GREEN KITCHEN — BOTANICAL SAGE & SCANDINAVIAN WHITESPACE
+   =================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background-color: var(--ph-bg, #F6F7F2);
+    color: var(--ph-text, #3D352E);
+    font-family: var(--ph-font-body, 'DM Sans', sans-serif);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+.gk-container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+.gk-header { background: #F6F7F2; border-bottom: 1px solid #E0E3D7; position: sticky; top: 0; z-index: 90; }
+.gk-header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+.gk-logo { display: flex; align-items: baseline; gap: 8px; }
+.gk-logo-mark { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: #2F5D50; }
+.gk-logo-title { font-family: var(--ph-font-heading, 'Outfit', sans-serif); font-size: 26px; font-weight: 700; color: #3D352E; }
+
+.gk-nav { display: flex; gap: 28px; }
+.gk-nav a { font-size: 14.5px; font-weight: 600; color: #3D352E; transition: color 0.15s ease; }
+.gk-nav a:hover { color: #2F5D50; }
+
+.gk-header-actions { display: flex; align-items: center; gap: 14px; }
+.gk-btn {
+    font-family: var(--ph-font-heading, 'Outfit', sans-serif);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: var(--ph-btn-radius, 12px);
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.gk-btn-primary { background: #2F5D50; color: #FFFFFF; border: none; box-shadow: 0 4px 14px rgba(47, 93, 80, 0.2); }
+.gk-btn-primary:hover { background: #23483E; transform: translateY(-1px); }
+.gk-btn-outline { background: #FFFFFF; color: #3D352E; border: 1px solid #E0E3D7; }
+.gk-btn-outline:hover { border-color: #2F5D50; }
+.gk-btn:active { transform: scale(0.97); }
+
+.gk-cart-btn {
+    background: #FFFFFF;
+    border: 1px solid #E0E3D7;
+    padding: 9px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.gk-cart-count { background: #2F5D50; color: #FFFFFF; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
+
+/* HERO */
+.gk-hero { padding: 56px 0; border-bottom: 1px solid #E0E3D7; }
+.gk-hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+.gk-eyebrow { font-size: 11px; letter-spacing: 0.16em; color: #2F5D50; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; display: block; }
+.gk-hero-title { font-family: var(--ph-font-heading, 'Outfit', sans-serif); font-size: clamp(38px, 5vw, 60px); line-height: 1.08; font-weight: 700; margin-bottom: 18px; color: #3D352E; }
+.gk-hero-lead { font-size: 16px; color: #6B7268; margin-bottom: 28px; line-height: 1.6; max-width: 500px; }
+.gk-hero-actions { display: flex; gap: 14px; }
+.gk-hero-frame { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid #E0E3D7; aspect-ratio: 4/3; box-shadow: 0 16px 36px rgba(47, 93, 80, 0.06); }
+.gk-hero-img { width: 100%; height: 100%; object-fit: cover; }
+.gk-hero-tag { position: absolute; bottom: 14px; left: 14px; background: #2F5D50; color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
+
+/* BARRE CATÉGORIES */
+.gk-cat-bar { background: #F6F7F2; border-bottom: 1px solid #E0E3D7; position: sticky; top: 80px; z-index: 80; padding: 12px 0; }
+.gk-cat-track { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+.gk-cat-btn {
+    background: #FFFFFF;
+    border: 1px solid #E0E3D7;
+    border-radius: 12px;
+    padding: 8px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.gk-cat-btn:hover { border-color: #2F5D50; transform: translateY(-1px); }
+.gk-cat-btn.is-active { background: #2F5D50; color: #FFFFFF; border-color: #2F5D50; }
+.gk-cat-badge { font-size: 11px; opacity: 0.85; }
+
+/* CARTES NATURELLES */
+.gk-sec { padding: 48px 0; }
+.gk-cat-head { margin-bottom: 26px; }
+.gk-cat-title { font-family: var(--ph-font-heading, 'Outfit', sans-serif); font-size: 30px; font-weight: 700; color: #3D352E; }
+.gk-cat-sub { font-size: 14px; color: #6B7268; }
+
+.gk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 24px; }
+.gk-card {
+    background: #FFFFFF;
+    border: 1px solid #E0E3D7;
+    border-radius: var(--ph-radius, 24px);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    display: flex;
+    flex-direction: column;
+}
+@media (hover: hover) and (pointer: fine) {
+    .gk-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(47, 93, 80, 0.08); border-color: #2F5D50; }
+    .gk-card:hover .gk-card-img-wrap img { transform: scale(1.04); }
+}
+.gk-card:active { transform: scale(0.98); }
+.gk-card.is-oos { opacity: 0.55; }
+.gk-card-img-wrap { aspect-ratio: 4/3; overflow: hidden; background: #EBECE5; }
+.gk-card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+
+.gk-card-body { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
+.gk-card-title { font-family: var(--ph-font-heading, 'Outfit', sans-serif); font-size: 19px; font-weight: 700; color: #3D352E; margin-bottom: 6px; }
+.gk-card-desc { font-size: 13.5px; color: #6B7268; line-height: 1.5; margin-bottom: 16px; flex-grow: 1; }
+.gk-card-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F6F7F2; padding-top: 12px; }
+.gk-card-price { font-family: var(--ph-font-heading, 'Outfit', sans-serif); font-size: 20px; font-weight: 700; color: #2F5D50; }
+.gk-btn-add { background: #2F5D50; color: #FFFFFF; border: none; padding: 8px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease; }
+.gk-btn-add:hover { background: #23483E; }
+
+/* FOOTER */
+.gk-footer { background: #EBECE5; color: #3D352E; padding: 50px 0 24px; margin-top: 60px; border-top: 1px solid #E0E3D7; }
+.gk-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; margin-bottom: 30px; }
+.gk-footer-lead { font-size: 14px; color: #6B7268; max-width: 400px; margin-top: 8px; }
+.gk-footer-heading { font-family: var(--ph-font-heading, 'Outfit', sans-serif); font-size: 17px; font-weight: 700; color: #2F5D50; margin-bottom: 10px; }
+.gk-footer-bottom { border-top: 1px solid rgba(61, 53, 46, 0.1); padding-top: 20px; display: flex; justify-content: space-between; font-size: 12.5px; color: #8A9287; }
+.gk-mobile-cart-bar { display: none; position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 95; }
+.gk-mobile-cart-btn { width: 100%; display: flex; justify-content: space-between; background: #2F5D50; color: #FFFFFF; border: none; border-radius: 14px; padding: 14px 20px; font-family: var(--ph-font-heading, 'Outfit', sans-serif); font-weight: 700; font-size: 15px; cursor: pointer; }
+
+@media (max-width: 768px) {
+    .gk-nav { display: none; }
+    .gk-hero-grid { grid-template-columns: 1fr; }
+    .gk-mobile-cart-bar { display: block; }
+}
+
+/* Mobile-Native & Accessibility Foundation */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"] { touch-action: manipulation; }
+@media (pointer: coarse) { input, select, textarea { font-size: 16px; } }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--ph-primary, currentColor); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

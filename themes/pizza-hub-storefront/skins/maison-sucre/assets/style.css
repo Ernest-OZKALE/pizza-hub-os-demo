@@ -1,0 +1,157 @@
+/* ===================================================================
+   MAISON SUCRE — HAUTE PÂTISSERIE & SPECIALTY COFFEE
+   =================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background-color: var(--ph-bg, #FBF8F3);
+    color: var(--ph-text, #3A2618);
+    font-family: var(--ph-font-body, 'Plus Jakarta Sans', sans-serif);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+.msu-container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+.msu-header { background: #FBF8F3; border-bottom: 1px solid #ECE2D5; position: sticky; top: 0; z-index: 90; }
+.msu-header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+.msu-logo { display: flex; flex-direction: column; }
+.msu-logo-sub { font-size: 10px; letter-spacing: 0.18em; color: #D4A373; font-weight: 700; text-transform: uppercase; }
+.msu-logo-title { font-family: var(--ph-font-heading, 'Playfair Display', serif); font-size: 28px; font-weight: 700; color: #3A2618; }
+
+.msu-nav { display: flex; gap: 28px; }
+.msu-nav a { font-size: 14px; font-weight: 600; color: #3A2618; transition: color 0.15s ease; }
+.msu-nav a:hover { color: #D4A373; }
+
+.msu-header-actions { display: flex; align-items: center; gap: 14px; }
+.msu-btn {
+    font-family: var(--ph-font-body, 'Plus Jakarta Sans', sans-serif);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: var(--ph-btn-radius, 6px);
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.msu-btn-primary { background: #D4A373; color: #FFFFFF; border: none; }
+.msu-btn-primary:hover { background: #C4905E; transform: translateY(-1px); }
+.msu-btn-outline { background: transparent; color: #3A2618; border: 1px solid #3A2618; }
+.msu-btn-outline:hover { background: #3A2618; color: #FFFFFF; }
+.msu-btn:active { transform: scale(0.97); }
+
+.msu-cart-btn {
+    background: #FFFFFF;
+    border: 1px solid #ECE2D5;
+    padding: 9px 14px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.msu-cart-count { background: #D4A373; color: #FFFFFF; font-size: 11px; padding: 2px 6px; border-radius: 999px; }
+
+/* HERO */
+.msu-hero { padding: 48px 0; border-bottom: 1px solid #ECE2D5; }
+.msu-hero-frame {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 40px;
+    align-items: center;
+    background: #FFFFFF;
+    border: 1px solid #ECE2D5;
+    border-radius: 12px;
+    padding: 44px;
+    box-shadow: 0 8px 24px rgba(58, 38, 24, 0.04);
+}
+.msu-eyebrow { font-size: 11px; letter-spacing: 0.18em; color: #D4A373; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; display: block; }
+.msu-hero-title { font-family: var(--ph-font-heading, 'Playfair Display', serif); font-size: clamp(36px, 4.5vw, 54px); line-height: 1.1; margin-bottom: 16px; color: #3A2618; }
+.msu-hero-lead { font-size: 16px; color: #7A6658; margin-bottom: 26px; line-height: 1.6; }
+.msu-hero-actions { display: flex; gap: 14px; }
+.msu-hero-img-wrap { border-radius: 8px; overflow: hidden; border: 1px solid #ECE2D5; aspect-ratio: 4/3; }
+.msu-hero-img { width: 100%; height: 100%; object-fit: cover; }
+
+/* BARRE CATÉGORIES */
+.msu-cat-bar { background: #FBF8F3; border-bottom: 1px solid #ECE2D5; position: sticky; top: 80px; z-index: 80; padding: 12px 0; }
+.msu-cat-track { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+.msu-cat-btn {
+    background: #FFFFFF;
+    border: 1px solid #ECE2D5;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.msu-cat-btn:hover { border-color: #D4A373; }
+.msu-cat-btn.is-active { background: #D4A373; color: #FFFFFF; border-color: #D4A373; }
+.msu-cat-badge { font-size: 11px; opacity: 0.8; }
+
+/* CARTES PÂTISSERIE */
+.msu-sec { padding: 48px 0; }
+.msu-cat-head { text-align: center; margin-bottom: 30px; }
+.msu-cat-title { font-family: var(--ph-font-heading, 'Playfair Display', serif); font-size: 32px; color: #3A2618; }
+.msu-cat-sub { font-size: 14px; color: #7A6658; margin-top: 4px; font-style: italic; }
+
+.msu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+.msu-card {
+    background: #FFFFFF;
+    border: 1px solid #ECE2D5;
+    border-radius: var(--ph-radius, 14px);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    display: flex;
+    flex-direction: column;
+}
+@media (hover: hover) and (pointer: fine) {
+    .msu-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(58, 38, 24, 0.08); border-color: #D4A373; }
+    .msu-card:hover .msu-card-img-wrap img { transform: scale(1.04); }
+}
+.msu-card:active { transform: scale(0.98); }
+.msu-card.is-oos { opacity: 0.55; }
+.msu-card-img-wrap { aspect-ratio: 16/9; overflow: hidden; background: #F4EDE2; }
+.msu-card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+
+.msu-card-body { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
+.msu-card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.msu-card-title { font-family: var(--ph-font-heading, 'Playfair Display', serif); font-size: 20px; font-weight: 700; color: #3A2618; }
+.msu-card-price { font-family: var(--ph-font-heading, 'Playfair Display', serif); font-size: 20px; font-weight: 700; color: #D4A373; }
+.msu-card-desc { font-size: 13.5px; color: #7A6658; line-height: 1.5; margin-bottom: 16px; flex-grow: 1; }
+.msu-card-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F4EDE2; padding-top: 12px; }
+.msu-card-badge { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #3A2618; font-weight: 700; }
+.msu-btn-add { background: transparent; border: 1px solid #D4A373; color: #D4A373; padding: 6px 14px; border-radius: 4px; font-weight: 600; font-size: 13px; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.msu-btn-add:hover { background: #D4A373; color: #FFFFFF; }
+
+/* FOOTER */
+.msu-footer { background: #3A2618; color: #FBF8F3; padding: 50px 0 24px; margin-top: 60px; }
+.msu-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; margin-bottom: 30px; }
+.msu-footer-lead { font-size: 14px; color: #BDB0A4; max-width: 400px; margin-top: 8px; }
+.msu-footer-heading { font-size: 16px; margin-bottom: 10px; color: #D4A373; }
+.msu-footer-bottom { border-top: 1px solid rgba(251, 248, 243, 0.1); padding-top: 20px; display: flex; justify-content: space-between; font-size: 12.5px; color: #9A8C80; }
+.msu-mobile-cart-bar { display: none; position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 95; }
+.msu-mobile-cart-btn { width: 100%; display: flex; justify-content: space-between; background: #D4A373; color: #FFFFFF; border: none; border-radius: 8px; padding: 14px 20px; font-weight: 700; font-size: 15px; cursor: pointer; }
+
+@media (max-width: 768px) {
+    .msu-nav { display: none; }
+    .msu-hero-frame { grid-template-columns: 1fr; padding: 24px; }
+    .msu-mobile-cart-bar { display: block; }
+}
+
+/* Mobile-Native & Accessibility Foundation */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"] { touch-action: manipulation; }
+@media (pointer: coarse) { input, select, textarea { font-size: 16px; } }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--ph-primary, currentColor); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

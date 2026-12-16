@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KDS Pro 2.0 — Kitchen Display System</title>
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/whitelabel.js?v=1001"></script>
+  <link rel="stylesheet" href="/assets/motion-system.css">
+  <script src="/assets/motion-system.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@500;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .font-display { font-family: 'Archivo Black', sans-serif; letter-spacing: 0.01em; }
+    .font-body { font-family: 'DM Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+
+    body { background-color: #1A1A1A; color: #FFFFFF; }
+
+    .kds-card {
+      background-color: #FFFFFF;
+      color: #111111;
+      border: 3px solid #16A34A;
+      box-shadow: 4px 4px 0px #000000;
+      border-radius: 6px;
+      overflow: hidden;
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, opacity 0.2s ease;
+    }
+    .kds-card.timer-green {
+      border-color: #16A34A !important;
+    }
+    .kds-card.timer-orange {
+      border-color: #EA580C !important;
+      box-shadow: 4px 4px 0px #EA580C !important;
+    }
+    .kds-card.timer-red,
+    .kds-card.urgent {
+      border-color: #DC2626 !important;
+      box-shadow: 4px 4px 0px #DC2626 !important;
+    }
+    .kds-header-band {
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .kds-card.timer-green .kds-header-band {
+      background-color: #16A34A;
+      color: #FFFFFF;
+    }
+    .kds-card.timer-orange .kds-header-band {
+      background-color: #EA580C;
+      color: #FFFFFF;
+    }
+    .kds-card.timer-red .kds-header-band,
+    .kds-card.urgent .kds-header-band {
+      background-color: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .btn-action { transition: transform 0.08s ease, box-shadow 0.08s ease; }
+    .btn-action:active { transform: translate(2px, 2px); box-shadow: none !important; }
+
+    .tab-btn { transition: background-color 0.12s ease, color 0.12s ease; border: 2px solid transparent; }
+    .tab-btn.active {
+      background-color: #D92323;
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+    }
+    .tab-btn.inactive { background-color: #1A1A1A; color: #A3A3A3; border-color: #333333; }
+    .tab-btn.inactive:hover { color: #FFFFFF; border-color: #737373; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111111; }
+    ::-webkit-scrollbar-thumb { background: #404040; border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F2B705; }
+
+    /* Vue Impression Ticket Thermique 80mm */
+    @page {
+      size: 80mm auto;
+      margin: 0;
+    }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      header,
+      #all-day-bar,
+      #modal-recipe-express,
+      #kds-toast,
+      main {
+        display: none !important;
+      }
+      #thermal-print-area {
+        display: block !important;
+        width: 80mm;
+        max-width: 80mm;
+        margin: 0;
+        padding: 4mm 3mm;
+        background: #FFFFFF;
+        color: #000000;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        line-height: 1.35;
+      }
+    }
+  
+    html { -webkit-tap-highlight-color: transparent; }
+    a, button, summary, [role="button"] { touch-action: manipulation; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body class="h-screen flex flex-col font-body select-none overflow-hidden">
+
+  <!-- Zone dédiée à l'impression thermique 80mm -->
+  <div id="thermal-print-area" class="hidden"></div>
+
+  <!-- HEADER KDS ATELIER / TICKET -->
+  <header class="bg-[#111111] border-b-2 border-[#333333] px-5 py-3 flex justify-between items-center shrink-0 z-10 gap-3 flex-wrap">
+    <!-- Identité Système -->
+    <div class="flex items-center gap-3.5">
+      <div class="w-11 h-11 bg-[#D92323] border-2 border-[#FFFFFF] rounded-[2px] flex items-center justify-center text-[#FFFFFF]">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+          <path d="M12 2L2 19h20L12 2z"/>
+          <circle cx="12" cy="11" r="1.4" fill="currentColor"/>
+          <circle cx="9.5" cy="15" r="1.4" fill="currentColor"/>
+          <circle cx="14.5" cy="15.5" r="1.4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-display text-2xl text-[#FFFFFF] tracking-tight leading-none">NAPOLI CRUST</h1>
+          <span class="bg-[#F2B705] text-[#111111] text-[10px] font-mono-num font-extrabold px-2 py-0.5 rounded-[2px] uppercase">KDS CUISINE</span>
+        </div>
+        <div class="flex items-center gap-2 mt-1">
+          <span class="w-2 h-2 rounded-[1px] bg-[#22C55E] inline-block"></span>
+          <p id="socket-status" class="text-[10px] font-mono-num text-[#22C55E] font-bold uppercase">CONNECTÉ EN DIRECT</p>
+          <span class="text-[#525252] text-xs">//</span>
+          <span class="text-[10px] font-mono-num text-[#A3A3A3]" id="escpos-status">ESC/POS 192.168.1.200</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sélecteur Multi-Postes (Tabs) -->
+    <nav class="flex bg-[#111111] gap-1.5 flex-wrap">
+      <button id="tab-all" data-kds-act="set-station" data-val="all" class="tab-btn active px-3.5 py-2 rounded-[2px] font-display text-sm flex items-center gap-2 cursor-pointer">
+        <span>VUE GLOBALE</span>
+        <span id="badge-all" class="bg-[#111111]/40 text-xs px-2 py-0.5 rounded-[2px] font-mono-num">0</span>
+      </button>
+
+      <button id="tab-prep" data-kds-act="set-station" data-val="prep" class="tab-btn inactive px-3.5 py-2 rounded-[2px] font-display text-sm flex items-center gap-2 cursor-pointer">
+        <span>1. GARNITURE</span>
+        <span id="badge-prep" class="bg-[#111111]/50 text-xs px-2 py-0.5 rounded-[2px] font-mono-num">0</span>
+      </button>
+
+      <button id="tab-oven" data-kds-act="set-station" data-val="oven" class="tab-btn inactive px-3.5 py-2 rounded-[2px] font-display text-sm flex items-center gap-2 cursor-pointer">
+        <span>2. FOUR</span>
+        <span id="badge-oven" class="bg-[#111111]/50 text-xs px-2 py-0.5 rounded-[2px] font-mono-num">0</span>
+      </button>
+
+      <button id="tab-ready" data-kds-act="set-station" data-val="ready" class="tab-btn inactive px-3.5 py-2 rounded-[2px] font-display text-sm flex items-center gap-2 cursor-pointer">
+        <span>3. COMPTOIR</span>
+        <span id="badge-ready" class="bg-[#111111]/50 text-xs px-2 py-0.5 rounded-[2px] font-mono-num">0</span>
+      </button>
+    </nav>
+
+    <!-- Contrôles & Métriques -->
+    <div class="flex items-center gap-2.5">
+      <button id="btn-undo" data-kds-act="undo" disabled class="bg-[#1A1A1A] text-[#737373] px-3 py-2 rounded-[2px] font-mono-num text-xs font-bold flex items-center gap-1.5 border-2 border-[#333333] opacity-50 cursor-not-allowed" title="Annuler la dernière validation / Rappeler le dernier ticket">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+          <polyline points="9 14 4 9 9 4"/>
+          <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+        </svg>
+        <span id="undo-label">RAPPELER DERNIER TICKET (UNDO)</span>
+      </button>
+
+      <button id="btn-sound" data-kds-act="toggle-sound" class="bg-[#1A1A1A] hover:border-[#FFFFFF] text-[#FFFFFF] px-3 py-2 rounded-[2px] font-mono-num text-xs font-bold flex items-center gap-2 border-2 border-[#333333] cursor-pointer">
+        <span id="sound-icon" class="inline-flex items-center"></span>
+        <span id="sound-label">SON ACTIF</span>
+      </button>
+
+      <button data-kds-act="fullscreen" class="bg-[#1A1A1A] hover:border-[#FFFFFF] text-[#FFFFFF] p-2 rounded-[2px] border-2 border-[#333333] cursor-pointer" title="Plein écran">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+          <polyline points="15 3 21 3 21 9"/>
+          <polyline points="9 21 3 21 3 15"/>
+          <line x1="21" y1="3" x2="14" y2="10"/>
+          <line x1="3" y1="21" x2="10" y2="14"/>
+        </svg>
+      </button>
+
+      <div class="bg-[#FFFFFF] text-[#111111] px-3.5 py-1.5 rounded-[2px] font-mono-num text-sm font-extrabold border-2 border-[#FFFFFF]">
+        <span id="clock">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTRE PAR POSTE CUISINE (TOAST KDS) + CONTRÔLES SERVICE RUSH EN TEMPS RÉEL -->
+  <div id="all-day-bar" class="bg-[#141414] border-b-2 border-[#333333] px-5 py-2 flex items-center justify-between gap-3 shrink-0 flex-wrap">
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button type="button" id="btn-toggle-allday" data-kds-act="toggle-allday" class="bg-[#F2B705] hover:bg-[#E0A800] text-[#111111] border-2 border-[#111111] font-mono-num text-xs font-black px-3 py-1.5 rounded-[3px] uppercase cursor-pointer flex items-center gap-1.5">
+        <span>📋 ALL-DAY</span>
+        <span id="all-day-total-badge" class="bg-[#111111] text-[#F2B705] px-1.5 py-0.5 rounded-[2px] text-[10px]">0</span>
+      </button>
+      <span class="text-[#404040] mx-1 hidden sm:inline">|</span>
+      <div id="kds-station-filters" class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" data-kstation="all" data-kds-act="set-kfilter" data-val="all" class="kstation-btn bg-[#FFFFFF] text-[#111111] border-2 border-[#FFFFFF] font-mono-num text-[11px] font-black px-2.5 py-1 rounded-[3px] uppercase cursor-pointer">TOUS LES POSTES</button>
+        <button type="button" data-kstation="hot" data-kds-act="set-kfilter" data-val="hot" class="kstation-btn bg-[#1A1A1A] text-[#D4D4D8] border-2 border-[#333333] hover:border-[#EA580C] font-mono-num text-[11px] font-extrabold px-2.5 py-1 rounded-[3px] uppercase cursor-pointer">🔥 FOUR / CHAUD</button>
+        <button type="button" data-kstation="fryer" data-kds-act="set-kfilter" data-val="fryer" class="kstation-btn bg-[#1A1A1A] text-[#D4D4D8] border-2 border-[#333333] hover:border-[#F59E0B] font-mono-num text-[11px] font-extrabold px-2.5 py-1 rounded-[3px] uppercase cursor-pointer">🍟 FRITEUSE / SIDES</button>
+        <button type="button" data-kstation="cold" data-kds-act="set-kfilter" data-val="cold" class="kstation-btn bg-[#1A1A1A] text-[#D4D4D8] border-2 border-[#333333] hover:border-[#38BDF8] font-mono-num text-[11px] font-extrabold px-2.5 py-1 rounded-[3px] uppercase cursor-pointer">🥤 BAR / FROID</button>
+      </div>
+      <div id="all-day-items" class="hidden"></div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0 flex-wrap">
+      <!-- Contrôle Temps d'attente & Statut Commandes en ligne (Ouvert / Fermé) -->
+      <div class="flex items-center gap-1 bg-[#1A1A1A] border-2 border-[#333333] p-0.5 rounded-[2px]">
+        <button type="button" data-kds-act="adj-prep" data-val="-5" class="px-2 py-1 bg-[#262626] hover:bg-[#404040] text-[#FFFFFF] font-mono-num text-xs font-extrabold rounded-[2px] cursor-pointer">-5m</button>
+        <span id="kds-prep-badge" class="px-2.5 py-1 font-mono-num text-xs font-extrabold text-[#F2B705]">~20 MIN</span>
+        <button type="button" data-kds-act="adj-prep" data-val="10" class="px-2 py-1 bg-[#262626] hover:bg-[#404040] text-[#FFFFFF] font-mono-num text-xs font-extrabold rounded-[2px] cursor-pointer">+10m</button>
+      </div>
+      <button type="button" id="kds-pause-btn" data-kds-act="toggle-online" class="px-3 py-1.5 bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] border-2 border-[#FFFFFF] rounded-[2px] font-mono-num text-xs font-extrabold uppercase cursor-pointer">
+        ● EN LIGNE : OUVERT
+      </button>
+      <div class="shrink-0 bg-[#F2B705] border-2 border-[#111111] px-3 py-1 rounded-[2px] font-mono-num text-xs font-extrabold text-[#111111] uppercase">
+        <span id="all-day-dough">0 pâton(s) en cours</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. VUE TOUS LES POSTES + BARRE LATÉRALE PLIABLE « ALL-DAY / À PRODUIRE » -->
+  <main id="view-all" class="flex-1 p-4 md:p-5 flex gap-4 md:gap-5 overflow-hidden bg-[#1A1A1A]">
+    <!-- BARRE LATÉRALE PLIABLE ALL-DAY (MASQUÉE PAR DÉFAUT POUR 100 % LARGEUR TICKETS) -->
+    <aside id="kds-allday-sidebar" class="hidden w-64 xl:w-72 shrink-0 flex-col bg-[#111111] rounded-[4px] border-2 border-[#F2B705] overflow-hidden shadow-lg">
+      <div class="bg-[#F2B705] text-[#111111] px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 border-b-2 border-[#111111]">
+        <div>
+          <h2 class="font-display text-base uppercase leading-none">ALL-DAY / À PRODUIRE</h2>
+          <p class="font-mono-num text-[10px] font-extrabold opacity-80 mt-0.5 uppercase">Cumul temps réel des fournées</p>
+        </div>
+        <button type="button" data-kds-act="toggle-allday" title="Replier la barre ALL-DAY" class="w-7 h-7 rounded bg-[#111111] text-[#F2B705] font-mono-num font-black text-sm flex items-center justify-center cursor-pointer">&laquo;</button>
+      </div>
+      <div id="kds-allday-sidebar-body" class="flex-1 overflow-y-auto p-3 space-y-3">
+        <div class="font-mono-num text-xs text-[#737373] text-center py-6">Aucun article en attente de production.</div>
+      </div>
+    </aside>
+    <section class="flex-1 flex flex-col bg-[#141414] rounded-[2px] border-2 border-[#333333] overflow-hidden">
+      <div class="bg-[#111111] px-4 py-3 border-b-2 border-[#F2B705] flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-[1px] bg-[#F2B705]"></span>
+          <h2 class="font-display text-lg md:text-xl text-[#F2B705] uppercase">1. GARNITURE &amp; ÉTIRAGE</h2>
+        </div>
+        <span id="col-count-prep" class="bg-[#F2B705] text-[#111111] text-xs font-mono-num px-2.5 py-0.5 rounded-[2px] font-extrabold">0</span>
+      </div>
+      <div id="col-cards-prep" class="flex-1 p-4 overflow-y-auto space-y-4"></div>
+    </section>
+
+    <section class="flex-1 flex flex-col bg-[#141414] rounded-[2px] border-2 border-[#333333] overflow-hidden">
+      <div class="bg-[#111111] px-4 py-3 border-b-2 border-[#D92323] flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-[1px] bg-[#D92323]"></span>
+          <h2 class="font-display text-lg md:text-xl text-[#D92323] uppercase">2. FOUR &amp; CUISSON (450°C)</h2>
+        </div>
+        <span id="col-count-oven" class="bg-[#D92323] text-[#FFFFFF] text-xs font-mono-num px-2.5 py-0.5 rounded-[2px] font-extrabold">0</span>
+      </div>
+      <div id="col-cards-oven" class="flex-1 p-4 overflow-y-auto space-y-4"></div>
+    </section>
+
+    <section class="flex-1 flex flex-col bg-[#141414] rounded-[2px] border-2 border-[#333333] overflow-hidden">
+      <div class="bg-[#111111] px-4 py-3 border-b-2 border-[#FFFFFF] flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-[1px] bg-[#FFFFFF]"></span>
+          <h2 class="font-display text-lg md:text-xl text-[#FFFFFF] uppercase">3. COMPTOIR &amp; RETRAIT</h2>
+        </div>
+        <span id="col-count-ready" class="bg-[#FFFFFF] text-[#111111] text-xs font-mono-num px-2.5 py-0.5 rounded-[2px] font-extrabold">0</span>
+      </div>
+      <div id="col-cards-ready" class="flex-1 p-4 overflow-y-auto space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- 2. VUE DÉDIÉE PAR POSTE -->
+  <main id="view-single-station" class="flex-1 p-5 hidden overflow-hidden bg-[#1A1A1A] flex-col">
+    <div class="flex justify-between items-center mb-4 bg-[#111111] px-6 py-3 rounded-[2px] border-2 border-[#333333]">
+      <div>
+        <h2 id="single-station-title" class="font-display text-3xl text-[#FFFFFF] leading-none uppercase">POSTE SPÉCIALISÉ</h2>
+        <p id="single-station-desc" class="font-mono-num text-xs text-[#A3A3A3] mt-1">AFFICHAGE DÉDIÉ</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="single-station-count" class="font-mono-num text-2xl font-extrabold text-[#F2B705]">0 COMMANDE(S)</span>
+      </div>
+    </div>
+    <div id="single-station-grid" class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 pr-2"></div>
+  </main>
+
+  <!-- TOAST TEMPS RÉEL KDS (SYNCHRO RECETTES) -->
+  <div id="kds-toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#16A34A] text-[#FFFFFF] border-2 border-[#111111] shadow-[4px_4px_0px_#000000] px-4 py-2.5 rounded-[2px] font-mono-num text-xs font-extrabold uppercase"></div>
+
+  <!-- MODALE FICHE RECETTE EXPRESS (BUILD CARD HAUTE LISIBILITÉ) -->
+  <div id="modal-recipe-express" data-kds-backdrop="recipe" class="ph-anim-backdrop fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6 z-50">
+    <div class="ph-anim-modal bg-[#FFFFFF] text-[#111111] border-4 border-[#111111] shadow-[8px_8px_0px_#000000] rounded-[4px] w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- En-tête Modale -->
+      <div class="bg-[#111111] text-[#FFFFFF] px-5 py-4 flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="bg-[#F2B705] text-[#111111] font-mono-num text-[11px] font-extrabold px-2.5 py-0.5 rounded-[2px] uppercase">FICHE RECETTE EXPRESS</span>
+            <span id="rcp-station-badge" class="bg-[#D92323] text-[#FFFFFF] font-mono-num text-xs font-extrabold px-2.5 py-0.5 rounded-[2px] uppercase">POSTE</span>
+          </div>
+          <h3 id="rcp-title" class="font-display text-2xl sm:text-3xl text-[#FFFFFF] leading-tight uppercase break-words">PRODUIT</h3>
+          <div id="rcp-context-pills" class="flex flex-wrap gap-1.5 mt-2"></div>
+        </div>
+        <button type="button" data-kds-act="close-recipe" aria-label="Fermer" class="w-11 h-11 bg-[#262626] hover:bg-[#D92323] text-[#FFFFFF] border-2 border-[#FFFFFF] rounded-[2px] font-mono-num text-2xl font-extrabold flex items-center justify-center shrink-0 cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Corps Checklist & Adaptation Commande -->
+      <div id="rcp-body" class="flex-1 overflow-y-auto p-5 space-y-4 bg-[#FAF9F6]"></div>
+
+      <!-- Pied Fermeture 1 Tap -->
+      <div class="p-4 bg-[#FFFFFF] border-t-4 border-[#111111] shrink-0">
+        <button type="button" data-kds-act="close-recipe" class="w-full py-3.5 bg-[#111111] hover:bg-[#262626] text-[#FFFFFF] font-display text-xl tracking-wide rounded-[2px] btn-action cursor-pointer uppercase">
+          FERMER LA FICHE
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <script src="/assets/js/kitchen-kds2-app.js"></script>
+</body>
+</html>

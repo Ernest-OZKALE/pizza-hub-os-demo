@@ -1,0 +1,1124 @@
+{
+  "exported_at": "2026-11-24T00:45:00+00:00",
+  "categories": [
+    {
+      "slug": "menus-box",
+      "name": "Menus & Box",
+      "order": 1,
+      "image": "ph-box-smash.jpg"
+    },
+    {
+      "slug": "pizzas",
+      "name": "Pizzas",
+      "order": 2,
+      "image": "ph-piz-margherita.jpg"
+    },
+    {
+      "slug": "burgers-smash",
+      "name": "Burgers Smash",
+      "order": 3,
+      "image": "ph-bur-classic-smash.jpg"
+    },
+    {
+      "slug": "sides-entrees",
+      "name": "Sides & Entrées",
+      "order": 4,
+      "image": "ph-side-frites-maison.jpg"
+    },
+    {
+      "slug": "desserts",
+      "name": "Desserts",
+      "order": 5,
+      "image": "ph-des-tiramisu.jpg"
+    },
+    {
+      "slug": "boissons",
+      "name": "Boissons",
+      "order": 6,
+      "image": "ph-boi-coca-33cl.jpg"
+    }
+  ],
+  "products": [
+    {
+      "name": "Menu Solo Smash + Frites + Boisson",
+      "slug": "menu-solo-smash-frites-boisson",
+      "price": "13.90",
+      "savings_amount": 3.50,
+      "savings_label": "Économisez 3,50 €",
+      "short_description": "1 Burger Smash au choix + 1 Accompagnement Frites + 1 Boisson 33cl fraîche.",
+      "description": "La formule smash best-seller : choisissez votre Burger Smash pur bœuf ou poulet crispy, accompagné de frites maison dorées et d'une boisson 33cl.",
+      "categories": [
+        "menus-box"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "oeufs",
+        "moutarde",
+        "sesame"
+      ],
+      "image": "ph-box-smash.jpg",
+      "sku": "PH-MENU-01",
+      "has_variations": true,
+      "variation_type": "menu_smash",
+      "options": {
+        "burger": {
+          "required": true,
+          "default": "Classic Smash Cheddar",
+          "choices": [
+            "Classic Smash Cheddar",
+            "Double Smash Bacon Bœuf",
+            "Chicken Crispy Smash",
+            "Truffle Smash"
+          ]
+        },
+        "accompagnement": {
+          "required": true,
+          "default": "Frites Maison",
+          "choices": [
+            "Frites Maison",
+            "Frites Cheddar Fondu (+1,50 €)"
+          ]
+        },
+        "boisson": {
+          "required": true,
+          "default": "Coca-Cola 33cl",
+          "choices": [
+            "Coca-Cola 33cl",
+            "Coca-Cola Zéro 33cl",
+            "Oasis Tropical 33cl",
+            "Ice Tea Pêche 33cl",
+            "Eau Minérale 50cl"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Menu Pizza M + Boisson",
+      "slug": "menu-pizza-m-boisson",
+      "price": "13.50",
+      "savings_amount": 2.50,
+      "savings_label": "Économisez 2,50 €",
+      "short_description": "1 Pizza taille M (31cm) au choix + 1 Boisson 33cl fraîche.",
+      "description": "Votre pizza artisanale taille M (31cm) cuite sur pierre à 450°C accompagnée d'une boisson fraîche 33cl au choix.",
+      "categories": [
+        "menus-box"
+      ],
+      "allergens": [
+        "gluten",
+        "lait"
+      ],
+      "image": "ph-menu-pizza-m.jpg",
+      "sku": "PH-MENU-02",
+      "has_variations": true,
+      "variation_type": "menu_pizza_solo",
+      "options": {
+        "pizza": {
+          "required": true,
+          "default": "Margherita DOP",
+          "choices": [
+            "Margherita DOP",
+            "4 Fromages",
+            "4 Fromages Truffée",
+            "Reine Poulet Champignons",
+            "Orientale Merguez",
+            "Chèvre Miel",
+            "Cannibale Bœuf"
+          ]
+        },
+        "boisson": {
+          "required": true,
+          "default": "Coca-Cola 33cl",
+          "choices": [
+            "Coca-Cola 33cl",
+            "Coca-Cola Zéro 33cl",
+            "Oasis Tropical 33cl",
+            "Ice Tea Pêche 33cl",
+            "Eau Minérale 50cl"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Box Chicken & Cheese",
+      "slug": "box-chicken-cheese",
+      "price": "15.90",
+      "savings_amount": 3.00,
+      "savings_label": "Économisez 3,00 €",
+      "short_description": "Tenders de Poulet x5 + Mozzarella Sticks x6 + Onion Rings x6 + 3 Sauces au choix.",
+      "description": "La box croustillante à partager : 5 Tenders de filet de poulet, 6 Mozzarella Sticks filants, 6 Onion Rings dorés et 3 sauces incluses.",
+      "categories": [
+        "menus-box"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "oeufs"
+      ],
+      "image": "ph-box-chicken.jpg",
+      "sku": "PH-MENU-03",
+      "has_variations": true,
+      "variation_type": "box_chicken",
+      "options": {
+        "sauce_1": {
+          "required": true,
+          "default": "Algérienne",
+          "choices": [
+            "Ketchup",
+            "Mayo",
+            "Algérienne",
+            "Biggy",
+            "Samouraï",
+            "Barbecue"
+          ]
+        },
+        "sauce_2": {
+          "required": true,
+          "default": "Biggy",
+          "choices": [
+            "Ketchup",
+            "Mayo",
+            "Algérienne",
+            "Biggy",
+            "Samouraï",
+            "Barbecue"
+          ]
+        },
+        "sauce_3": {
+          "required": true,
+          "default": "Barbecue",
+          "choices": [
+            "Ketchup",
+            "Mayo",
+            "Algérienne",
+            "Biggy",
+            "Samouraï",
+            "Barbecue"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Menu Duo Pizzas + 2 Boissons",
+      "slug": "menu-duo-pizzas-2-boissons",
+      "price": "26.90",
+      "savings_amount": 3.90,
+      "savings_label": "Économisez 3,90 €",
+      "short_description": "2 Pizzas taille M (31cm) au choix + 2 Boissons 33cl fraîches.",
+      "description": "Idéal à deux : composez vos 2 pizzas artisanales cuites au four à pierre 450°C accompagnées de 2 boissons 33cl.",
+      "categories": [
+        "menus-box"
+      ],
+      "allergens": [
+        "gluten",
+        "lait"
+      ],
+      "image": "ph-menu-duo-pizzas.jpg",
+      "sku": "PH-MENU-04",
+      "has_variations": true,
+      "variation_type": "menu_pizza_duo",
+      "options": {
+        "pizza_1": {
+          "required": true,
+          "default": "Margherita DOP",
+          "choices": [
+            "Margherita DOP",
+            "4 Fromages",
+            "4 Fromages Truffée",
+            "Reine Poulet Champignons",
+            "Orientale Merguez",
+            "Chèvre Miel",
+            "Cannibale Bœuf"
+          ]
+        },
+        "pizza_2": {
+          "required": true,
+          "default": "4 Fromages",
+          "choices": [
+            "Margherita DOP",
+            "4 Fromages",
+            "4 Fromages Truffée",
+            "Reine Poulet Champignons",
+            "Orientale Merguez",
+            "Chèvre Miel",
+            "Cannibale Bœuf"
+          ]
+        },
+        "boisson_1": {
+          "required": true,
+          "default": "Coca-Cola 33cl",
+          "choices": [
+            "Coca-Cola 33cl",
+            "Coca-Cola Zéro 33cl",
+            "Oasis Tropical 33cl",
+            "Ice Tea Pêche 33cl",
+            "Eau Minérale 50cl"
+          ]
+        },
+        "boisson_2": {
+          "required": true,
+          "default": "Ice Tea Pêche 33cl",
+          "choices": [
+            "Coca-Cola 33cl",
+            "Coca-Cola Zéro 33cl",
+            "Oasis Tropical 33cl",
+            "Ice Tea Pêche 33cl",
+            "Eau Minérale 50cl"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Menu Famille 3 Pizzas + Boisson 1.25L",
+      "slug": "menu-famille-3-pizzas-boisson",
+      "price": "38.90",
+      "savings_amount": 4.50,
+      "savings_label": "Économisez 4,50 €",
+      "short_description": "3 Pizzas taille M (31cm) au choix + Maxi Boisson à partager.",
+      "description": "Le grand festin convivial : 3 pizzas artisanales au choix pétries sur place et 1 boisson fraîche incluse.",
+      "categories": [
+        "menus-box"
+      ],
+      "allergens": [
+        "gluten",
+        "lait"
+      ],
+      "image": "ph-menu-famille-pizzas.jpg",
+      "sku": "PH-MENU-05",
+      "has_variations": true,
+      "variation_type": "menu_pizza_famille",
+      "options": {
+        "pizza_1": {
+          "required": true,
+          "default": "Margherita DOP",
+          "choices": [
+            "Margherita DOP",
+            "4 Fromages",
+            "4 Fromages Truffée",
+            "Reine Poulet Champignons",
+            "Orientale Merguez",
+            "Chèvre Miel",
+            "Cannibale Bœuf"
+          ]
+        },
+        "pizza_2": {
+          "required": true,
+          "default": "Reine Poulet Champignons",
+          "choices": [
+            "Margherita DOP",
+            "4 Fromages",
+            "4 Fromages Truffée",
+            "Reine Poulet Champignons",
+            "Orientale Merguez",
+            "Chèvre Miel",
+            "Cannibale Bœuf"
+          ]
+        },
+        "pizza_3": {
+          "required": true,
+          "default": "4 Fromages",
+          "choices": [
+            "Margherita DOP",
+            "4 Fromages",
+            "4 Fromages Truffée",
+            "Reine Poulet Champignons",
+            "Orientale Merguez",
+            "Chèvre Miel",
+            "Cannibale Bœuf"
+          ]
+        },
+        "boisson": {
+          "required": true,
+          "default": "Coca-Cola 33cl",
+          "choices": [
+            "Coca-Cola 33cl",
+            "Coca-Cola Zéro 33cl",
+            "Oasis Tropical 33cl",
+            "Ice Tea Pêche 33cl",
+            "Eau Minérale 50cl"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Margherita DOP",
+      "slug": "margherita-dop",
+      "price": "10.90",
+      "short_description": "Sauce tomate San Marzano DOP, mozzarella Fior di Latte, basilic frais, huile d'olive vierge extra.",
+      "description": "L'authentique pizza napolitaine sur pâte maturée 48h : tomate San Marzano DOP, Fior di Latte fondante et feuilles de basilic frais.",
+      "categories": [
+        "pizzas"
+      ],
+      "allergens": [
+        "gluten",
+        "lait"
+      ],
+      "image": "ph-piz-margherita.jpg",
+      "sku": "PH-PIZ-01",
+      "has_variations": true,
+      "variation_type": "pizza",
+      "options": {
+        "taille": {
+          "required": true,
+          "default": "M - 31cm",
+          "choices": [
+            "M - 31cm",
+            "L - 36cm (+3,00 €)"
+          ]
+        },
+        "base": {
+          "required": true,
+          "default": "Tomate",
+          "choices": [
+            "Tomate",
+            "Crème fraîche"
+          ]
+        },
+        "supplements_pizza": {
+          "required": false,
+          "choices": [
+            "Burrata (+3,50 €)",
+            "Roquette (+1,00 €)",
+            "Œuf (+1,20 €)",
+            "Champignons (+1,00 €)",
+            "Olives (+1,00 €)",
+            "Gorgonzola (+1,80 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4 Fromages",
+      "slug": "4-fromages",
+      "price": "13.50",
+      "short_description": "Mozzarella Fior di Latte, Gorgonzola DOP, Chèvre affiné, Parmigiano Reggiano 24 mois.",
+      "description": "Quatuor généreux de fromages italiens affinés fondus à 450°C sur notre pâte artisanale alvéolée.",
+      "categories": [
+        "pizzas"
+      ],
+      "allergens": [
+        "gluten",
+        "lait"
+      ],
+      "image": "ph-piz-4fromages.jpg",
+      "sku": "PH-PIZ-02",
+      "has_variations": true,
+      "variation_type": "pizza",
+      "options": {
+        "taille": {
+          "required": true,
+          "default": "M - 31cm",
+          "choices": [
+            "M - 31cm",
+            "L - 36cm (+3,00 €)"
+          ]
+        },
+        "base": {
+          "required": true,
+          "default": "Tomate",
+          "choices": [
+            "Tomate",
+            "Crème fraîche"
+          ]
+        },
+        "supplements_pizza": {
+          "required": false,
+          "choices": [
+            "Burrata (+3,50 €)",
+            "Roquette (+1,00 €)",
+            "Œuf (+1,20 €)",
+            "Champignons (+1,00 €)",
+            "Olives (+1,00 €)",
+            "Gorgonzola (+1,80 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4 Fromages Truffée",
+      "slug": "4-fromages-truffee",
+      "price": "15.90",
+      "short_description": "Crème de truffe noire d'été, Fior di Latte, Gorgonzola DOP, Parmigiano 24 mois, roquette.",
+      "description": "Alliance haute gastronomie entre notre quatuor de fromages italiens, une crème de truffe noire parfumée et de la roquette fraîche.",
+      "categories": [
+        "pizzas"
+      ],
+      "allergens": [
+        "gluten",
+        "lait"
+      ],
+      "image": "ph-piz-4fromages-truffe.jpg",
+      "sku": "PH-PIZ-03",
+      "has_variations": true,
+      "variation_type": "pizza",
+      "options": {
+        "taille": {
+          "required": true,
+          "default": "M - 31cm",
+          "choices": [
+            "M - 31cm",
+            "L - 36cm (+3,00 €)"
+          ]
+        },
+        "base": {
+          "required": true,
+          "default": "Crème fraîche",
+          "choices": [
+            "Tomate",
+            "Crème fraîche"
+          ]
+        },
+        "supplements_pizza": {
+          "required": false,
+          "choices": [
+            "Burrata (+3,50 €)",
+            "Roquette (+1,00 €)",
+            "Œuf (+1,20 €)",
+            "Champignons (+1,00 €)",
+            "Olives (+1,00 €)",
+            "Gorgonzola (+1,80 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Reine Poulet Champignons",
+      "slug": "reine-poulet-champignons",
+      "price": "13.50",
+      "short_description": "Sauce tomate San Marzano, Fior di Latte, émincé de blanc de poulet rôti, champignons frais, olives.",
+      "description": "La grande classique : sauce tomate parfumée, mozzarella Fior di Latte, filet de poulet rôti et champignons de Paris frais.",
+      "categories": [
+        "pizzas"
+      ],
+      "allergens": [
+        "gluten",
+        "lait"
+      ],
+      "image": "ph-piz-reine-poulet.jpg",
+      "sku": "PH-PIZ-04",
+      "has_variations": true,
+      "variation_type": "pizza",
+      "options": {
+        "taille": {
+          "required": true,
+          "default": "M - 31cm",
+          "choices": [
+            "M - 31cm",
+            "L - 36cm (+3,00 €)"
+          ]
+        },
+        "base": {
+          "required": true,
+          "default": "Tomate",
+          "choices": [
+            "Tomate",
+            "Crème fraîche"
+          ]
+        },
+        "supplements_pizza": {
+          "required": false,
+          "choices": [
+            "Burrata (+3,50 €)",
+            "Roquette (+1,00 €)",
+            "Œuf (+1,20 €)",
+            "Champignons (+1,00 €)",
+            "Olives (+1,00 €)",
+            "Gorgonzola (+1,80 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Orientale Merguez",
+      "slug": "orientale-merguez",
+      "price": "13.90",
+      "short_description": "Sauce tomate San Marzano, Fior di Latte, merguez artisanales pur bœuf, poivrons grillés, oignons.",
+      "description": "Généreuse pizza relevée aux merguez pur bœuf grillées au four à pierre, poivrons tricolores croquants, oignons doux et olives noires.",
+      "categories": [
+        "pizzas"
+      ],
+      "allergens": [
+        "gluten",
+        "lait"
+      ],
+      "image": "ph-piz-orientale-merguez.jpg",
+      "sku": "PH-PIZ-05",
+      "has_variations": true,
+      "variation_type": "pizza",
+      "options": {
+        "taille": {
+          "required": true,
+          "default": "M - 31cm",
+          "choices": [
+            "M - 31cm",
+            "L - 36cm (+3,00 €)"
+          ]
+        },
+        "base": {
+          "required": true,
+          "default": "Tomate",
+          "choices": [
+            "Tomate",
+            "Crème fraîche"
+          ]
+        },
+        "supplements_pizza": {
+          "required": false,
+          "choices": [
+            "Burrata (+3,50 €)",
+            "Roquette (+1,00 €)",
+            "Œuf (+1,20 €)",
+            "Champignons (+1,00 €)",
+            "Olives (+1,00 €)",
+            "Gorgonzola (+1,80 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Chèvre Miel",
+      "slug": "chevre-miel",
+      "price": "13.90",
+      "short_description": "Base crème fraîche, Fior di Latte, bûche de chèvre affinée, miel de fleurs et éclats de noix.",
+      "description": "L'équilibre sucré-salé incontournable : crème fraîche de Normandie, palets de chèvre dorés au four, filet de miel toutes fleurs et noix.",
+      "categories": [
+        "pizzas"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "fruits-a-coque"
+      ],
+      "image": "ph-piz-chevre-miel.jpg",
+      "sku": "PH-PIZ-06",
+      "has_variations": true,
+      "variation_type": "pizza",
+      "options": {
+        "taille": {
+          "required": true,
+          "default": "M - 31cm",
+          "choices": [
+            "M - 31cm",
+            "L - 36cm (+3,00 €)"
+          ]
+        },
+        "base": {
+          "required": true,
+          "default": "Crème fraîche",
+          "choices": [
+            "Tomate",
+            "Crème fraîche"
+          ]
+        },
+        "supplements_pizza": {
+          "required": false,
+          "choices": [
+            "Burrata (+3,50 €)",
+            "Roquette (+1,00 €)",
+            "Œuf (+1,20 €)",
+            "Champignons (+1,00 €)",
+            "Olives (+1,00 €)",
+            "Gorgonzola (+1,80 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cannibale Bœuf",
+      "slug": "cannibale-boeuf",
+      "price": "14.90",
+      "short_description": "Sauce tomate, Fior di Latte, bœuf haché épicé, pepperoni de bœuf, poulet rôti, filet barbecue.",
+      "description": "Pour les amateurs de viandes : trio de bœuf haché assaisonné, pepperoni croustillant et filet de poulet rôti.",
+      "categories": [
+        "pizzas"
+      ],
+      "allergens": [
+        "gluten",
+        "lait"
+      ],
+      "image": "ph-piz-cannibale-boeuf.jpg",
+      "sku": "PH-PIZ-07",
+      "has_variations": true,
+      "variation_type": "pizza",
+      "options": {
+        "taille": {
+          "required": true,
+          "default": "M - 31cm",
+          "choices": [
+            "M - 31cm",
+            "L - 36cm (+3,00 €)"
+          ]
+        },
+        "base": {
+          "required": true,
+          "default": "Tomate",
+          "choices": [
+            "Tomate",
+            "Crème fraîche"
+          ]
+        },
+        "supplements_pizza": {
+          "required": false,
+          "choices": [
+            "Burrata (+3,50 €)",
+            "Roquette (+1,00 €)",
+            "Œuf (+1,20 €)",
+            "Champignons (+1,00 €)",
+            "Olives (+1,00 €)",
+            "Gorgonzola (+1,80 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Classic Smash Cheddar",
+      "slug": "classic-smash-cheddar",
+      "price": "9.90",
+      "short_description": "Double steak smashé pur bœuf croustillant, double cheddar affiné fondu, pickles, oignons, sauce smash.",
+      "description": "Le vrai smash burger à l'américaine dans un potato bun brioché toasté au beurre : steaks pur bœuf saisis à la plancha, cheddar coulant et cornichons.",
+      "categories": [
+        "burgers-smash"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "oeufs",
+        "moutarde",
+        "sesame"
+      ],
+      "image": "ph-bur-classic-smash.jpg",
+      "sku": "PH-BUR-01",
+      "has_variations": true,
+      "variation_type": "burger",
+      "options": {
+        "format": {
+          "required": true,
+          "default": "Burger Seul",
+          "choices": [
+            "Burger Seul",
+            "En Menu (+Frites & Boisson) (+3,50 €)"
+          ]
+        },
+        "sauces": {
+          "required": false,
+          "max_choices": 2,
+          "choices": [
+            "Ketchup",
+            "Mayo",
+            "Algérienne",
+            "Biggy",
+            "Samouraï"
+          ]
+        },
+        "supplements_burger": {
+          "required": false,
+          "choices": [
+            "Double Steak (+2,50 €)",
+            "Cheddar fondu (+1,00 €)",
+            "Oignons caramélisés (+0,90 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Double Smash Bacon Bœuf",
+      "slug": "double-smash-bacon-boeuf",
+      "price": "11.90",
+      "short_description": "Double steak smashé pur bœuf, bacon de bœuf fumé grillé, double cheddar, oignons caramélisés, sauce fumée.",
+      "description": "Ultra-gourmand : deux steaks smashés à la croûte caramélisée, tranches de bacon fumé au bois de hêtre et cheddar affiné.",
+      "categories": [
+        "burgers-smash"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "oeufs",
+        "moutarde",
+        "sesame"
+      ],
+      "image": "ph-bur-double-bacon-boeuf.jpg",
+      "sku": "PH-BUR-02",
+      "has_variations": true,
+      "variation_type": "burger",
+      "options": {
+        "format": {
+          "required": true,
+          "default": "Burger Seul",
+          "choices": [
+            "Burger Seul",
+            "En Menu (+Frites & Boisson) (+3,50 €)"
+          ]
+        },
+        "sauces": {
+          "required": false,
+          "max_choices": 2,
+          "choices": [
+            "Ketchup",
+            "Mayo",
+            "Algérienne",
+            "Biggy",
+            "Samouraï"
+          ]
+        },
+        "supplements_burger": {
+          "required": false,
+          "choices": [
+            "Double Steak (+2,50 €)",
+            "Cheddar fondu (+1,00 €)",
+            "Oignons caramélisés (+0,90 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Chicken Crispy Smash",
+      "slug": "chicken-crispy-smash",
+      "price": "10.50",
+      "short_description": "Filet entier de poulet mariné pané ultra-croustillant, cheddar fondant, salade iceberg, sauce maison.",
+      "description": "Un vrai filet de poulet fermier mariné aux épices douces et pané minute façon crispy, servi dans un bun brioché moelleux avec cheddar et sauce.",
+      "categories": [
+        "burgers-smash"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "oeufs",
+        "sesame"
+      ],
+      "image": "ph-bur-chicken-crispy.jpg",
+      "sku": "PH-BUR-03",
+      "has_variations": true,
+      "variation_type": "burger",
+      "options": {
+        "format": {
+          "required": true,
+          "default": "Burger Seul",
+          "choices": [
+            "Burger Seul",
+            "En Menu (+Frites & Boisson) (+3,50 €)"
+          ]
+        },
+        "sauces": {
+          "required": false,
+          "max_choices": 2,
+          "choices": [
+            "Ketchup",
+            "Mayo",
+            "Algérienne",
+            "Biggy",
+            "Samouraï"
+          ]
+        },
+        "supplements_burger": {
+          "required": false,
+          "choices": [
+            "Double Steak (+2,50 €)",
+            "Cheddar fondu (+1,00 €)",
+            "Oignons caramélisés (+0,90 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Truffle Smash",
+      "slug": "truffle-smash",
+      "price": "12.50",
+      "short_description": "Double steak smashé pur bœuf, mayonnaise à la truffe noire, cheddar affiné, champignons rôtis, oignons.",
+      "description": "Notre smash signature façon bistrot : double steak pur bœuf caramélisé, émulsion maison à la truffe d'été, cheddar fondant et oignons confits.",
+      "categories": [
+        "burgers-smash"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "oeufs",
+        "moutarde",
+        "sesame"
+      ],
+      "image": "ph-bur-truffle-smash.jpg",
+      "sku": "PH-BUR-04",
+      "has_variations": true,
+      "variation_type": "burger",
+      "options": {
+        "format": {
+          "required": true,
+          "default": "Burger Seul",
+          "choices": [
+            "Burger Seul",
+            "En Menu (+Frites & Boisson) (+3,50 €)"
+          ]
+        },
+        "sauces": {
+          "required": false,
+          "max_choices": 2,
+          "choices": [
+            "Ketchup",
+            "Mayo",
+            "Algérienne",
+            "Biggy",
+            "Samouraï"
+          ]
+        },
+        "supplements_burger": {
+          "required": false,
+          "choices": [
+            "Double Steak (+2,50 €)",
+            "Cheddar fondu (+1,00 €)",
+            "Oignons caramélisés (+0,90 €)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Frites Maison",
+      "slug": "frites-maison",
+      "price": "3.50",
+      "short_description": "Portion généreuse de frites fraîches double cuisson dorées minute à la fleur de sel.",
+      "description": "Frites maison croustillantes à l'extérieur et fondantes à cœur, préparées à la commande.",
+      "categories": [
+        "sides-entrees"
+      ],
+      "allergens": [],
+      "image": "ph-side-frites-maison.jpg",
+      "sku": "PH-SIDE-01",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Frites Cheddar Fondu",
+      "slug": "frites-cheddar-fondu",
+      "price": "4.90",
+      "short_description": "Frites maison nappées d'une généreuse sauce au fromage cheddar chaud et oignons croustillants.",
+      "description": "Nos frites maison double cuisson recouvertes de cheddar affiné fondu bien chaud et éclats d'oignons frits.",
+      "categories": [
+        "sides-entrees"
+      ],
+      "allergens": [
+        "gluten",
+        "lait"
+      ],
+      "image": "ph-side-frites-cheddar.jpg",
+      "sku": "PH-SIDE-02",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Tenders de Poulet x5",
+      "slug": "tenders-de-poulet-x5",
+      "price": "6.90",
+      "short_description": "5 aiguillettes de pur filet de poulet mariné en panure crispy dorée minute.",
+      "description": "Tendres filets de poulet 100 % blanc panés maison aux épices douces, ultra-croustillants.",
+      "categories": [
+        "sides-entrees"
+      ],
+      "allergens": [
+        "gluten",
+        "oeufs"
+      ],
+      "image": "ph-side-tenders-x5.jpg",
+      "sku": "PH-SIDE-03",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Mozzarella Sticks x6",
+      "slug": "mozzarella-sticks-x6",
+      "price": "5.90",
+      "short_description": "6 bâtonnets de mozzarella fondante panés aux herbes italiennes à cœur ultra-filant.",
+      "description": "Bâtonnets croustillants à l'origan garnis de véritable mozzarella filante servis bien chauds.",
+      "categories": [
+        "sides-entrees"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "oeufs"
+      ],
+      "image": "ph-side-mozza-sticks-x6.jpg",
+      "sku": "PH-SIDE-04",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Onion Rings x6",
+      "slug": "onion-rings-x6",
+      "price": "4.50",
+      "short_description": "6 rondelles d'oignons doux en beignet doré ultra-croustillant.",
+      "description": "Anneaux d'oignons frais enrobés d'une pâte à beignet légère et frits minute.",
+      "categories": [
+        "sides-entrees"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "image": "ph-side-onion-rings-x6.jpg",
+      "sku": "PH-SIDE-05",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Tiramisu Maison",
+      "slug": "tiramisu-maison",
+      "price": "4.90",
+      "short_description": "Crème onctueuse au mascarpone italien, biscuits imbibés au café espresso et cacao pur.",
+      "description": "Préparé chaque matin en cuisine selon la recette italienne traditionnelle au mascarpone et cacao amer.",
+      "categories": [
+        "desserts"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "oeufs"
+      ],
+      "image": "ph-des-tiramisu.jpg",
+      "sku": "PH-DES-01",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Fondant au Chocolat",
+      "slug": "fondant-au-chocolat",
+      "price": "4.90",
+      "short_description": "Moelleux chaud au chocolat noir 70 % au cœur coulant intense.",
+      "description": "Gâteau individuel au chocolat noir grand cru passé au four minute pour un cœur fondant irrésistible.",
+      "categories": [
+        "desserts"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "oeufs"
+      ],
+      "image": "ph-des-fondant-chocolat.jpg",
+      "sku": "PH-DES-02",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Cookie Pépites",
+      "slug": "cookie-pepites",
+      "price": "3.50",
+      "short_description": "Grand cookie artisanal mi-cuit aux généreuses pépites de chocolat noir et lait.",
+      "description": "Cookie gourmand doré au four : bords croustillants, cœur moelleux et grosses pépites de chocolat.",
+      "categories": [
+        "desserts"
+      ],
+      "allergens": [
+        "gluten",
+        "lait",
+        "oeufs"
+      ],
+      "image": "ph-des-cookie-pepites.jpg",
+      "sku": "PH-DES-03",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Mousse au Chocolat",
+      "slug": "mousse-au-chocolat",
+      "price": "4.50",
+      "short_description": "Mousse aérienne au chocolat noir intense et éclats de cacao croquants.",
+      "description": "Mousse au chocolat maison montée aux blancs d'œufs frais et chocolat noir 70 %.",
+      "categories": [
+        "desserts"
+      ],
+      "allergens": [
+        "lait",
+        "oeufs"
+      ],
+      "image": "ph-des-mousse-chocolat.jpg",
+      "sku": "PH-DES-04",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Coca-Cola 33cl",
+      "slug": "coca-cola-33cl",
+      "price": "2.50",
+      "short_description": "Canette Coca-Cola Original servie bien glacée (33cl).",
+      "description": "L'incontournable Coca-Cola Original en format 33cl bien frais.",
+      "categories": [
+        "boissons"
+      ],
+      "allergens": [],
+      "image": "ph-boi-coca-33cl.jpg",
+      "sku": "PH-BOI-01",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Coca-Cola Zéro 33cl",
+      "slug": "coca-cola-zero-33cl",
+      "price": "2.50",
+      "short_description": "Canette Coca-Cola Sans Sucres servie bien glacée (33cl).",
+      "description": "Tout le goût Coca-Cola sans sucres en format 33cl servi très frais.",
+      "categories": [
+        "boissons"
+      ],
+      "allergens": [],
+      "image": "ph-boi-coca-zero-33cl.jpg",
+      "sku": "PH-BOI-02",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Oasis Tropical 33cl",
+      "slug": "oasis-tropical-33cl",
+      "price": "2.50",
+      "short_description": "Boisson fruitée aux fruits tropicaux sans bulles servie fraîche (33cl).",
+      "description": "Oasis Tropical rafraîchissant à l'eau de source et jus de fruits exotiques (33cl).",
+      "categories": [
+        "boissons"
+      ],
+      "allergens": [],
+      "image": "ph-boi-oasis-33cl.jpg",
+      "sku": "PH-BOI-03",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Ice Tea Pêche 33cl",
+      "slug": "ice-tea-peche-33cl",
+      "price": "2.50",
+      "short_description": "Boisson au thé glacé saveur pêche servie très fraîche (33cl).",
+      "description": "Thé glacé rafraîchissant à la pêche en format individuel 33cl.",
+      "categories": [
+        "boissons"
+      ],
+      "allergens": [],
+      "image": "ph-boi-icetea-33cl.jpg",
+      "sku": "PH-BOI-04",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    },
+    {
+      "name": "Eau Minérale 50cl",
+      "slug": "eau-minerale-50cl",
+      "price": "2.00",
+      "short_description": "Bouteille d'eau minérale naturelle plate servie fraîche (50cl).",
+      "description": "Eau minérale naturelle plate en bouteille 50cl bien fraîche.",
+      "categories": [
+        "boissons"
+      ],
+      "allergens": [],
+      "image": "ph-boi-eau-50cl.jpg",
+      "sku": "PH-BOI-05",
+      "has_variations": false,
+      "variation_type": "simple",
+      "options": null
+    }
+  ]
+}

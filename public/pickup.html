@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-wl-title-suffix=" — Tableau Retrait">Tableau Départs &amp; Retrait — Napoli Crust</title>
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/whitelabel.js"></script>
+  <link rel="stylesheet" href="/assets/motion-system.css">
+  <script src="/assets/motion-system.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@500;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .font-display { font-family: 'Archivo Black', sans-serif; letter-spacing: 0.01em; }
+    .font-body { font-family: 'DM Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+
+    .board-grid {
+      background-color: #111111;
+    }
+
+    @keyframes flash-board {
+      0% { background-color: #111111; }
+      40% { background-color: #F2B705; }
+      100% { background-color: #111111; }
+    }
+    .flash-ready { animation: flash-board 0.9s steps(2, end); }
+
+    .ad-carousel { white-space: nowrap; overflow: hidden; }
+    .ad-content { display: inline-block; animation: ad-scroll 22s linear infinite; }
+    @keyframes ad-scroll { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+
+    .card-ready-enter {
+      animation: ph-ready-card-flash 650ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      will-change: transform, opacity;
+    }
+
+    .callout-anim {
+      animation: ph-ready-callout-pop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      will-change: transform, opacity;
+    }
+
+    .shadow-hard-yellow { box-shadow: 4px 4px 0px #F2B705; }
+    .shadow-hard-red { box-shadow: 4px 4px 0px #D92323; }
+    .shadow-hard-black { box-shadow: 6px 6px 0px #111111; }
+  
+    html { -webkit-tap-highlight-color: transparent; }
+    a, button, summary, [role="button"] { touch-action: manipulation; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body id="pickup-body" class="board-grid text-[#FFFFFF] h-screen flex flex-col font-body select-none overflow-hidden">
+
+  <!-- ANIMATION PLEIN ÉCRAN (4 SECONDES) LORSQU'UNE COMMANDE PASSE EN PRÊT -->
+  <div id="ready-callout-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-[#F2B705] text-[#111111] text-center p-8 border-8 border-[#111111]">
+    <div class="callout-anim flex flex-col items-center">
+      <div class="w-24 h-24 bg-[#111111] text-[#F2B705] border-2 border-[#111111] rounded-[2px] flex items-center justify-center mb-6 shadow-hard-red">
+        <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </div>
+      <p class="font-mono-num text-xl md:text-2xl font-extrabold uppercase tracking-[0.2em] bg-[#111111] text-[#FFFFFF] px-7 py-2.5 rounded-[2px] mb-5">
+        COMMANDE PRÊTE AU COMPTOIR
+      </p>
+      <div id="callout-order-number" class="font-mono-num text-[11rem] md:text-[16rem] font-extrabold leading-none tracking-tight text-[#111111]">
+        #--
+      </div>
+      <p class="font-display text-3xl md:text-5xl uppercase text-[#FFFFFF] bg-[#D92323] border-2 border-[#111111] px-8 py-4 rounded-[2px] mt-6 tracking-wide shadow-hard-black">
+        PRÉSENTEZ-VOUS AU RETRAIT
+      </p>
+    </div>
+  </div>
+
+  <!-- Header Tableau Industriel -->
+  <header class="bg-[#111111] border-b-2 border-[#333333] px-6 md:px-8 py-4 flex justify-between items-center shrink-0 z-10">
+    <div class="flex items-center gap-4 md:gap-5">
+      <div class="w-14 h-14 bg-[#D92323] border-2 border-[#FFFFFF] rounded-[2px] flex items-center justify-center text-[#FFFFFF]">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+          <path d="M12 2L2 19h20L12 2z"/>
+          <circle cx="12" cy="11" r="1.5" fill="currentColor"/>
+          <circle cx="9.5" cy="15" r="1.5" fill="currentColor"/>
+          <circle cx="14.5" cy="15.5" r="1.5" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-3">
+          <h1 data-wl-brand-name class="font-display text-4xl md:text-5xl uppercase text-[#FFFFFF] leading-none tracking-tight">NAPOLI CRUST</h1>
+          <span class="bg-[#F2B705] text-[#111111] font-mono-num text-xs font-extrabold uppercase px-2.5 py-1 rounded-[2px]">TABLEAU RETRAIT</span>
+        </div>
+        <p class="text-xs font-mono-num text-[#A3A3A3] uppercase mt-1 tracking-widest">AFFICHAGE TEMPS RÉEL // SALLE &amp; EMPORTER</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 md:gap-4">
+      <div id="pickup-eta-badge" class="bg-[#1A1A1A] border-2 border-[#333333] px-4 py-2.5 rounded-[2px] font-mono-num text-sm md:text-base font-bold text-[#F2B705] flex items-center gap-2 uppercase">
+        ATTENTE ESTIMÉE : ~ 5 MIN
+      </div>
+      <div class="bg-[#FFFFFF] text-[#111111] border-2 border-[#FFFFFF] px-5 py-2 rounded-[2px] font-mono-num text-xl font-extrabold flex items-center gap-3">
+        <span class="w-3 h-3 bg-[#D92323] rounded-[1px] inline-block animate-pulse"></span>
+        <span id="clock">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Split-Screen Panneau Départ TV Salle (2 colonnes ultra-distinctes) -->
+  <main class="flex-1 p-5 md:p-7 grid grid-cols-12 gap-5 md:gap-7 overflow-hidden bg-[#0E0E10]">
+    <!-- COLONNE GAUCHE (5/12) : EN PRÉPARATION (sobre & calme) -->
+    <section class="col-span-5 bg-[#151518] border-2 border-[#2A2A30] rounded-xl flex flex-col overflow-hidden">
+      <div class="bg-[#1B1B20] border-b-2 border-[#2A2A30] text-[#D4D4D8] px-5 py-4 flex justify-between items-center gap-3 shrink-0">
+        <div class="flex gap-2.5 items-center min-w-0">
+          <span class="w-3 h-3 bg-[#71717A] rounded-full shrink-0"></span>
+          <h2 class="font-display text-xl lg:text-2xl xl:text-3xl uppercase tracking-wide text-[#E4E4E7] truncate">EN PRÉPARATION</h2>
+        </div>
+        <span id="badge-count-cook" class="font-mono-num text-xl font-extrabold bg-[#27272A] text-[#E4E4E7] px-3.5 py-1 rounded-lg shrink-0">0</span>
+      </div>
+      <div id="list-cooking" class="flex-1 p-5 grid grid-cols-2 lg:grid-cols-3 gap-3.5 overflow-y-auto content-start"></div>
+    </section>
+
+    <!-- COLONNE DROITE (7/12) : PRÊT AU COMPTOIR (grand, lumineux & magnétique) -->
+    <section class="col-span-7 bg-[#121714] border-2 border-[#22C55E] rounded-xl flex flex-col overflow-hidden shadow-[0_0_45px_rgba(34,197,94,0.16)]">
+      <div class="bg-gradient-to-r from-[#16A34A] to-[#22C55E] border-b-2 border-[#14532D] text-[#FFFFFF] px-6 py-4 flex justify-between items-center shrink-0">
+        <div class="flex gap-3 items-center">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <h2 class="font-display text-3xl md:text-4xl uppercase tracking-wide">PRÊT AU COMPTOIR</h2>
+        </div>
+        <span id="badge-count-ready" class="font-mono-num text-2xl font-black bg-[#FFFFFF] text-[#15803D] px-4 py-1 rounded-lg shadow-sm">0</span>
+      </div>
+      <div id="list-ready" class="flex-1 p-6 grid grid-cols-2 gap-5 overflow-y-auto content-start"></div>
+    </section>
+  </main>
+
+  <!-- Bandeau Défilant Street-Poster -->
+  <footer class="h-14 bg-[#D92323] border-t-2 border-[#FFFFFF] text-[#FFFFFF] flex items-center shrink-0 ad-carousel">
+    <div id="pickup-ticker-text" class="ad-content flex items-center gap-12 font-display text-2xl uppercase tracking-wider text-[#FFFFFF]">
+      <span>PÂTE MATURÉE 48H // 100 % BŒUF &amp; VOLAILLE</span>
+      <span>//</span>
+      <span>RETIREZ VOTRE COMMANDE DÈS QU'ELLE PASSE AU JAUNE</span>
+      <span>//</span>
+      <span>CUISSON AU FOUR PIERRE 450°C</span>
+    </div>
+  </footer>
+
+  <script src="/assets/js/pickup-app.js?v=1104"></script>
+</body>
+</html>

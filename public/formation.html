@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centre de Formation — Pizza Hub OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F8;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --border: rgba(28, 25, 23, 0.11);
+      --accent: #B91C1C;
+      --ok: #065F46;
+      --ok-bg: #ECFDF5;
+      --ok-bd: #A7F3D0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .frm-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .frm-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .frm-brand { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+    .frm-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .frm-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .frm-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      transition: all 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .frm-btn:hover { border-color: rgba(28, 25, 23, 0.28); background: #F4F4F5; }
+    .frm-btn-ink { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .frm-btn-ink:hover { background: #292524; border-color: #292524; }
+    .frm-wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+    .frm-hero {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .frm-hero h1 { margin: 0 0 6px; font-size: 26px; font-weight: 800; letter-spacing: -0.025em; }
+    .frm-hero p { margin: 0; font-size: 14px; color: var(--muted); max-width: 640px; }
+    .frm-prog-box { min-width: 240px; flex: 0 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .frm-prog-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .frm-prog-track { height: 7px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .frm-prog-fill { height: 100%; background: var(--ink); width: 0%; transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .frm-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .frm-tab {
+      padding: 10px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .frm-tab.is-active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .frm-tab-badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(28, 25, 23, 0.08); color: inherit; font-weight: 700; }
+    .frm-tab.is-active .frm-tab-badge { background: rgba(255, 255, 255, 0.18); }
+    .frm-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 920px) { .frm-grid { grid-template-columns: 1fr; } }
+    .frm-card { background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; }
+    .frm-lesson {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      background: #FFFFFF;
+      transition: border-color 150ms ease;
+    }
+    .frm-lesson.is-done { border-color: var(--ok-bd); background: #F0FDF4; }
+    .frm-lesson-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .frm-lesson h3 { margin: 0 0 6px; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .frm-lesson p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+    .frm-steps { margin: 0 0 10px; padding-left: 18px; font-size: 13px; color: #292524; }
+    .frm-steps li { margin-bottom: 4px; }
+    .frm-tip { font-size: 12.5px; padding: 9px 12px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); color: #44403C; }
+    .frm-check-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      shrink: 0;
+    }
+    .frm-lesson.is-done .frm-check-btn { background: var(--ok); color: #FFFFFF; border-color: var(--ok); }
+    .frm-quiz-q { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .frm-quiz-q:last-child { border-bottom: none; padding-bottom: 0; }
+    .frm-quiz-q strong { display: block; font-size: 13.5px; margin-bottom: 8px; }
+    .frm-quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .frm-quiz-opt.is-right { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok); }
+    .frm-quiz-opt.is-wrong { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+    .frm-quiz-score { padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 12px; display: none; }
+    .frm-memo-list { margin: 10px 0 0; padding-left: 18px; font-size: 12.5px; color: #44403C; }
+    .frm-memo-list li { margin-bottom: 5px; }
+    @media print {
+      .frm-header, .frm-tabs, .frm-check-btn, .frm-quiz-card, .frm-prog-box { display: none !important; }
+      body { background: #FFFFFF; }
+      .frm-grid { grid-template-columns: 1fr; }
+      .frm-card, .frm-lesson { border-color: #D1D5DB; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="frm-header">
+    <div class="frm-header-inner">
+      <div>
+        <a href="/formation.html" class="frm-brand">Académie Pizza Hub OS</a>
+        <div class="frm-sub">Formation pratique de A à Z — Caisse POS, Cuisine KDS, Borne, Carte &amp; Clôture</div>
+      </div>
+      <div class="frm-actions">
+        <button type="button" data-frm-act="print" class="frm-btn">Imprimer la fiche mémo</button>
+        <button type="button" data-frm-act="reset-progress" class="frm-btn">Réinitialiser ma progression</button>
+        <a href="/pos.html" class="frm-btn frm-btn-ink">Ouvrir la Caisse POS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="frm-wrap">
+    <section class="frm-hero">
+      <div>
+        <h1>Former toute l'équipe en autonomie</h1>
+        <p>Chaque parcours détaille les gestes exacts à faire pendant le service, du premier ticket encaissé le matin jusqu'à la clôture Z du soir. Cochez les étapes acquises et validez le quiz en fin de module.</p>
+      </div>
+      <div class="frm-prog-box">
+        <div class="frm-prog-top">
+          <span>Progression globale</span>
+          <span id="frm-prog-text">0 / 0 leçons</span>
+        </div>
+        <div class="frm-prog-track"><div id="frm-prog-fill" class="frm-prog-fill"></div></div>
+      </div>
+    </section>
+
+    <nav id="frm-tabs" class="frm-tabs" aria-label="Modules de formation"></nav>
+
+    <div class="frm-grid">
+      <section class="frm-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2 id="frm-mod-title" style="margin:0 0 4px;font-size:20px;font-weight:800;"></h2>
+            <p id="frm-mod-desc" style="margin:0;font-size:13.5px;color:#57534E;"></p>
+          </div>
+          <a id="frm-mod-launch" href="/pos.html" target="_blank" rel="noopener" class="frm-btn frm-btn-ink">Ouvrir cet écran</a>
+        </div>
+        <div id="frm-lessons"></div>
+      </section>
+
+      <aside style="display:flex;flex-direction:column;gap:16px;">
+        <div class="frm-card frm-quiz-card">
+          <h3 style="margin:0 0 4px;font-size:16px;font-weight:800;">Quiz de validation du module</h3>
+          <p style="margin:0 0 14px;font-size:12.5px;color:#57534E;">Répondez aux 3 questions pratiques pour vérifier la maîtrise du poste.</p>
+          <div id="frm-quiz-body"></div>
+          <div id="frm-quiz-score" class="frm-quiz-score"></div>
+        </div>
+
+        <div class="frm-card">
+          <h3 style="margin:0 0 4px;font-size:15px;font-weight:800;">Mémo rapide à afficher au poste</h3>
+          <p style="margin:0;font-size:12.5px;color:#57534E;">Les réflexes essentiels de ce module, imprimables en une page.</p>
+          <ul id="frm-memo-list" class="frm-memo-list"></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/assets/js/formation-app.js?v=1001"></script>
+</body>
+</html>

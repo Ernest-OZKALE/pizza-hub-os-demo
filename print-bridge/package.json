@@ -1,0 +1,11 @@
+{
+  "name": "pizza-hub-print-bridge",
+  "version": "4.0.0",
+  "description": "Pont d'impression thermique silencieux 80mm ESC/POS (TCP Réseau & USB) pour Pizza Hub OS",
+  "main": "bridge.js",
+  "scripts": {
+    "start": "node bridge.js"
+  },
+  "keywords": ["escpos", "thermal", "printer", "80mm", "pizza-hub-os"],
+  "license": "MIT"
+}

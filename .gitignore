@@ -1,0 +1,49 @@
+# Dépendances et builds régénérables
+node_modules/
+vendor/
+dist/
+build/
+.next/
+.cache/
+tmp/
+temp/
+
+# Environnement, secrets et configurations locales
+.env
+.env.*
+!.env.example
+wp-config.php
+credentials.json
+service-account.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Bases de données, sauvegardes, archives et journaux
+data/
+backups/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sql
+*.log
+*.bak
+*.enc
+*.zip
+*.tar
+*.tar.gz
+*.gz
+*.bundle
+
+# Outillage local, éditeurs et inventaires
+.agent/
+_skills-ref/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+pizza-hub-inventaire.txt
+*-github-demo/

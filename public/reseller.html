@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espace Revendeur — Dashboard Admin Licences | Pizza Hub OS</title>
+  <meta name="description" content="Dashboard Admin dédié aux partenaires revendeurs Pizza Hub OS : création et gestion de vos licences clients, suivi portefeuille et kit de déploiement WordPress.">
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F7F7F8;
+      --bg-subtle: #F4F4F5;
+      --surface: #FFFFFF;
+      --ink: #1C1917;
+      --ink-secondary: #57534E;
+      --ink-muted: #78716C;
+      --border-warm: rgba(28, 25, 23, 0.09);
+      --border-strong: rgba(28, 25, 23, 0.18);
+      --accent: #B91C1C;
+      --accent-hover: #991B1B;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    html {
+      scroll-behavior: smooth;
+      scrollbar-color: rgba(28, 25, 23, 0.22) transparent;
+      scrollbar-width: thin;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: var(--bg-page);
+      caret-color: var(--accent);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    ::selection { background: #FEF2F2; color: #991B1B; }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+    a { text-underline-offset: 4px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .warm-border { border-color: var(--border-warm); }
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      transition: background-color 150ms ease, transform 140ms var(--ease-out);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.97); transition: transform 100ms var(--ease-out); }
+    .btn-ink {
+      background: var(--ink);
+      color: #FFFFFF;
+      transition: background-color 150ms ease, transform 140ms var(--ease-out);
+    }
+    .btn-ink:hover { background: #292524; }
+    .btn-ink:active { transform: scale(0.97); transition: transform 100ms var(--ease-out); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid rgba(28, 25, 23, 0.16);
+      transition: background-color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out);
+    }
+    .btn-outline:hover { background: #F4F4F5; border-color: rgba(28, 25, 23, 0.28); }
+    .btn-outline:active { transform: scale(0.97); transition: transform 100ms var(--ease-out); }
+    .modal-backdrop {
+      background: rgba(28, 25, 23, 0.42);
+      backdrop-filter: blur(3px);
+    }
+    .toast-enter {
+      animation: toastSlide 220ms var(--ease-out) both;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  
+    html { -webkit-tap-highlight-color: transparent; }
+    a, button, summary, [role="button"] { touch-action: manipulation; }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- =================================================================== -->
+  <!-- ÉCRAN DE CONNEXION REVENDEUR                                        -->
+  <!-- =================================================================== -->
+  <div id="reseller-auth-view" class="flex-1 flex flex-col">
+    <header class="bg-white border-b warm-border">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-lg bg-[#B91C1C] text-white font-display font-semibold text-sm flex items-center justify-center">PH</span>
+          <span class="font-display font-semibold text-lg text-[#1C1917]">Pizza Hub OS</span>
+        </a>
+        <div class="flex items-center gap-4 text-xs sm:text-sm font-medium text-[#57534E]">
+          <a href="/guides?role=revendeur" class="hover:text-[#1C1917] transition-colors">Guide revendeur</a>
+          <a href="/" class="hover:text-[#1C1917] transition-colors">Retour à l'accueil</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-5 py-14">
+      <div class="w-full max-w-md bg-white border warm-border rounded-2xl p-7 sm:p-9 shadow-[0_16px_42px_rgba(28,25,23,0.06)] space-y-6">
+        <div class="space-y-2">
+          <h1 class="font-display text-2xl sm:text-3xl text-[#1C1917]">
+            Dashboard Admin Revendeur
+          </h1>
+          <p class="text-sm text-[#57534E] leading-relaxed">
+            Connectez-vous pour créer et piloter les licences de vos clients restaurateurs et télécharger votre kit d'installation.
+          </p>
+        </div>
+
+        <form id="reseller-login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-xs font-medium text-[#44403C] mb-1.5">Email partenaire</label>
+            <input id="login-email" type="email" required autocomplete="username" placeholder="partenaire@votre-societe.fr" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#1C1917] text-sm outline-none transition-colors">
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-medium text-[#44403C] mb-1.5">Mot de passe</label>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Votre mot de passe" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#1C1917] text-sm outline-none transition-colors">
+          </div>
+
+          <div id="login-error" class="hidden rounded-xl p-3 text-xs font-medium bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]"></div>
+
+          <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-xl btn-primary text-sm font-medium cursor-pointer">
+            Accéder à mon espace revendeur
+          </button>
+        </form>
+
+        <div class="pt-4 border-t warm-border text-xs text-[#57534E] flex items-center justify-between gap-3 flex-wrap">
+          <span>Pas encore partenaire revendeur ?</span>
+          <a href="/guides?role=revendeur#formulaire-revendeur" class="font-medium text-[#B91C1C] hover:text-[#991B1B] underline">
+            Faire une demande d'accès
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- DASHBOARD ADMIN LICENCES REVENDEUR                                  -->
+  <!-- =================================================================== -->
+  <div id="reseller-app-view" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b warm-border">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 py-3.5 flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-lg bg-[#1C1917] text-white font-display font-semibold text-sm flex items-center justify-center">PH</span>
+          <div>
+            <div id="res-header-brand" class="font-display font-semibold text-base text-[#1C1917] leading-tight">Espace Revendeur</div>
+            <div id="res-header-email" class="text-xs text-[#78716C]"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <a href="/guides?role=revendeur" class="px-3.5 py-2 rounded-lg btn-outline text-xs font-medium">Guide d'installation</a>
+          <button type="button" data-res-action="open-pw-modal" class="px-3.5 py-2 rounded-lg btn-outline text-xs font-medium cursor-pointer">Mot de passe</button>
+          <button type="button" data-res-action="logout" class="px-3.5 py-2 rounded-lg btn-ink text-xs font-medium cursor-pointer">Déconnexion</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-5 sm:px-6 py-8 sm:py-10 space-y-8 flex-1">
+      <!-- EN-TÊTE + BOUTON CRÉATION -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1">
+          <h1 class="font-display text-2xl sm:text-3xl text-[#1C1917]">
+            Portefeuille licences clients
+          </h1>
+          <p class="text-sm text-[#57534E]">
+            Créez des espaces d'essai ou des licences actives isolées pour vos clients restaurateurs.
+          </p>
+        </div>
+        <button type="button" data-res-action="open-create-modal" class="px-5 py-3 rounded-xl btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2 self-start sm:self-auto">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Créer une licence client</span>
+        </button>
+      </div>
+
+      <!-- 4 INDICATEURS CLÉS -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+        <div class="bg-white border warm-border rounded-2xl p-5">
+          <div class="text-xs text-[#78716C]">Licences créées / Quota</div>
+          <div id="kpi-quota" class="font-display text-2xl text-[#1C1917] mt-1.5">0 / 25</div>
+          <div id="kpi-quota-sub" class="text-xs text-[#57534E] mt-1">25 disponibles</div>
+        </div>
+        <div class="bg-white border warm-border rounded-2xl p-5">
+          <div class="text-xs text-[#78716C]">Établissements actifs</div>
+          <div id="kpi-active" class="font-display text-2xl text-[#1C1917] mt-1.5">0</div>
+          <div id="kpi-trials-sub" class="text-xs text-[#57534E] mt-1">0 essai en cours</div>
+        </div>
+        <div class="bg-white border warm-border rounded-2xl p-5">
+          <div class="text-xs text-[#78716C]">MRR portefeuille HT</div>
+          <div id="kpi-mrr" class="font-display text-2xl text-[#1C1917] mt-1.5">0,00 €</div>
+          <div class="text-xs text-[#57534E] mt-1">Abonnements mensuels actifs</div>
+        </div>
+        <div class="bg-white border warm-border rounded-2xl p-5">
+          <div class="text-xs text-[#78716C]">Commission estimée HT</div>
+          <div id="kpi-commission" class="font-display text-2xl text-[#B91C1C] mt-1.5">0,00 €</div>
+          <div id="kpi-rate-sub" class="text-xs text-[#57534E] mt-1">Barème partenaire 20 %</div>
+        </div>
+      </section>
+
+      <!-- COCKPIT SANTÉ DU PARC & ALERTES (#7) -->
+      <section id="res-health-strip" class="hidden bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-[#92400E] font-medium" id="res-health-summary"></div>
+        <button type="button" data-f="expiring" class="res-filter-btn px-3.5 py-1.5 rounded-lg bg-[#92400E] text-white text-xs font-medium cursor-pointer shrink-0">Voir les licences à renouveler</button>
+      </section>
+
+      <!-- TABLEAU DES LICENCES CLIENTS -->
+      <section class="bg-white border warm-border rounded-2xl overflow-hidden">
+        <div class="p-5 border-b warm-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative w-full sm:max-w-xs">
+            <input id="res-search" type="text" placeholder="Rechercher un restaurant ou une clé..." class="w-full px-3.5 py-2 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#1C1917] text-xs outline-none transition-colors">
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-f="all" class="res-filter-btn px-3 py-1.5 rounded-lg bg-[#1C1917] text-white text-xs font-medium cursor-pointer transition-colors">Tous</button>
+            <button type="button" data-f="active" class="res-filter-btn px-3 py-1.5 rounded-lg bg-[#F4F4F5] text-[#44403C] text-xs font-medium cursor-pointer transition-colors">Actifs</button>
+            <button type="button" data-f="trial" class="res-filter-btn px-3 py-1.5 rounded-lg bg-[#F4F4F5] text-[#44403C] text-xs font-medium cursor-pointer transition-colors">Essais</button>
+            <button type="button" data-f="expiring" class="res-filter-btn px-3 py-1.5 rounded-lg bg-[#F4F4F5] text-[#44403C] text-xs font-medium cursor-pointer transition-colors">À renouveler</button>
+            <button type="button" data-f="suspended" class="res-filter-btn px-3 py-1.5 rounded-lg bg-[#F4F4F5] text-[#44403C] text-xs font-medium cursor-pointer transition-colors">Suspendus</button>
+            <button type="button" data-res-action="export-csv" class="px-3 py-1.5 rounded-lg btn-outline text-xs font-medium cursor-pointer">Exporter CSV</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b warm-border bg-[#F7F7F8] text-xs text-[#78716C] font-medium">
+                <th class="py-3 px-5 font-medium">Restaurant</th>
+                <th class="py-3 px-4 font-medium">Clé de licence</th>
+                <th class="py-3 px-4 font-medium">Statut</th>
+                <th class="py-3 px-4 font-medium">Expiration</th>
+                <th class="py-3 px-4 font-medium">Écrans</th>
+                <th class="py-3 px-5 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="res-tenants-tbody" class="divide-y divide-[rgba(28,25,23,0.08)] text-sm">
+              <tr>
+                <td colspan="6" class="py-10 px-5 text-center text-sm text-[#78716C]">Chargement de votre portefeuille...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- OUTILS COMMERCIAUX REVENDEUR : DÉMO PROSPECT (#5) & BLUEPRINTS (#6) -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white border warm-border rounded-2xl p-6 space-y-4">
+          <div>
+            <h2 class="font-display text-lg text-[#1C1917]">Générateur de démo prospect</h2>
+            <p class="text-xs text-[#57534E] mt-0.5">Préparez une démonstration aux couleurs d'un restaurant en quelques secondes, sans créer de licence.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="demo-brand" class="block text-xs font-medium text-[#44403C] mb-1">Nom du prospect</label>
+              <input id="demo-brand" type="text" placeholder="Ex: Casa Napoli" value="Casa Napoli" class="w-full px-3 py-2 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white text-xs outline-none">
+            </div>
+            <div>
+              <label for="demo-preset" class="block text-xs font-medium text-[#44403C] mb-1">Architecture Borne</label>
+              <select id="demo-preset" class="w-full px-3 py-2 rounded-xl border warm-border bg-[#F7F7F8] text-xs outline-none">
+                <option value="trattoria">Trattoria Artisan Table (Pizzeria)</option>
+                <option value="bk">Flame Pop-Out Diner (Smash Burger)</option>
+                <option value="poke">New York Market (Poké &amp; Fresh)</option>
+                <option value="mcdo">NextGen Order Wall (Fast-Food)</option>
+                <option value="izakaya">Tokyo Shokuken Grid (Sushi &amp; Ramen)</option>
+                <option value="kraft">Atelier Boulanger (Boulangerie)</option>
+                <option value="neon">Cantina Night Urban (Tacos &amp; Street)</option>
+                <option value="sweet">Seoul K-Café Gallery (Salon &amp; Desserts)</option>
+                <option value="chicken">Grab &amp; Go Express (Snacking)</option>
+                <option value="brasserie">Grande Brasserie (Table &amp; Bistrot)</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-[#44403C]">
+              Couleur principale
+              <input id="demo-color" type="color" value="#D62828" class="w-8 h-7 rounded border warm-border cursor-pointer">
+            </label>
+            <div class="flex items-center gap-2 flex-wrap">
+              <a id="demo-open-kiosk" href="/kiosk.html?demo=1" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-medium">Ouvrir la borne démo</a>
+              <button type="button" data-res-action="copy-demo-link" class="px-3.5 py-2 rounded-xl btn-outline text-xs font-medium cursor-pointer">Copier le lien</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 pt-2 border-t warm-border text-xs text-[#57534E] flex-wrap">
+            <span>Autres écrans démo :</span>
+            <a id="demo-open-pos" href="/pos.html?demo=1" target="_blank" rel="noopener" class="text-[#1C1917] underline">Caisse POS</a>
+            <a id="demo-open-kds" href="/kitchen.kds2.html?demo=1" target="_blank" rel="noopener" class="text-[#1C1917] underline">Cuisine KDS</a>
+            <a id="demo-open-tv" href="/tv-menu.html?demo=1" target="_blank" rel="noopener" class="text-[#1C1917] underline">Menu TV 4K</a>
+          </div>
+        </div>
+
+        <div class="bg-white border warm-border rounded-2xl p-6 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg text-[#1C1917]">Modèles prêt-à-déployer (Blueprints)</h2>
+              <p class="text-xs text-[#57534E] mt-0.5">Enregistrez la configuration d'un restaurant type et clonez-la sur vos nouveaux clients en un clic.</p>
+            </div>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <select id="bp-source-tenant" class="flex-1 min-w-[150px] px-3 py-2 rounded-xl border warm-border bg-[#F7F7F8] text-xs outline-none"></select>
+            <input id="bp-new-name" type="text" placeholder="Nom du modèle (ex: Pack Pizzeria)" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white text-xs outline-none">
+            <button type="button" data-res-action="save-blueprint" class="px-3.5 py-2 rounded-xl btn-ink text-xs font-medium cursor-pointer">Enregistrer</button>
+          </div>
+          <div id="res-blueprints-list" class="space-y-2 max-h-48 overflow-y-auto text-xs text-[#57534E]">
+            Aucun modèle enregistré pour le moment.
+          </div>
+        </div>
+      </section>
+
+      <!-- KIT DE DÉPLOIEMENT WORDPRESS & MATÉRIEL -->
+      <section class="bg-[#F4F4F5] border warm-border rounded-2xl p-6 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl text-[#1C1917]">Kit de déploiement client</h2>
+            <p class="text-xs sm:text-sm text-[#57534E] mt-0.5">Archives prêtes à installer sur le WordPress et le poste caisse de vos restaurateurs.</p>
+          </div>
+          <a href="/guides?role=revendeur#installation-revendeur" class="text-xs font-medium text-[#B91C1C] hover:text-[#991B1B] underline shrink-0">
+            Relire la procédure en 4 étapes
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <a id="dl-plugin" href="/downloads/pizza-hub-manager.zip" download class="bg-white border warm-border rounded-xl p-4 hover:border-[rgba(28,25,23,0.24)] transition-colors flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-medium text-[#1C1917]">Extension WordPress</div>
+              <div class="text-xs text-[#78716C] mt-0.5 font-mono">pizza-hub-manager.zip</div>
+              <div class="text-xs text-[#57534E] mt-1.5">Contrôle Total, licence &amp; synchronisation</div>
+            </div>
+            <svg class="text-[#78716C] shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </a>
+
+          <a id="dl-theme" href="/downloads/pizza-hub-storefront.zip" download class="bg-white border warm-border rounded-xl p-4 hover:border-[rgba(28,25,23,0.24)] transition-colors flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-medium text-[#1C1917]">Thème vitrine restaurant</div>
+              <div class="text-xs text-[#78716C] mt-0.5 font-mono">pizza-hub-storefront.zip</div>
+              <div class="text-xs text-[#57534E] mt-1.5">10 ambiances marque blanche &amp; /commander/</div>
+            </div>
+            <svg class="text-[#78716C] shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </a>
+
+          <a id="dl-bridge" href="/downloads/pizza-hub-print-bridge.zip" download class="bg-white border warm-border rounded-xl p-4 hover:border-[rgba(28,25,23,0.24)] transition-colors flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-medium text-[#1C1917]">Pont d'impression 80mm</div>
+              <div class="text-xs text-[#78716C] mt-0.5 font-mono">pizza-hub-print-bridge.zip</div>
+              <div class="text-xs text-[#57534E] mt-1.5">Impression ESC/POS directe &amp; tiroir-caisse</div>
+            </div>
+            <svg class="text-[#78716C] shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALE CRÉER UNE LICENCE CLIENT -->
+  <div id="modal-create-tenant" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white border warm-border rounded-2xl p-6 sm:p-7 shadow-[0_24px_60px_rgba(28,25,23,0.18)] space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3 border-b warm-border pb-3.5">
+        <h2 class="font-display text-xl text-[#1C1917]">Créer une licence client</h2>
+        <button type="button" data-res-action="close-create-modal" class="w-8 h-8 rounded-lg hover:bg-[#F4F4F5] flex items-center justify-center text-[#57534E] cursor-pointer" aria-label="Fermer">&times;</button>
+      </div>
+
+      <form id="create-tenant-form" class="space-y-4">
+        <div>
+          <label for="ct-name" class="block text-xs font-medium text-[#44403C] mb-1.5">Nom du restaurant *</label>
+          <input id="ct-name" type="text" required placeholder="Ex: Pizzeria Bella Vista" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#1C1917] text-sm outline-none transition-colors">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="ct-contact" class="block text-xs font-medium text-[#44403C] mb-1.5">Nom du gérant</label>
+            <input id="ct-contact" type="text" placeholder="Ex: Marc Dupuis" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#1C1917] text-sm outline-none transition-colors">
+          </div>
+          <div>
+            <label for="ct-email" class="block text-xs font-medium text-[#44403C] mb-1.5">Email du client</label>
+            <input id="ct-email" type="email" placeholder="gerant@restaurant.fr" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#1C1917] text-sm outline-none transition-colors">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="ct-mode" class="block text-xs font-medium text-[#44403C] mb-1.5">Type de licence</label>
+            <select id="ct-mode" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] text-sm outline-none">
+              <option value="trial">Essai gratuit 14 jours</option>
+              <option value="pro">Licence active (12 mois)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ct-wp-url" class="block text-xs font-medium text-[#44403C] mb-1.5">Site WordPress (optionnel)</label>
+            <input id="ct-wp-url" type="url" placeholder="https://monrestaurant.fr" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#1C1917] text-sm outline-none transition-colors">
+          </div>
+        </div>
+
+        <div>
+          <label for="ct-blueprint" class="block text-xs font-medium text-[#44403C] mb-1.5">Cloner un modèle prêt-à-déployer (optionnel)</label>
+          <select id="ct-blueprint" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] text-sm outline-none">
+            <option value="">Configuration par défaut</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ct-notes" class="block text-xs font-medium text-[#44403C] mb-1.5">Notes internes (optionnel)</label>
+          <input id="ct-notes" type="text" placeholder="Ex: 1 borne 32 pouces + pack POS comptoir" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#1C1917] text-sm outline-none transition-colors">
+        </div>
+
+        <div id="ct-error" class="hidden rounded-xl p-3 text-xs font-medium bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]"></div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" data-res-action="close-create-modal" class="px-4 py-2.5 rounded-xl btn-outline text-xs font-medium cursor-pointer">Annuler</button>
+          <button type="submit" id="ct-submit-btn" class="px-5 py-2.5 rounded-xl btn-primary text-xs font-medium cursor-pointer">Générer la licence</button>
+        </div>
+      </form>
+
+      <!-- Résultat création licence -->
+      <div id="ct-result" class="hidden space-y-4">
+        <div class="rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] p-4 text-xs text-[#166534] font-medium">
+          Licence créée avec succès. Transmettez ces identifiants dans <strong>WordPress / Pizza Hub / Réglages</strong>.
+        </div>
+        <div class="rounded-xl bg-[#F7F7F8] border warm-border p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[#78716C]">Clé de licence</div>
+              <div id="ct-res-key" class="font-mono text-base font-semibold text-[#1C1917]"></div>
+            </div>
+            <button type="button" data-res-action="copy-el" data-res-copy-el="ct-res-key" class="px-3 py-1.5 rounded-lg btn-ink text-xs font-medium cursor-pointer">Copier</button>
+          </div>
+          <div class="border-t warm-border pt-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[#78716C]">Tenant ID</div>
+              <div id="ct-res-tid" class="font-mono text-sm font-medium text-[#1C1917]"></div>
+            </div>
+            <button type="button" data-res-action="copy-el" data-res-copy-el="ct-res-tid" class="px-3 py-1.5 rounded-lg btn-outline text-xs font-medium cursor-pointer">Copier</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-end">
+          <button type="button" data-res-action="close-create-modal" class="px-5 py-2.5 rounded-xl btn-ink text-xs font-medium cursor-pointer">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE MOT DE PASSE -->
+  <div id="modal-password" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border warm-border rounded-2xl p-6 shadow-[0_24px_60px_rgba(28,25,23,0.18)] space-y-4">
+      <div class="flex items-center justify-between gap-3 border-b warm-border pb-3">
+        <h2 class="font-display text-lg text-[#1C1917]">Modifier mon mot de passe</h2>
+        <button type="button" data-res-action="close-pw-modal" class="w-8 h-8 rounded-lg hover:bg-[#F4F4F5] flex items-center justify-center text-[#57534E] cursor-pointer" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="pw-form" class="space-y-3.5">
+        <div>
+          <label for="pw-cur" class="block text-xs font-medium text-[#44403C] mb-1">Mot de passe actuel</label>
+          <input id="pw-cur" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] text-sm outline-none">
+        </div>
+        <div>
+          <label for="pw-new" class="block text-xs font-medium text-[#44403C] mb-1">Nouveau mot de passe (8 caractères min.)</label>
+          <input id="pw-new" type="password" required minlength="8" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] text-sm outline-none">
+        </div>
+        <div id="pw-feedback" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-res-action="close-pw-modal" class="px-4 py-2 rounded-xl btn-outline text-xs font-medium cursor-pointer">Annuler</button>
+          <button type="submit" id="pw-submit-btn" class="px-4 py-2 rounded-xl btn-ink text-xs font-medium cursor-pointer">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="res-toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-[#1C1917] text-white text-xs font-medium shadow-lg toast-enter"></div>
+
+  <script src="/assets/js/reseller-app.js?v=1106"></script>
+</body>
+</html>

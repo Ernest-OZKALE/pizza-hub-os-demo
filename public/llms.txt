@@ -1,0 +1,23 @@
+﻿# Pizza Hub OS
+
+> Solution logicielle et matÃ©rielle d'encaissement, de commande en ligne sans commission, de bornes tactiles et d'Ã©crans cuisine pour la restauration indÃ©pendante et les revendeurs CHR en France.
+
+## Ce que couvre la licence tout-inclus
+- Site de commande en ligne WordPress / WooCommerce (0 % de commission sur les ventes, 10 thÃ¨mes marque blanche inclus).
+- Borne de commande tactile salle (paiement CB ou paiement au comptoir sÃ©curisÃ© avec attribution de bipeur client).
+- Caisse POS Pro restauration France : multi-TVA 5,5 % / 10 % / 20 %, paiement mixte, Titres-Restaurant, partage d'addition, mode hors-ligne avec synchronisation sans doublon, rapports X, clÃ´tures Z scellÃ©es par chaÃ®nage cryptographique SHA-256 et export comptable DGFIP FEC 18 colonnes.
+- Ã‰cran cuisine KDS 3 colonnes (Garniture, Four, PrÃªt), alertes temps, fiches recettes au poste, sonnerie directe des bipeurs #1 Ã  #24 et annulation tracÃ©e.
+- TV Menu Board 4K synchronisÃ© au catalogue, App Table QR avec panier partagÃ© et Ã‰cran Mobile Livreur + passerelle HubRise.
+- Pont d'impression thermique 80mm ESC/POS (tickets cuisine/client, ouverture tiroir-caisse, QR code Avis Google 5 Ã©toiles, passerelle TPE Stripe Terminal / SumUp).
+
+## Tarification publique vÃ©rifiable
+- Abonnement logiciel tout-inclus : 89,00 EUR HT/mois sur engagement 24 mois (Ã©galement proposÃ© sans engagement, sur 12 mois ou sur 36 mois).
+- Essai gratuit de 14 jours sans carte bancaire avec gÃ©nÃ©ration immÃ©diate de la clÃ© de licence et des archives WordPress.
+- Ã‰quipements et packs d'ouverture (bornes, caisses tactiles, bipeurs, vidÃ©osurveillance, routeur 4G de secours, studio menu papier, identitÃ© visuelle) disponibles en location mensuelle (12, 24 ou 36 mois) ou Ã  l'achat comptant.
+
+## Pages de rÃ©fÃ©rence
+- Accueil et configurateur d'offre : http://localhost:3000/
+- DÃ©mo guidÃ©e interactive multi-Ã©crans : http://localhost:3000/demo
+- Guides restaurateurs et programme partenaires revendeurs : http://localhost:3000/guides
+- Checklist d'ouverture restaurant et studio menu papier A4 : http://localhost:3000/opening-checklist.html
+- Mentions lÃ©gales, CGV B2B et protection des donnÃ©es : http://localhost:3000/legal.html

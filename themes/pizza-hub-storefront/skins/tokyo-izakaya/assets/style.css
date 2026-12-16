@@ -1,0 +1,154 @@
+/* ===================================================================
+   TOKYO IZAKAYA — SHARP 0PX GEOMETRY & JAPANESE MINIMALISM
+   =================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background-color: var(--ph-bg, #F9F7F2);
+    color: var(--ph-text, #121212);
+    font-family: var(--ph-font-body, 'Plus Jakarta Sans', sans-serif);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+.ti-container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+.ti-topbar { background: #121212; color: #F9F7F2; font-size: 11px; letter-spacing: 0.14em; padding: 7px 0; }
+.ti-topbar-inner { display: flex; justify-content: space-between; align-items: center; }
+.ti-hanko-seal { background: #D93829; color: #FFFFFF; font-size: 11px; padding: 2px 6px; font-weight: 700; }
+
+.ti-header { background: #F9F7F2; border-bottom: 1px solid #121212; position: sticky; top: 0; z-index: 90; }
+.ti-header-inner { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+.ti-logo { display: flex; align-items: center; gap: 10px; }
+.ti-logo-hanko { background: #D93829; color: #FFFFFF; font-size: 14px; font-weight: 800; padding: 4px 8px; }
+.ti-logo-title { font-family: var(--ph-font-heading, 'Space Grotesk', sans-serif); font-size: 24px; font-weight: 700; letter-spacing: 0.02em; }
+
+.ti-nav { display: flex; gap: 28px; }
+.ti-nav a { font-size: 13.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #121212; transition: color 0.15s ease; }
+.ti-nav a:hover { color: #D93829; }
+
+.ti-header-actions { display: flex; align-items: center; gap: 14px; }
+.ti-btn {
+    font-family: var(--ph-font-heading, 'Space Grotesk', sans-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 20px;
+    border-radius: 0;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.ti-btn-primary { background: #D93829; color: #FFFFFF; border: 1px solid #D93829; }
+.ti-btn-primary:hover { background: #B82A1C; }
+.ti-btn-outline { background: transparent; color: #121212; border: 1px solid #121212; }
+.ti-btn-outline:hover { background: #121212; color: #FFFFFF; }
+.ti-btn:active { transform: scale(0.97); }
+
+.ti-cart-btn {
+    background: #FFFFFF;
+    border: 1px solid #121212;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.ti-cart-count { background: #D93829; color: #FFFFFF; font-size: 11px; padding: 2px 6px; }
+
+/* HERO */
+.ti-hero { padding: 56px 0; border-bottom: 1px solid #121212; }
+.ti-hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+.ti-eyebrow { font-size: 11px; letter-spacing: 0.18em; color: #D93829; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; display: block; }
+.ti-hero-title { font-family: var(--ph-font-heading, 'Space Grotesk', sans-serif); font-size: clamp(38px, 5.2vw, 64px); line-height: 1.05; font-weight: 800; margin-bottom: 18px; }
+.ti-hero-lead { font-size: 16px; color: #555555; margin-bottom: 28px; line-height: 1.6; max-width: 520px; }
+.ti-hero-actions { display: flex; gap: 14px; }
+.ti-hero-frame { position: relative; border: 1px solid #121212; aspect-ratio: 4/3; }
+.ti-hero-img { width: 100%; height: 100%; object-fit: cover; }
+.ti-hero-badge { position: absolute; bottom: 0; right: 0; background: #D93829; color: #FFFFFF; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; padding: 6px 12px; }
+
+/* BARRE CATÉGORIES */
+.ti-cat-bar { background: #F9F7F2; border-bottom: 1px solid #121212; position: sticky; top: 76px; z-index: 80; padding: 12px 0; }
+.ti-cat-track { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+.ti-cat-btn {
+    background: #FFFFFF;
+    border: 1px solid #121212;
+    border-radius: 0;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ti-cat-btn:hover { background: #EFECE6; }
+.ti-cat-btn.is-active { background: #121212; color: #FFFFFF; border-color: #121212; }
+.ti-cat-badge { font-size: 10px; opacity: 0.8; }
+
+/* CARTES IZAKAYA */
+.ti-sec { padding: 48px 0; }
+.ti-cat-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; border-bottom: 1px solid #121212; padding-bottom: 8px; }
+.ti-cat-title { font-family: var(--ph-font-heading, 'Space Grotesk', sans-serif); font-size: 26px; font-weight: 800; text-transform: uppercase; }
+.ti-cat-sub { font-size: 13px; color: #666666; font-weight: 600; }
+
+.ti-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.ti-card {
+    background: #FFFFFF;
+    border: 1px solid #121212;
+    border-radius: 0;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+}
+@media (hover: hover) and (pointer: fine) {
+    .ti-card:hover { transform: translateY(-3px); border-color: #D93829; }
+}
+.ti-card:active { transform: scale(0.98); }
+.ti-card.is-oos { opacity: 0.55; }
+.ti-card-img-wrap { aspect-ratio: 4/3; overflow: hidden; background: #EFECE6; border-bottom: 1px solid #121212; }
+.ti-card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.ti-card:hover .ti-card-img-wrap img { transform: scale(1.05); }
+
+.ti-card-body { padding: 18px; display: flex; flex-direction: column; flex-grow: 1; }
+.ti-card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.ti-card-title { font-family: var(--ph-font-heading, 'Space Grotesk', sans-serif); font-size: 18px; font-weight: 800; text-transform: uppercase; }
+.ti-card-price { font-family: var(--ph-font-heading, 'Space Grotesk', sans-serif); font-size: 18px; font-weight: 800; color: #D93829; }
+.ti-card-desc { font-size: 13px; color: #666666; line-height: 1.5; margin-bottom: 16px; flex-grow: 1; }
+.ti-card-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #EFECE6; padding-top: 10px; }
+.ti-card-badge { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #121212; font-weight: 700; }
+.ti-btn-add { background: #121212; color: #FFFFFF; border: none; width: 34px; height: 34px; font-weight: 800; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color 0.12s ease; }
+.ti-btn-add:hover { background: #D93829; }
+
+/* FOOTER */
+.ti-footer { background: #121212; color: #F9F7F2; padding: 50px 0 24px; margin-top: 60px; }
+.ti-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; margin-bottom: 30px; }
+.ti-footer-lead { font-size: 14px; color: #999999; max-width: 400px; margin-top: 8px; }
+.ti-footer-heading { font-size: 15px; color: #D93829; text-transform: uppercase; margin-bottom: 10px; }
+.ti-footer-bottom { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 20px; display: flex; justify-content: space-between; font-size: 12.5px; color: #777777; }
+.ti-mobile-cart-bar { display: none; position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 95; }
+.ti-mobile-cart-btn { width: 100%; display: flex; justify-content: space-between; background: #D93829; color: #FFFFFF; border: none; border-radius: 0; padding: 14px 20px; font-weight: 800; font-size: 15px; cursor: pointer; }
+
+@media (max-width: 768px) {
+    .ti-nav { display: none; }
+    .ti-hero-grid { grid-template-columns: 1fr; }
+    .ti-mobile-cart-bar { display: block; }
+}
+
+/* Mobile-Native & Accessibility Foundation */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"] { touch-action: manipulation; }
+@media (pointer: coarse) { input, select, textarea { font-size: 16px; } }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--ph-primary, currentColor); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

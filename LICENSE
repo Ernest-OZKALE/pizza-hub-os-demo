@@ -1,0 +1,34 @@
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+Copyright (C) 2026 Ernest — Pizza Hub OS (projet personnel de démonstration)
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along
+with this program; if not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html>.
+
+---
+
+Note sur les composants et licences tierces :
+- L'extension WordPress (`plugins/pizza-hub-manager`) et le thème WordPress
+  (`themes/pizza-hub-storefront`) dérivent de l'écosystème WordPress et sont
+  distribués sous licence GPLv2 ou ultérieure (GPL-2.0-or-later).
+- Le serveur Node.js, les écrans web et le pont d'impression sont inclus dans
+  le même dépôt sous licence GPL-2.0-or-later afin de garantir une licence
+  unique et cohérente pour l'ensemble de la démonstration.
+- Les polices web référencées (`Plus Jakarta Sans`, `Barlow Condensed`,
+  `JetBrains Mono`) sont distribuées sous licence libre SIL Open Font License 1.1.
+- Les dépendances npm (Express, Socket.IO, Axios, Dotenv, Nodemailer, Stripe,
+  Web-Push, Tailwind CSS) conservent leurs licences open source respectives
+  (MIT / Apache-2.0 / BSD).
+- Ce projet est une démonstration personnelle sans aucun lien avec le thème
+  WordPress homonyme « Pizza Hub » ni avec le projet open source « NodeCore » (dRPC).

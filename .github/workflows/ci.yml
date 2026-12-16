@@ -1,0 +1,53 @@
+name: Pizza Hub OS — CI Quality & Security Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  quality-and-security:
+    name: Node 22 + PHP 8.2 Syntax, CSP & Exploit Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Install Node dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Syntax check all Node backend & frontend JS files
+        run: |
+          node --check server.js
+          node --check print-bridge/bridge.js
+          for f in routes/*.js services/*.js public/assets/*.js public/assets/js/*.js; do
+            node --check "$f"
+          done
+
+      - name: Syntax check all WordPress Plugin & Storefront Theme PHP files
+        run: |
+          find plugins/pizza-hub-manager themes/pizza-hub-storefront -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Verify local Tailwind CSS bundle & strict CSP compliance
+        run: |
+          test -s public/assets/css/tailwind.min.css
+          if grep -rn "cdn\.tailwindcss\.com" public/*.html server.js; then
+            echo "ERROR: cdn.tailwindcss.com found in HTML or CSP!"
+            exit 1
+          fi
+
+      - name: Run unit & Red-Team security exploit tests
+        run: npm test

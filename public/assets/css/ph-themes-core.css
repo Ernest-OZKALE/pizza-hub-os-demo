@@ -1,0 +1,517 @@
+/* ============================================================================
+   PIZZA HUB OS v8.0.0 — CENTRAL 10-THEME DESIGN TOKENS CORE
+   Partagé entre WordPress Storefront, Borne Kiosk, App Table QR et Écran TV.
+   100% Marque Blanche - Accessibilité WCAG AA - Zéro parallaxe - 10 Thèmes
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Changa+One:ital@0;1&family=DM+Sans:wght@400;500;700;800&family=Fredoka:wght@500;600;700&family=Lilita+One&family=Nunito:wght@500;600;700;800;900&family=Paytone+One&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rubik:wght@600;700;800;900&family=Titan+One&display=swap');
+
+:root {
+    /* Fallback défaut (coral-bento) */
+    --ph-bg: #F8F8FA;
+    --ph-surface: #FFFFFF;
+    --ph-surface-alt: #F1F5F9;
+    --ph-hero-bg: linear-gradient(135deg, #FFF7F4 0%, #FFEFE8 100%);
+    --ph-hero-bg-2: #FF4D1C;
+    --ph-hero-text: #141416;
+    --ph-hero-sub: #475569;
+    --ph-primary: #FF4D1C;
+    --ph-primary-hover: #E03A0E;
+    --ph-primary-contrast: #FFFFFF;
+    --ph-secondary: #141416;
+    --ph-secondary-contrast: #FFFFFF;
+    --ph-accent: #FFD23F;
+    --ph-accent-contrast: #141416;
+    --ph-primary-soft: rgba(255, 77, 28, 0.12);
+    --ph-text: #141416;
+    --ph-text-muted: #525866;
+    --ph-border: rgba(20, 20, 22, 0.1);
+    --ph-border-strong: rgba(20, 20, 22, 0.18);
+    --ph-radius-card: 20px;
+    --ph-radius-btn: 999px;
+    --ph-font-display: 'Rubik', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --ph-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --ph-shadow-card: 0 2px 6px rgba(15, 23, 42, 0.05), 0 12px 28px -12px rgba(15, 23, 42, 0.12);
+    --ph-shadow-lift: 0 4px 12px rgba(15, 23, 42, 0.08), 0 20px 40px -14px rgba(15, 23, 42, 0.18);
+    --ph-pattern-opacity: 0;
+    --ph-ribbon-style: none;
+    --ph-price-badge-bg: #FFD23F;
+    --ph-price-badge-ink: #141416;
+    --ph-card-bicolor-bg: #FFF1EC;
+    --ph-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Compatibilité tiroirs/wizard WooCommerce & KDS */
+    --brand-primary: var(--ph-primary);
+    --brand-font: var(--ph-font-display);
+    --ph-muted: var(--ph-text-muted);
+
+    /* Motif filigrane léger burgers / frites / boissons en SVG data-URI */
+    --ph-food-pattern-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 38h32c0-10-7-16-16-16s-16 6-16 16zM15 44h38M18 50h32a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z'/%3E%3Cpath d='M92 24l4 26h18l4-26H92zm5 0V14m8 10V12m8 12V15'/%3E%3Cpath d='M30 88l-10 28 28-10-18-18z'/%3E%3Ccircle cx='34' cy='102' r='2'/%3E%3Cpath d='M94 84h20l-3 32H97l-3-32zm10 0V74l7-3'/%3E%3Cpath d='M70 58l3 6 6 1-4.5 4.2 1.2 6-5.7-3-5.7 3 1.2-6L61 65l6-1 3-6z'/%3E%3C/svg%3E");
+}
+
+/* ============================================================================
+   THÈME 1 : AMERICAN DINER — Smash Burger & Diner US Rouge & Damier
+   ============================================================================ */
+[data-ph-theme="american-diner"] {
+    --ph-bg: #FFF8F0;
+    --ph-surface: #FFFFFF;
+    --ph-surface-alt: #FDEFE0;
+    --ph-hero-bg: #D61C1C;
+    --ph-hero-bg-2: #B01212;
+    --ph-hero-text: #FFF7EB;
+    --ph-hero-sub: #FFE8D6;
+    --ph-primary: #D61C1C;
+    --ph-primary-hover: #B41414;
+    --ph-primary-contrast: #FFFFFF;
+    --ph-secondary: #141414;
+    --ph-secondary-contrast: #FFF7EB;
+    --ph-accent: #FFD23F;
+    --ph-accent-contrast: #141414;
+    --ph-primary-soft: rgba(214, 28, 28, 0.12);
+    --ph-text: #141414;
+    --ph-text-muted: #524942;
+    --ph-border: rgba(20, 20, 20, 0.12);
+    --ph-border-strong: rgba(20, 20, 20, 0.24);
+    --ph-radius-card: 22px;
+    --ph-radius-btn: 999px;
+    --ph-font-display: 'Titan One', 'Rubik', cursive, sans-serif;
+    --ph-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --ph-shadow-card: 0 4px 14px rgba(20, 20, 20, 0.08), 0 12px 28px -12px rgba(214, 28, 28, 0.16);
+    --ph-pattern-opacity: 0.09;
+    --ph-ribbon-style: checkered;
+    --ph-price-badge-bg: #FFF7EB;
+    --ph-price-badge-ink: #D61C1C;
+    --ph-card-bicolor-bg: #D61C1C;
+}
+
+/* ============================================================================
+   THÈME 2 : CHEESY GRILL — Gourmand Crème, Marron Grill & Jaune Cheddar
+   ============================================================================ */
+[data-ph-theme="cheesy-grill"] {
+    --ph-bg: #FFF6E6;
+    --ph-surface: #FFFFFF;
+    --ph-surface-alt: #FDEBC8;
+    --ph-hero-bg: #FFF6E6;
+    --ph-hero-bg-2: #FFC20E;
+    --ph-hero-text: #5E2109;
+    --ph-hero-sub: #6B2E14;
+    --ph-primary: #6B250A;
+    --ph-primary-hover: #4F1A06;
+    --ph-primary-contrast: #FFF6E6;
+    --ph-secondary: #FFC20E;
+    --ph-secondary-contrast: #4A1906;
+    --ph-accent: #FFC20E;
+    --ph-accent-contrast: #4A1906;
+    --ph-primary-soft: rgba(255, 194, 14, 0.24);
+    --ph-text: #4A1906;
+    --ph-text-muted: #75452F;
+    --ph-border: rgba(94, 33, 9, 0.14);
+    --ph-border-strong: rgba(94, 33, 9, 0.26);
+    --ph-radius-card: 24px;
+    --ph-radius-btn: 999px;
+    --ph-font-display: 'Lilita One', 'Rubik', cursive, sans-serif;
+    --ph-font-body: 'DM Sans', system-ui, sans-serif;
+    --ph-shadow-card: 0 4px 12px rgba(94, 33, 9, 0.08), 0 14px 30px -14px rgba(94, 33, 9, 0.16);
+    --ph-pattern-opacity: 0.04;
+    --ph-ribbon-style: marquee;
+    --ph-price-badge-bg: #FFC20E;
+    --ph-price-badge-ink: #4A1906;
+    --ph-card-bicolor-bg: #FFC20E;
+}
+
+/* ============================================================================
+   THÈME 3 : FLAME EXPRESS — Chaîne Fast-Food US Jaune Moutarde & Bordeaux
+   ============================================================================ */
+[data-ph-theme="flame-express"] {
+    --ph-bg: #FFFDF8;
+    --ph-surface: #FFFFFF;
+    --ph-surface-alt: #FFF3D1;
+    --ph-hero-bg: #FFB800;
+    --ph-hero-bg-2: #8C0F18;
+    --ph-hero-text: #1A0809;
+    --ph-hero-sub: #471216;
+    --ph-primary: #8C0F18;
+    --ph-primary-hover: #6E0A11;
+    --ph-primary-contrast: #FFFFFF;
+    --ph-secondary: #D91E18;
+    --ph-secondary-contrast: #FFFFFF;
+    --ph-accent: #FFB800;
+    --ph-accent-contrast: #1A0809;
+    --ph-primary-soft: rgba(255, 184, 0, 0.22);
+    --ph-text: #1F0F10;
+    --ph-text-muted: #5F4648;
+    --ph-border: rgba(140, 15, 24, 0.14);
+    --ph-border-strong: rgba(140, 15, 24, 0.26);
+    --ph-radius-card: 18px;
+    --ph-radius-btn: 12px;
+    --ph-font-display: 'Bowlby One SC', 'Rubik', sans-serif;
+    --ph-font-body: 'Nunito', system-ui, sans-serif;
+    --ph-shadow-card: 0 3px 10px rgba(140, 15, 24, 0.08), 0 14px 28px -12px rgba(140, 15, 24, 0.14);
+    --ph-pattern-opacity: 0.06;
+    --ph-ribbon-style: marquee;
+    --ph-price-badge-bg: #8C0F18;
+    --ph-price-badge-ink: #FFFFFF;
+    --ph-card-bicolor-bg: #FFB800;
+}
+
+/* ============================================================================
+   THÈME 4 : SOFT CLAY 3D — Fast-Casual Moderne Blanc Pur & 3D Doux
+   ============================================================================ */
+[data-ph-theme="soft-clay-3d"] {
+    --ph-bg: #FFFFFF;
+    --ph-surface: #FFFFFF;
+    --ph-surface-alt: #FFF3EA;
+    --ph-hero-bg: linear-gradient(135deg, #FFFFFF 0%, #FFF3EA 100%);
+    --ph-hero-bg-2: #FFE4D4;
+    --ph-hero-text: #1E1B18;
+    --ph-hero-sub: #5A524C;
+    --ph-primary: #E63946;
+    --ph-primary-hover: #CC2936;
+    --ph-primary-contrast: #FFFFFF;
+    --ph-secondary: #1E1B18;
+    --ph-secondary-contrast: #FFFFFF;
+    --ph-accent: #FFB703;
+    --ph-accent-contrast: #1E1B18;
+    --ph-primary-soft: rgba(230, 57, 70, 0.11);
+    --ph-text: #1E1B18;
+    --ph-text-muted: #645B55;
+    --ph-border: rgba(30, 27, 24, 0.08);
+    --ph-border-strong: rgba(30, 27, 24, 0.15);
+    --ph-radius-card: 24px;
+    --ph-radius-btn: 999px;
+    --ph-font-display: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    --ph-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --ph-shadow-card: 0 2px 8px rgba(30, 27, 24, 0.04), 0 18px 38px -18px rgba(30, 27, 24, 0.14);
+    --ph-pattern-opacity: 0;
+    --ph-ribbon-style: none;
+    --ph-price-badge-bg: #FFF3EA;
+    --ph-price-badge-ink: #E63946;
+    --ph-card-bicolor-bg: #FFF3EA;
+}
+
+/* ============================================================================
+   THÈME 5 : SWEET SCOOP — Glaces, Donuts, Crêpes & Milkshakes
+   ============================================================================ */
+[data-ph-theme="sweet-scoop"] {
+    --ph-bg: #FFF9FB;
+    --ph-surface: #FFFFFF;
+    --ph-surface-alt: #FCE4EC;
+    --ph-hero-bg: #F8BBD0;
+    --ph-hero-bg-2: #F48FB1;
+    --ph-hero-text: #FFFFFF;
+    --ph-hero-sub: #6A1B38;
+    --ph-primary: #9E2A4D;
+    --ph-primary-hover: #7F1D3A;
+    --ph-primary-contrast: #FFFFFF;
+    --ph-secondary: #6A1B38;
+    --ph-secondary-contrast: #FFFFFF;
+    --ph-accent: #F9C5D5;
+    --ph-accent-contrast: #5E142D;
+    --ph-primary-soft: rgba(158, 42, 77, 0.12);
+    --ph-text: #3B1222;
+    --ph-text-muted: #7A4B5C;
+    --ph-border: rgba(158, 42, 77, 0.13);
+    --ph-border-strong: rgba(158, 42, 77, 0.24);
+    --ph-radius-card: 24px;
+    --ph-radius-btn: 999px;
+    --ph-font-display: 'Paytone One', 'Fredoka', sans-serif;
+    --ph-font-body: 'Nunito', system-ui, sans-serif;
+    --ph-shadow-card: 0 4px 14px rgba(158, 42, 77, 0.08), 0 16px 32px -16px rgba(158, 42, 77, 0.16);
+    --ph-pattern-opacity: 0.05;
+    --ph-ribbon-style: none;
+    --ph-price-badge-bg: #9E2A4D;
+    --ph-price-badge-ink: #FFFFFF;
+    --ph-card-bicolor-bg: #FCE4EC;
+}
+
+/* ============================================================================
+   THÈME 6 : CORAL BENTO — Startup Food-Tech Albâtre & Corail
+   ============================================================================ */
+[data-ph-theme="coral-bento"] {
+    --ph-bg: #F8F8FA;
+    --ph-surface: #FFFFFF;
+    --ph-surface-alt: #FFF1EC;
+    --ph-hero-bg: linear-gradient(135deg, #FFF7F4 0%, #FFEFE8 100%);
+    --ph-hero-bg-2: #FF4D1C;
+    --ph-hero-text: #141416;
+    --ph-hero-sub: #475569;
+    --ph-primary: #FF4D1C;
+    --ph-primary-hover: #E03A0E;
+    --ph-primary-contrast: #FFFFFF;
+    --ph-secondary: #141416;
+    --ph-secondary-contrast: #FFFFFF;
+    --ph-accent: #FFD23F;
+    --ph-accent-contrast: #141416;
+    --ph-primary-soft: rgba(255, 77, 28, 0.11);
+    --ph-text: #141416;
+    --ph-text-muted: #586070;
+    --ph-border: rgba(20, 20, 22, 0.08);
+    --ph-border-strong: rgba(20, 20, 22, 0.16);
+    --ph-radius-card: 20px;
+    --ph-radius-btn: 999px;
+    --ph-font-display: 'Rubik', 'Plus Jakarta Sans', sans-serif;
+    --ph-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --ph-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 12px 26px -12px rgba(15, 23, 42, 0.11);
+    --ph-pattern-opacity: 0;
+    --ph-ribbon-style: none;
+    --ph-price-badge-bg: #141416;
+    --ph-price-badge-ink: #FFFFFF;
+    --ph-card-bicolor-bg: #FFF1EC;
+}
+
+/* ============================================================================
+   THÈME 7 : PARISIAN PIZZA — Pizzeria Moderne & Click-and-Collect
+   ============================================================================ */
+[data-ph-theme="parisian-pizza"] {
+    --ph-bg: #FDFCFB;
+    --ph-surface: #FFFFFF;
+    --ph-surface-alt: #F9F2EC;
+    --ph-hero-bg: linear-gradient(135deg, #FFF7F5 0%, #FDECE9 100%);
+    --ph-hero-bg-2: #E12D2D;
+    --ph-hero-text: #1C1615;
+    --ph-hero-sub: #5E514D;
+    --ph-primary: #E12D2D;
+    --ph-primary-hover: #C21F1F;
+    --ph-primary-contrast: #FFFFFF;
+    --ph-secondary: #1E7E48;
+    --ph-secondary-contrast: #FFFFFF;
+    --ph-accent: #1E7E48;
+    --ph-accent-contrast: #FFFFFF;
+    --ph-primary-soft: rgba(225, 45, 45, 0.1);
+    --ph-text: #1C1615;
+    --ph-text-muted: #615550;
+    --ph-border: rgba(28, 22, 21, 0.09);
+    --ph-border-strong: rgba(28, 22, 21, 0.18);
+    --ph-radius-card: 20px;
+    --ph-radius-btn: 999px;
+    --ph-font-display: 'Changa One', 'Rubik', sans-serif;
+    --ph-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --ph-shadow-card: 0 2px 6px rgba(28, 22, 21, 0.05), 0 12px 26px -12px rgba(225, 45, 45, 0.12);
+    --ph-pattern-opacity: 0;
+    --ph-ribbon-style: none;
+    --ph-price-badge-bg: #1E7E48;
+    --ph-price-badge-ink: #FFFFFF;
+    --ph-card-bicolor-bg: #FEF2F2;
+}
+
+/* ============================================================================
+   THÈME 8 : CRISPY TACOS — French Tacos, Tenders & Street-Grill
+   ============================================================================ */
+[data-ph-theme="crispy-tacos"] {
+    --ph-bg: #FFF9F0;
+    --ph-surface: #FFFFFF;
+    --ph-surface-alt: #FEF2D8;
+    --ph-hero-bg: linear-gradient(135deg, #FFF7E6 0%, #FFE9B8 100%);
+    --ph-hero-bg-2: #F59E0B;
+    --ph-hero-text: #18181B;
+    --ph-hero-sub: #524739;
+    --ph-primary: #D97706;
+    --ph-primary-hover: #B45309;
+    --ph-primary-contrast: #FFFFFF;
+    --ph-secondary: #18181B;
+    --ph-secondary-contrast: #FFFFFF;
+    --ph-accent: #F59E0B;
+    --ph-accent-contrast: #18181B;
+    --ph-primary-soft: rgba(245, 158, 11, 0.16);
+    --ph-text: #18181B;
+    --ph-text-muted: #5C5549;
+    --ph-border: rgba(24, 24, 27, 0.1);
+    --ph-border-strong: rgba(24, 24, 27, 0.2);
+    --ph-radius-card: 20px;
+    --ph-radius-btn: 14px;
+    --ph-font-display: 'Lilita One', 'Rubik', sans-serif;
+    --ph-font-body: 'DM Sans', system-ui, sans-serif;
+    --ph-shadow-card: 0 3px 10px rgba(24, 24, 27, 0.06), 0 14px 28px -14px rgba(217, 119, 6, 0.16);
+    --ph-pattern-opacity: 0.04;
+    --ph-ribbon-style: marquee;
+    --ph-price-badge-bg: #18181B;
+    --ph-price-badge-ink: #FBBF24;
+    --ph-card-bicolor-bg: #FEF3C7;
+}
+
+/* ============================================================================
+   THÈME 9 : FRESH POKE — Bowls, Poké, Wraps & Healthy
+   ============================================================================ */
+[data-ph-theme="fresh-poke"] {
+    --ph-bg: #F6FAF7;
+    --ph-surface: #FFFFFF;
+    --ph-surface-alt: #DCFCE7;
+    --ph-hero-bg: linear-gradient(135deg, #F4FCF6 0%, #DCFCE7 100%);
+    --ph-hero-bg-2: #15803D;
+    --ph-hero-text: #0F261A;
+    --ph-hero-sub: #3A5A48;
+    --ph-primary: #15803D;
+    --ph-primary-hover: #116630;
+    --ph-primary-contrast: #FFFFFF;
+    --ph-secondary: #0F261A;
+    --ph-secondary-contrast: #FFFFFF;
+    --ph-accent: #DCFCE7;
+    --ph-accent-contrast: #0F261A;
+    --ph-primary-soft: rgba(21, 128, 61, 0.12);
+    --ph-text: #0F261A;
+    --ph-text-muted: #4B6656;
+    --ph-border: rgba(15, 38, 26, 0.09);
+    --ph-border-strong: rgba(15, 38, 26, 0.18);
+    --ph-radius-card: 22px;
+    --ph-radius-btn: 999px;
+    --ph-font-display: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    --ph-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --ph-shadow-card: 0 2px 8px rgba(15, 38, 26, 0.05), 0 14px 28px -14px rgba(21, 128, 61, 0.12);
+    --ph-pattern-opacity: 0;
+    --ph-ribbon-style: none;
+    --ph-price-badge-bg: #15803D;
+    --ph-price-badge-ink: #FFFFFF;
+    --ph-card-bicolor-bg: #DCFCE7;
+}
+
+/* ============================================================================
+   THÈME 10 : MIDNIGHT BUCKET — Late-Night Delivery / Wings / Smash Nocturne
+   ============================================================================ */
+[data-ph-theme="midnight-bucket"] {
+    --ph-bg: #141214;
+    --ph-surface: #1F1C20;
+    --ph-surface-alt: #2A262C;
+    --ph-hero-bg: #1B171D;
+    --ph-hero-bg-2: #EF4444;
+    --ph-hero-text: #FFF8F0;
+    --ph-hero-sub: #D6CEC8;
+    --ph-primary: #EF4444;
+    --ph-primary-hover: #DC2626;
+    --ph-primary-contrast: #FFFFFF;
+    --ph-secondary: #FBBF24;
+    --ph-secondary-contrast: #141214;
+    --ph-accent: #FBBF24;
+    --ph-accent-contrast: #141214;
+    --ph-primary-soft: rgba(239, 68, 68, 0.18);
+    --ph-text: #FFF8F0;
+    --ph-text-muted: #B8B0AA;
+    --ph-border: rgba(255, 248, 240, 0.12);
+    --ph-border-strong: rgba(255, 248, 240, 0.24);
+    --ph-radius-card: 20px;
+    --ph-radius-btn: 999px;
+    --ph-font-display: 'Titan One', 'Rubik', sans-serif;
+    --ph-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --ph-shadow-card: 0 6px 20px rgba(0, 0, 0, 0.35), 0 18px 36px -14px rgba(0, 0, 0, 0.5);
+    --ph-pattern-opacity: 0.06;
+    --ph-ribbon-style: checkered;
+    --ph-price-badge-bg: #FBBF24;
+    --ph-price-badge-ink: #141214;
+    --ph-card-bicolor-bg: #2A262C;
+    --ph-muted: #B8B0AA;
+}
+
+/* ============================================================================
+   MOTIFS FILIGRANE & RUBANS SÉPARATEURS (DAMIER 12PX / MARQUEE LÉGER)
+   ============================================================================ */
+.ph-food-pattern-layer {
+    position: absolute;
+    inset: 0;
+    background-image: var(--ph-food-pattern-svg);
+    background-size: 140px 140px;
+    opacity: var(--ph-pattern-opacity, 0);
+    pointer-events: none;
+    z-index: 0;
+}
+
+html[data-ph-pattern="0"] .ph-food-pattern-layer {
+    display: none !important;
+}
+
+.ph-checkered-ribbon {
+    width: 100%;
+    height: 24px;
+    background-color: #FFFFFF;
+    background-image:
+        linear-gradient(45deg, #141414 25%, transparent 25%),
+        linear-gradient(-45deg, #141414 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #141414 75%),
+        linear-gradient(-45deg, transparent 75%, #141414 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    border-top: 2px solid #141414;
+    border-bottom: 2px solid #141414;
+}
+
+html[data-ph-ribbon="0"] .ph-checkered-ribbon,
+html[data-ph-ribbon="0"] .ph-ticker-ribbon {
+    display: none !important;
+}
+
+.ph-ticker-ribbon {
+    width: 100%;
+    overflow: hidden;
+    background: var(--ph-secondary);
+    color: var(--ph-secondary-contrast);
+    padding: 11px 0;
+    border-top: 1px solid var(--ph-border);
+    border-bottom: 1px solid var(--ph-border);
+}
+
+.ph-ticker-track {
+    display: flex;
+    width: max-content;
+    gap: 32px;
+    animation: ph-v8-marquee 26s linear infinite;
+}
+
+.ph-ticker-group {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    font-family: var(--ph-font-display);
+    font-size: 15px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ph-ticker-sep {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ph-accent);
+}
+
+@keyframes ph-v8-marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* ============================================================================
+   ACCESSIBILITÉ WCAG AA & CONFORT UNIVERSEL
+   ============================================================================ */
+.ph-tabular,
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--ph-primary);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ph-ticker-track {
+        animation: none !important;
+    }
+    html {
+        scroll-behavior: auto !important;
+    }
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* Mobile-Native & Web Interface Guidelines Foundation */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, summary, [role="button"] { touch-action: manipulation; }
+@media (pointer: coarse) { input, select, textarea { font-size: 16px; } }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--ph-primary, #D61C1C); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

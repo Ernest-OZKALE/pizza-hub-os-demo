@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Espace Livreur — Pizza Hub OS</title>
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F7F7F8;
+      --bg-subtle: #F4F4F5;
+      --surface: #FFFFFF;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --border: rgba(28, 25, 23, 0.09);
+      --accent: #B91C1C;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .warm-border { border-color: var(--border); }
+    button:active, a.btn-tap:active { transform: scale(0.97); transition: transform 100ms var(--ease-out); }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  
+    html { -webkit-tap-highlight-color: transparent; }
+    a, button, summary, [role="button"] { touch-action: manipulation; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body class="antialiased min-h-screen">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b warm-border px-4 py-3.5">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+      <div>
+        <h1 class="font-display text-lg text-[#1C1917] leading-tight">Courses livreur</h1>
+        <p id="drv-tenant-sub" class="text-xs text-[#78716C]"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="drv-refresh-btn" class="px-3 py-1.5 rounded-lg bg-white border warm-border text-xs font-medium text-[#1C1917] cursor-pointer">Actualiser</button>
+        <button type="button" id="drv-logout-btn" class="hidden px-3 py-1.5 rounded-lg bg-[#1C1917] text-white text-xs font-medium cursor-pointer">Quitter</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 py-6 space-y-5">
+    <!-- CONNEXION LIVREUR ZERO-TRUST (PIN LIVREUR OU CODE APPAIRAGE — JAMAIS LA CLÉ LICENCE MAÎTRE) -->
+    <section id="drv-auth-card" class="bg-white border warm-border rounded-2xl p-6 space-y-4">
+      <div>
+        <h2 class="font-display text-xl text-[#1C1917]">Connexion livreur</h2>
+        <p class="text-xs text-[#57534E] mt-1 leading-relaxed">
+          Saisissez votre prénom et le <strong>Code PIN Livreur</strong> (4 à 6 chiffres) ou le <strong>code d'appairage</strong> remis par le responsable, ou scannez le QR code depuis <strong>WordPress / Livraison &amp; Agrégateurs</strong>.
+        </p>
+      </div>
+      <form id="drv-login-form" class="space-y-3.5">
+        <div>
+          <label for="drv-name" class="block text-xs font-medium text-[#44403C] mb-1">Votre prénom</label>
+          <input id="drv-name" type="text" required placeholder="Ex: Mehdi" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] text-sm outline-none">
+        </div>
+        <div>
+          <label for="drv-code" class="block text-xs font-medium text-[#44403C] mb-1">Code PIN Livreur ou Code d'appairage</label>
+          <input id="drv-code" type="password" inputmode="numeric" required autocomplete="one-time-code" placeholder="4 à 6 chiffres" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] font-mono text-sm tracking-widest outline-none">
+        </div>
+        <div id="drv-auth-err" class="hidden rounded-xl p-3 text-xs font-medium bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]"></div>
+        <button type="submit" id="drv-submit-btn" class="w-full py-3 rounded-xl bg-[#B91C1C] text-white text-sm font-medium cursor-pointer">Accéder à mes courses</button>
+      </form>
+
+      <div id="drv-demo-box" class="hidden pt-3 border-t warm-border space-y-2">
+        <p class="text-xs text-[#78716C]">Environnement de démonstration détecté : vous pouvez tester l'écran livreur sans code.</p>
+        <button type="button" id="drv-demo-btn" class="w-full py-2.5 rounded-xl bg-[#F4F4F5] text-[#1C1917] text-xs font-medium cursor-pointer">
+          Tester en mode Démo
+        </button>
+      </div>
+    </section>
+
+    <!-- LISTE DES COURSES -->
+    <section id="drv-list-wrap" class="hidden space-y-4">
+      <div class="flex items-center gap-2">
+        <button type="button" data-f="active" class="drv-f-btn flex-1 py-2 rounded-xl bg-[#1C1917] text-white text-xs font-medium cursor-pointer">En cours</button>
+        <button type="button" data-f="delivered" class="drv-f-btn flex-1 py-2 rounded-xl bg-[#F4F4F5] text-[#44403C] text-xs font-medium cursor-pointer">Livrées</button>
+      </div>
+      <div id="drv-missions-list" class="space-y-3.5"></div>
+    </section>
+  </main>
+
+  <script src="/assets/js/driver-app.js?v=1104"></script>
+</body>
+</html>

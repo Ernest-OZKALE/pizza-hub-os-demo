@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Écrans Menus 4K : Pizza Hub OS</title>
+  <meta name="description" content="Créez des écrans menus TV 4K verticaux ou horizontaux pour votre restaurant : 6 styles originaux, packs multi-écrans prêts à l'emploi, damier fast-food, pizzas artisanales et desserts.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="canonical" href="https://pizza.nodecore.dev/tv-studio">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Pizza Hub OS">
+  <meta property="og:title" content="Studio Écrans Menus 4K : Pizza Hub OS">
+  <meta property="og:description" content="Composez vos écrans menus TV en format portrait 9:16 ou paysage 16:9 avec 6 templates variés et des packs multi-écrans pré-construits.">
+  <meta property="og:url" content="https://pizza.nodecore.dev/tv-studio">
+  <meta property="og:image" content="https://pizza.nodecore.dev/assets/landing/tv-board-table-live.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css?v=1203">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <style>
+    :root {
+      --hue: 8;
+      --bg-page: hsl(8, 22%, 99%);
+      --bg-panel: hsl(8, 18%, 96.5%);
+      --surface: #FFFFFF;
+      --ink: hsl(8, 24%, 13%);
+      --ink-secondary: hsl(8, 12%, 34%);
+      --ink-muted: hsl(8, 10%, 46%);
+      --border: hsla(8, 20%, 18%, 0.11);
+      --accent: hsl(4, 76%, 43%);
+      --accent-hover: hsl(4, 78%, 36%);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html, body {
+      min-height: 100svh;
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+    }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+    .font-poster { font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif; }
+    .font-code { font-family: 'JetBrains Mono', monospace; font-variant-numeric: slashed-zero tabular-nums; }
+    .num-slashed { font-variant-numeric: slashed-zero tabular-nums; }
+    .hairline { border-color: var(--border); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -8px hsla(4, 76%, 43%, 0.45);
+      transition: background-color 150ms ease, transform 130ms var(--ease-out);
+    }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-accent:active { transform: scale(0.97); }
+
+    .btn-quiet {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1px solid hsla(8, 20%, 18%, 0.16);
+      transition: background-color 150ms ease, border-color 150ms ease, transform 130ms var(--ease-out);
+    }
+    .btn-quiet:hover { background: hsl(8, 18%, 95%); border-color: hsla(8, 20%, 18%, 0.28); }
+    .btn-quiet:active { transform: scale(0.97); }
+
+    /* Motifs de menus authentiques */
+    .tv-checker {
+      height: 18px;
+      background-image:
+        linear-gradient(45deg, var(--tv-accent) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--tv-accent) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--tv-accent) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--tv-accent) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+    .tv-checker-inv {
+      height: 18px;
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.92) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.92) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.92) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.92) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+    .tv-outline-title {
+      color: transparent;
+      -webkit-text-stroke: 2px rgba(255, 255, 255, 0.92);
+    }
+    .tv-screen-canvas {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 6px solid hsl(8, 18%, 14%);
+      box-shadow: 0 22px 48px -20px hsla(8, 30%, 14%, 0.28);
+      transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+    }
+    .tv-screen-canvas.is-selected {
+      box-shadow: 0 0 0 3px var(--accent), 0 24px 52px -18px hsla(4, 70%, 35%, 0.34);
+    }
+    .tv-screen-portrait {
+      width: 320px;
+      min-height: 568px;
+    }
+    .tv-screen-landscape {
+      width: 100%;
+      max-width: 720px;
+      min-height: 405px;
+    }
+    .tv-price-tag {
+      background: var(--tv-accent);
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--tv-accent) 55%, transparent);
+    }
+    .tv-price-tag-inv {
+      background: #FFFFFF;
+      color: var(--tv-accent);
+      box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.22);
+    }
+    .tv-fresh-band {
+      background: linear-gradient(135deg,
+        #E9F4DC 0%,
+        #E2F0D2 30%,
+        #D7EAC2 65%,
+        #CCE3B2 100%);
+    }
+
+    body.is-present-mode header,
+    body.is-present-mode #tv-studio-sidebar {
+      display: none !important;
+    }
+    body.is-present-mode #tv-studio-stage {
+      min-height: 100svh;
+      padding: 20px;
+      background: #FFFFFF;
+    }
+    body.is-present-mode #tv-exit-present {
+      display: inline-flex !important;
+    }
+
+    @media (max-width: 640px) {
+      .tv-screen-portrait { width: 100%; max-width: 340px; min-height: 520px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <header class="sticky top-0 z-30 bg-white/95 border-b hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-[64px] py-2 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3">
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-lg bg-[#C0261D] text-white flex items-center justify-center" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </span>
+          <span class="font-semibold text-base text-[#291C1A]">Studio Écrans Menus 4K</span>
+        </a>
+        <a href="/" class="inline-flex items-center min-h-[38px] px-3 rounded-lg btn-quiet text-sm font-medium">Retour à l'accueil</a>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span id="tv-autosave-status" class="text-xs font-medium text-[#6B5753]">Brouillon enregistré</span>
+        <div class="inline-flex rounded-lg p-1 bg-[#F5EEEC] border hairline" role="group" aria-label="Format des écrans">
+          <button type="button" id="tv-orient-portrait" class="min-h-[36px] px-3 rounded-md bg-white text-[#291C1A] text-xs font-semibold cursor-pointer">Portrait 9:16</button>
+          <button type="button" id="tv-orient-landscape" class="min-h-[36px] px-3 rounded-md text-[#6B5753] text-xs font-semibold cursor-pointer">Paysage 16:9</button>
+        </div>
+        <button type="button" id="tv-present-btn" class="min-h-[40px] px-4 rounded-xl btn-accent text-sm font-semibold cursor-pointer">Diffuser en plein écran</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- PANNEAU DE CRÉATION & TEMPLATES -->
+    <aside id="tv-studio-sidebar" class="lg:col-span-4 bg-white border hairline rounded-2xl p-5 space-y-6">
+      <section class="space-y-2.5">
+        <h1 class="text-xl font-bold text-[#291C1A]">Propositions de murs d'écrans</h1>
+        <p class="text-sm text-[#5E4A46] leading-relaxed">
+          Choisissez un pack prêt à l'emploi pour générer instantanément un mur de deux ou trois écrans assortis, puis ajustez chaque écran.
+        </p>
+        <div id="tv-preset-packs" class="grid grid-cols-1 gap-2">
+          <button type="button" data-tv-pack="fastfood" class="text-left p-3.5 rounded-xl border hairline bg-[#FCF8F7] hover:bg-white cursor-pointer transition-colors">
+            <div class="text-sm font-semibold text-[#291C1A]">Pack Street Burger, Wraps et Desserts (3 écrans)</div>
+            <div class="text-xs text-[#6B5753] mt-0.5">Damier Boxes + Grille Wraps et Burgers rouge + Desserts Fresh</div>
+          </button>
+          <button type="button" data-tv-pack="pizzeria" class="text-left p-3.5 rounded-xl border hairline bg-[#FCF8F7] hover:bg-white cursor-pointer transition-colors">
+            <div class="text-sm font-semibold text-[#291C1A]">Pack Pizzeria au Feu de Bois (2 écrans)</div>
+            <div class="text-xs text-[#6B5753] mt-0.5">Trattoria Pizzas + Offres Duo et Famille</div>
+          </button>
+          <button type="button" data-tv-pack="kids_combos" class="text-left p-3.5 rounded-xl border hairline bg-[#FCF8F7] hover:bg-white cursor-pointer transition-colors">
+            <div class="text-sm font-semibold text-[#291C1A]">Pack Menu Enfant, Burgers et Glaces (3 écrans)</div>
+            <div class="text-xs text-[#6B5753] mt-0.5">Affiche Menu Enfant + Iconique Burgers + Desserts Dubai Ice</div>
+          </button>
+          <button type="button" data-tv-pack="bistrot" class="text-left p-3.5 rounded-xl border hairline bg-[#FCF8F7] hover:bg-white cursor-pointer transition-colors">
+            <div class="text-sm font-semibold text-[#291C1A]">Pack Brasserie Carte Complète (2 écrans)</div>
+            <div class="text-xs text-[#6B5753] mt-0.5">Carte multi-colonnes lisible + Desserts maison</div>
+          </button>
+        </div>
+      </section>
+
+      <section class="pt-5 border-t hairline space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-[#291C1A]">Écran sélectionné</h2>
+          <div id="tv-screen-selector" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label for="tv-tpl-select" class="block text-xs font-semibold text-[#5E4A46] mb-1">Style visuel de cet écran</label>
+            <select id="tv-tpl-select" class="w-full min-h-[44px] px-3 rounded-xl border hairline bg-[#FCF8F7] text-sm font-medium text-[#291C1A]">
+              <option value="diner-damier">Street Diner Damier (Boxes et prix cartouche)</option>
+              <option value="red-impact">Impact Rouge Vitrine (Grille Wraps / Burgers)</option>
+              <option value="kids-poster">Affiche Promo / Menu Enfant (Titre géant outline)</option>
+              <option value="iconique-split">Iconique Split (Grille haute + 2 stars en bas)</option>
+              <option value="fresh-desserts">Desserts Fresh (Vedette pistache + liste 2 colonnes)</option>
+              <option value="trattoria-farine">Trattoria Artisanale (Pierre chaude et photos)</option>
+              <option value="bistrot-colonnes">Carte Multi-Colonnes (Haute densité lisible)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="tv-title-input" class="block text-xs font-semibold text-[#5E4A46] mb-1">Titre principal</label>
+              <input id="tv-title-input" type="text" maxlength="44" class="w-full min-h-[42px] px-3 rounded-xl border hairline bg-[#FCF8F7] text-sm text-[#291C1A]">
+            </div>
+            <div>
+              <label for="tv-subtitle-input" class="block text-xs font-semibold text-[#5E4A46] mb-1">Sous-titre / Accroche</label>
+              <input id="tv-subtitle-input" type="text" maxlength="60" class="w-full min-h-[42px] px-3 rounded-xl border hairline bg-[#FCF8F7] text-sm text-[#291C1A]">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 items-center">
+            <div>
+              <label for="tv-color-select" class="block text-xs font-semibold text-[#5E4A46] mb-1">Teinte dominante</label>
+              <select id="tv-color-select" class="w-full min-h-[42px] px-3 rounded-xl border hairline bg-[#FCF8F7] text-sm text-[#291C1A]">
+                <option value="#D91E18">Rouge Diner</option>
+                <option value="#B91C1C">Brique Pizzeria</option>
+                <option value="#C2410C">Orange Grill</option>
+                <option value="#15803D">Vert Basilic / Pistache</option>
+                <option value="#7C2D12">Cacao / Caramel</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2.5 pt-5 text-sm font-medium text-[#291C1A] cursor-pointer">
+              <input id="tv-checker-toggle" type="checkbox" class="w-4 h-4 accent-[#C0261D]">
+              <span>Bandeau damier</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="pt-5 border-t hairline space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-[#291C1A]">Produits affichés</h2>
+          <button type="button" id="tv-add-item-btn" class="min-h-[36px] px-3 rounded-lg btn-quiet text-xs font-semibold cursor-pointer">Ajouter un plat</button>
+        </div>
+        <div id="tv-items-editor" class="space-y-2 max-h-[280px] overflow-y-auto pr-1"></div>
+        <div class="pt-2 flex flex-wrap gap-2">
+          <button type="button" id="tv-randomize-btn" class="min-h-[42px] px-3.5 rounded-xl btn-quiet text-xs font-semibold cursor-pointer">Varier la mise en page</button>
+          <button type="button" id="tv-reset-btn" class="min-h-[42px] px-3.5 rounded-xl btn-quiet text-xs font-semibold cursor-pointer">Réinitialiser</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- MUR D'ÉCRANS EN DIRECT -->
+    <section id="tv-studio-stage" class="lg:col-span-8 space-y-4">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h2 class="text-lg font-bold text-[#291C1A]">Aperçu du mur d'écrans salle</h2>
+          <p class="text-sm text-[#5E4A46]">Cliquez sur un écran pour le modifier à gauche. Vos modifications sont sauvegardées automatiquement.</p>
+        </div>
+        <button type="button" id="tv-exit-present" class="hidden min-h-[40px] px-4 rounded-xl btn-quiet text-sm font-semibold cursor-pointer">Quitter le plein écran</button>
+      </div>
+
+      <div id="tv-wall-container" class="flex flex-wrap items-start justify-center lg:justify-start gap-5"></div>
+    </section>
+  </main>
+
+  <script src="/assets/js/tv-studio-app.js?v=1203"></script>
+</body>
+</html>

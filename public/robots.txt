@@ -1,0 +1,48 @@
+﻿User-agent: *
+Allow: /
+Allow: /guides
+Allow: /opening-checklist.html
+Allow: /legal.html
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /admin/
+Disallow: /cockpit
+Disallow: /super-admin
+Disallow: /super-admin.html
+Disallow: /pos
+Disallow: /pos.html
+Disallow: /kitchen
+Disallow: /kitchen.kds2
+Disallow: /kitchen.kds2.html
+Disallow: /pickup
+Disallow: /pickup.html
+Disallow: /pickup.kds2.html
+Disallow: /driver
+Disallow: /driver.html
+
+User-agent: GPTBot
+Allow: /
+Allow: /guides
+Allow: /llms.txt
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /guides
+Allow: /llms.txt
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /guides
+Allow: /llms.txt
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /guides
+Allow: /llms.txt
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /guides
+Allow: /llms.txt
+
+Sitemap: http://localhost:3000/sitemap.xml

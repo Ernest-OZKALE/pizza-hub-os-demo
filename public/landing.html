@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizza Hub OS : démonstration portfolio d'un système complet pour la restauration</title>
+  <meta name="description" content="Projet personnel de démonstration conçu par Ernest : commande directe, borne tactile, caisse POS multi-TVA, cuisine KDS et Studio écrans menus 4K. 0 client, non certifié NF525.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="shortcut icon" href="/assets/favicon.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Pizza Hub OS (Démonstration)">
+  <meta property="og:title" content="Pizza Hub OS : démonstration portfolio pour la restauration">
+  <meta property="og:description" content="Prototype personnel complet : site WordPress, borne tactile, caisse POS multi-TVA, cuisine KDS et écrans menus 4K. 0 client, démos fictives.">
+  <meta property="og:image" content="/demo-screens/02-caisse-pos.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css?v=1208">
+
+  <style>
+    :root {
+      color-scheme: light only;
+      --bg: #FFFFFF;
+      --surface: #F7F7F6;
+      --surface-2: #EEEEEB;
+      --line: rgba(24, 22, 20, 0.11);
+      --line-strong: rgba(24, 22, 20, 0.22);
+      --ink: #181614;
+      --ink-2: #54504B;
+      --ink-3: #6F6A64;
+      --accent: #A92D1D;
+      --accent-hover: #8A2316;
+      --accent-soft: #F9ECEA;
+      --ticket-cut: #F7F7F6;
+    }
+
+    html {
+      overflow-x: clip;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 400;
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-x: clip;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      font-size: 16px;
+      line-height: 1.62;
+    }
+
+    h1, h2, h3, h4 {
+      font-weight: 600;
+      letter-spacing: -0.028em;
+      color: var(--ink);
+    }
+
+    .font-code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums slashed-zero;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .eased-surface {
+      background: linear-gradient(
+        180deg,
+        #FFFFFF 0%,
+        #FFFFFF 58%,
+        #FBFBF9 82%,
+        #F7F7F6 100%
+      );
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: 7px;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 500;
+      font-size: 15px;
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      box-shadow: 0 12px 24px -12px rgba(169, 45, 29, 0.36);
+      transition: background-color 160ms ease, transform 160ms ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: 7px;
+      background-color: transparent;
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 15px;
+      text-decoration: none;
+      border: 1px solid var(--line-strong);
+      transition: background-color 160ms ease, border-color 160ms ease;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background-color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .screen-plate {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #FFFFFF;
+      box-shadow: 0 20px 44px -26px rgba(24, 22, 20, 0.16);
+    }
+
+    /* Signature 80mm serrated thermal paper receipt */
+    .thermal-ticket {
+      position: relative;
+      background: #FFFFFF;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      box-shadow: 0 22px 46px -24px rgba(24, 22, 20, 0.16);
+      isolation: isolate;
+    }
+    .thermal-ticket::before,
+    .thermal-ticket::after {
+      content: "";
+      display: block;
+      height: 10px;
+      width: 100%;
+      background-size: 14px 10px;
+      background-repeat: repeat-x;
+    }
+    .thermal-ticket::before {
+      background-image: linear-gradient(135deg, var(--ticket-cut) 50%, transparent 50%),
+                        linear-gradient(225deg, var(--ticket-cut) 50%, transparent 50%);
+    }
+    .thermal-ticket::after {
+      background-image: linear-gradient(45deg, var(--ticket-cut) 50%, transparent 50%),
+                        linear-gradient(315deg, var(--ticket-cut) 50%, transparent 50%);
+    }
+
+    .editorial-quote {
+      hanging-punctuation: first last;
+      text-indent: -0.45em;
+    }
+
+    input[type="range"].quiet-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: #DCDAD6;
+      cursor: pointer;
+    }
+    input[type="range"].quiet-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(169, 45, 29, 0.32);
+      cursor: pointer;
+    }
+    input[type="range"].quiet-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(169, 45, 29, 0.32);
+      cursor: pointer;
+    }
+
+    .line-b { border-bottom: 1px solid var(--line); }
+    .line-t { border-top: 1px solid var(--line); }
+    .line-all { border: 1px solid var(--line); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-[#A92D1D] focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">
+    Aller au contenu principal
+  </a>
+
+  <div id="network-offline-banner" class="hidden fixed top-0 inset-x-0 z-50 bg-[#181614] text-white text-center text-sm font-medium py-2.5 px-4">
+    Connexion interrompue. La page de démonstration reste consultable localement.
+  </div>
+
+  <!-- BANDEAU DE STATUT HONNÊTE (SCÉNARIO C) -->
+  <div class="bg-[#F7F7F6] line-b py-2.5 px-6 text-[13px] text-[#54504B]">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span><strong class="font-medium text-[#181614]">Projet personnel de démonstration</strong> : 0 client, démos fictives (Slice Up), paiements non configurés, non certifié NF525.</span>
+      <a href="#limites" class="text-[#181614] font-medium underline underline-offset-4 hover:text-[#A92D1D]">Lire le périmètre et les limites</a>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm line-b">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+      <a href="/" class="flex items-center gap-2.5 text-[#181614] no-underline shrink-0">
+        <span class="w-7 h-7 rounded-[6px] bg-[#A92D1D] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </span>
+        <span class="text-[15px] font-semibold tracking-tight text-[#181614]">Pizza Hub OS</span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-7 text-[14px] font-medium text-[#54504B]" aria-label="Navigation principale">
+        <a href="#demonstration" class="hover:text-[#181614] transition-colors">Démonstration</a>
+        <a href="#simulateur" class="hover:text-[#181614] transition-colors">Simulateur</a>
+        <a href="#limites" class="hover:text-[#181614] transition-colors">Périmètre et limites</a>
+        <a href="#questions" class="hover:text-[#181614] transition-colors">Questions</a>
+        <a href="#auteur" class="hover:text-[#181614] transition-colors">Auteur</a>
+      </nav>
+
+      <div class="hidden sm:flex items-center gap-3 shrink-0">
+        <a href="#demonstration" class="btn-primary !min-h-[38px] !px-4 !text-[14px]">Voir la démonstration</a>
+      </div>
+
+      <button type="button" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Ouvrir le menu" class="lg:hidden min-w-[44px] min-h-[44px] rounded-lg line-all flex items-center justify-center text-[#181614] cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden bg-white line-t px-6 py-5 space-y-2.5">
+      <a href="#demonstration" class="block py-2 text-[15px] font-medium text-[#181614]">Voir la démonstration</a>
+      <a href="#simulateur" class="block py-2 text-[15px] font-medium text-[#181614]">Simulateur pédagogique</a>
+      <a href="#limites" class="block py-2 text-[15px] font-medium text-[#181614]">Ce qui fonctionne et limites</a>
+      <a href="#questions" class="block py-2 text-[15px] font-medium text-[#181614]">Questions techniques</a>
+      <a href="#auteur" class="block py-2 text-[15px] font-medium text-[#181614]">À propos d'Ernest</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ACTE 1 : HERO HONNÊTE : SOULAGEMENT DU RESTAURATEUR + UN SEUL CTA PRINCIPAL -->
+    <section class="eased-surface min-h-[82svh] flex flex-col justify-between pt-16 sm:pt-24 pb-16 sm:pb-20 line-b">
+      <div class="max-w-6xl mx-auto px-6 w-full space-y-14 sm:space-y-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+          <div class="lg:col-span-8 space-y-5">
+            <h1 class="text-[2.45rem] sm:text-[3.5rem] lg:text-[4.1rem] leading-[1.06] font-semibold text-[#181614]">
+              Retirer la technique de la tête du restaurateur, sur une seule carte synchronisée
+            </h1>
+            <p class="text-[17px] text-[#54504B] leading-relaxed max-w-2xl">
+              Pizza Hub OS est un prototype complet conçu par Ernest pour relier site de commande WordPress, borne tactile, caisse POS multi-TVA, cuisine KDS 3 colonnes et Studio écrans menus 4K. Ce dépôt est une démonstration portfolio librement auditable, sans offre commerciale active.
+            </p>
+          </div>
+          <div class="lg:col-span-4 flex flex-col gap-2.5">
+            <a href="#demonstration" class="btn-primary w-full">Voir la démonstration</a>
+            <a href="#limites" class="btn-secondary w-full">Ce qui fonctionne et limites</a>
+          </div>
+        </div>
+
+        <!-- 4 FAITS VÉRIFIABLES SUR LE PROTOTYPE -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pt-10 line-t">
+          <div class="space-y-1.5">
+            <div class="font-code text-[20px] font-semibold text-[#A92D1D]">6 écrans reliés</div>
+            <p class="text-[14px] text-[#54504B]">Site web, borne salle, caisse POS, cuisine KDS, retrait bipeur et Studio menus 4K.</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-code text-[20px] font-semibold text-[#181614]">46 tests</div>
+            <p class="text-[14px] text-[#54504B]">Suite automatisée couvrant TVA, clôture SHA-256, stocks Mode 86, CSP, RLS et anti-SSRF.</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-code text-[20px] font-semibold text-[#181614]">100 % local</div>
+            <p class="text-[14px] text-[#54504B]">Lancement reproductible sur Node.js + SQLite WAL avec données fictives Slice Up en euros.</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-code text-[20px] font-semibold text-[#181614]">0 client</div>
+            <p class="text-[14px] text-[#54504B]">Prototype figé en démonstration portfolio, paiements désactivés et non certifié NF525.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTE 2 : PREUVES VISUELLES RÉELLES DU LOGICIEL -->
+    <section id="demonstration" class="py-20 sm:py-28 bg-white line-b">
+      <div class="max-w-6xl mx-auto px-6 space-y-16">
+        <div class="max-w-2xl space-y-3">
+          <h2 class="text-3xl sm:text-[2.25rem] leading-[1.15] font-semibold text-[#181614]">
+            Captures réelles du logiciel en fonctionnement
+          </h2>
+          <p class="text-[16px] text-[#54504B] leading-relaxed">
+            Ces écrans sont générés directement depuis l'application locale avec le jeu de données fictif Slice Up. Une commande saisie en salle traverse la caisse, la cuisine et l'affichage de retrait sans ressaisie.
+          </p>
+        </div>
+
+        <div class="space-y-16">
+          <!-- Capture 1 : Caisse POS -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div class="lg:col-span-5 space-y-3">
+              <h3 class="text-2xl font-semibold text-[#181614]">Caisse POS multi-TVA et options</h3>
+              <p class="text-[15px] text-[#54504B] leading-relaxed">
+                Prise de commande comptoir avec modale de tailles, bases, suppléments et remarques cuisine rapides. Ventilation des taux 5,5 %, 10 % et 20 %, mode hors-ligne par identifiant idempotent et journal de clôture Z chaîné SHA-256 (démonstration technique, non certifiée NF525).
+              </p>
+              <div class="pt-1">
+                <a href="/pos.html" class="text-[14px] font-medium text-[#181614] underline underline-offset-4 hover:text-[#A92D1D]">Ouvrir l'écran POS local</a>
+              </div>
+            </div>
+            <div class="lg:col-span-7">
+              <div class="screen-plate">
+                <img src="/demo-screens/02-caisse-pos.png" alt="Capture réelle de la caisse POS Pizza Hub OS avec la modale d'options Pizza Margherita et le ticket en cours" width="1440" height="900" class="w-full h-auto block">
+              </div>
+            </div>
+          </div>
+
+          <!-- Capture 2 : Cuisine KDS -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-12 line-t">
+            <div class="lg:col-span-7 lg:order-1 order-2">
+              <div class="screen-plate">
+                <img src="/demo-screens/03-cuisine-kds.png" alt="Capture réelle de l'écran cuisine KDS en trois colonnes : Garniture, Four et Comptoir" width="1440" height="900" loading="lazy" class="w-full h-auto block">
+              </div>
+            </div>
+            <div class="lg:col-span-5 lg:order-2 order-1 space-y-3">
+              <h3 class="text-2xl font-semibold text-[#181614]">Écran cuisine KDS en trois colonnes</h3>
+              <p class="text-[15px] text-[#54504B] leading-relaxed">
+                Réception temps réel via Socket.IO entre Garniture, Four et Comptoir. Chaque bon affiche ses produits, ses remarques et son minuteur. Le passage au comptoir synchronise l'écran de retrait et l'appel bipeur.
+              </p>
+              <div class="pt-1">
+                <a href="/kitchen.kds2.html" class="text-[14px] font-medium text-[#181614] underline underline-offset-4 hover:text-[#A92D1D]">Ouvrir l'écran KDS local</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Capture 3 : Studio Menus 4K -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-12 line-t">
+            <div class="lg:col-span-5 space-y-3">
+              <h3 class="text-2xl font-semibold text-[#181614]">Studio écrans menus 4K</h3>
+              <p class="text-[15px] text-[#54504B] leading-relaxed">
+                Éditeur autonome permettant de composer un mur de deux ou trois écrans en portrait 9:16 ou paysage 16:9 parmi sept styles prédéfinis, avec sauvegarde locale automatique et protection d'accès par IP/appairage depuis WordPress.
+              </p>
+              <div class="pt-1">
+                <a href="/tv-studio" class="text-[14px] font-medium text-[#181614] underline underline-offset-4 hover:text-[#A92D1D]">Ouvrir le Studio Menus 4K</a>
+              </div>
+            </div>
+            <div class="lg:col-span-7">
+              <div class="screen-plate">
+                <img src="/demo-screens/04-studio-menus-4k.png" alt="Capture réelle du Studio Écrans Menus 4K avec aperçu multi-écrans portrait" width="1440" height="900" loading="lazy" class="w-full h-auto block">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTE 3 : SIMULATEUR PÉDAGOGIQUE HONNÊTE (HYPOTHÈSES PRUDENTES, ZÉRO PROMESSE) -->
+    <section id="simulateur" class="py-20 sm:py-28 bg-[#F7F7F6] line-b">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div class="lg:col-span-7 space-y-8">
+            <div class="space-y-3">
+              <h2 class="text-3xl sm:text-[2.25rem] leading-[1.15] font-semibold text-[#181614]">
+                Simulateur pédagogique de coût commande directe
+              </h2>
+              <p class="text-[16px] text-[#54504B] leading-relaxed max-w-xl">
+                Exercice de modélisation économique inclus dans le prototype. Contrairement aux calculateurs commerciaux optimistes, il applique par défaut un taux de migration prudent (35&nbsp;%), déduit les frais de paiement en ligne (1,8&nbsp;% + 0,25&nbsp;€) et inclut un coût mensuel de référence.
+              </p>
+            </div>
+
+            <div class="divide-y divide-[rgba(24,22,20,0.12)] line-t line-b">
+              <div class="py-5 space-y-2.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <label for="sim-orders" class="text-[14px] font-medium text-[#181614]">Commandes plateformes par semaine</label>
+                  <span id="sim-orders-val" class="font-code text-lg font-semibold text-[#181614]">80</span>
+                </div>
+                <input type="range" id="sim-orders" min="20" max="300" step="5" value="80" class="quiet-slider">
+              </div>
+
+              <div class="py-5 space-y-2.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <label for="sim-basket" class="text-[14px] font-medium text-[#181614]">Panier moyen TTC</label>
+                  <span id="sim-basket-val" class="font-code text-lg font-semibold text-[#181614]">24 €</span>
+                </div>
+                <input type="range" id="sim-basket" min="12" max="50" step="1" value="24" class="quiet-slider">
+              </div>
+
+              <div class="py-5 space-y-2.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <label for="sim-migration" class="text-[14px] font-medium text-[#181614]">Part réaliste migrée en commande directe</label>
+                  <span id="sim-migration-val" class="font-code text-lg font-semibold text-[#A92D1D]">35 %</span>
+                </div>
+                <input type="range" id="sim-migration" min="10" max="80" step="5" value="35" class="quiet-slider">
+              </div>
+
+              <div class="py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <span class="text-[14px] font-medium text-[#181614]">Modèle tarifaire de référence (exercice)</span>
+                <div class="flex gap-2" id="sim-cost-group">
+                  <button type="button" data-sim-cost="89" class="sim-cost-btn min-h-[38px] px-3.5 rounded-lg border border-[#181614] bg-[#181614] text-[13px] font-medium text-white cursor-pointer">89 € HT (logiciel)</button>
+                  <button type="button" data-sim-cost="217" class="sim-cost-btn min-h-[38px] px-3.5 rounded-lg line-all bg-white text-[13px] font-medium text-[#54504B] cursor-pointer">217 € HT (avec matériel)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5" style="--ticket-cut: #F7F7F6;">
+            <div class="thermal-ticket">
+              <div class="p-6 sm:p-7 space-y-5">
+                <div class="flex items-center justify-between font-code text-[12px] font-medium text-[#54504B]">
+                  <span>Simulation indicative</span>
+                  <span>Par mois</span>
+                </div>
+
+                <div class="space-y-2.5 text-[14px] tabular-nums pt-3 border-t border-dashed border-[rgba(24,22,20,0.16)]">
+                  <div class="flex justify-between gap-2 text-[#54504B]">
+                    <span>Volume migré en direct</span>
+                    <strong id="sim-migrated-rev" class="font-code font-medium text-[#181614]">2 909 €</strong>
+                  </div>
+                  <div class="flex justify-between gap-2 text-[#54504B]">
+                    <span>Commissions évitées (30 %)</span>
+                    <strong id="sim-gross-saved" class="font-code font-medium text-[#181614]">+873 €</strong>
+                  </div>
+                  <div class="flex justify-between gap-2 text-[#54504B]">
+                    <span>Frais paiement CB (1,8 % + 0,25 €)</span>
+                    <strong id="sim-pay-fees" class="font-code font-medium text-[#181614]">-83 €</strong>
+                  </div>
+                  <div class="flex justify-between gap-2 text-[#54504B]">
+                    <span>Mensualité modèle étudié (HT)</span>
+                    <strong id="sim-monthly-cost" class="font-code font-medium text-[#181614]">-89 €</strong>
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t border-dashed border-[rgba(24,22,20,0.16)] space-y-1.5">
+                  <div class="text-[13px] text-[#54504B]">Écart mensuel estimé (hors coût d'acquisition client)</div>
+                  <div id="sim-net-month" class="font-code text-3xl font-semibold text-[#A92D1D]">+701 € / mois</div>
+                  <div id="sim-net-year" class="font-code text-[12px] text-[#54504B]">soit +8 412 € sur 12 mois selon ces hypothèses</div>
+                </div>
+
+                <p class="text-[12px] text-[#6F6A64] leading-relaxed pt-2 line-t">
+                  Aucune économie n'est garantie : les résultats réels dépendent de la fidélisation client, du budget marketing et des conditions bancaires de chaque établissement.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTE 4 : CE QUI FONCTIONNE / LIMITES CONNUES -->
+    <section id="limites" class="py-20 sm:py-28 bg-white line-b">
+      <div class="max-w-6xl mx-auto px-6 space-y-12">
+        <div class="max-w-2xl space-y-3">
+          <h2 class="text-3xl sm:text-[2.25rem] leading-[1.15] font-semibold text-[#181614]">
+            Ce qui est prouvé et ce qui reste hors périmètre
+          </h2>
+          <p class="text-[16px] text-[#54504B] leading-relaxed">
+            Ce projet est présenté en toute transparence comme preuve d'ingénierie full-stack (Scénario C), sans promesse commerciale ni certification fiscale.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 pt-6 line-t">
+          <div class="space-y-4">
+            <h3 class="text-xl font-semibold text-[#181614]">Ce qui fonctionne et est vérifié</h3>
+            <ul class="space-y-3 text-[15px] text-[#54504B] list-none p-0 m-0 divide-y divide-[rgba(24,22,20,0.08)]">
+              <li class="pt-3 first:pt-0">Serveur Node.js / Express + Socket.IO + SQLite WAL avec isolation multi-tenant (`tenant_id`).</li>
+              <li class="pt-3">Borne tactile, caisse POS multi-TVA (5,5 / 10 / 20 %), cuisine KDS 3 colonnes, suivi bipeur et Studio écrans menus 4K.</li>
+              <li class="pt-3">Autorité des prix côté serveur, Mode 86 stocks/ingrédients et mode hors-ligne POS par `client_uuid`.</li>
+              <li class="pt-3">Extension et thème WordPress avec appairage d'appareils et verrouillage par IP locale.</li>
+              <li class="pt-3">46 tests automatisés passants (`npm test`), incluant exploits sécurité, CSP sans script inline et anti-SSRF.</li>
+            </ul>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-xl font-semibold text-[#181614]">Limites honnêtes (non prêt pour la vente)</h3>
+            <ul class="space-y-3 text-[15px] text-[#54504B] list-none p-0 m-0 divide-y divide-[rgba(24,22,20,0.08)]">
+              <li class="pt-3 first:pt-0"><strong class="font-medium text-[#181614]">Non certifié NF525</strong> : le chaînage SHA-256 et l'export FEC 18 colonnes sont une démonstration technique, pas une caisse fiscale agréée.</li>
+              <li class="pt-3"><strong class="font-medium text-[#181614]">Paiements désactivés</strong> : Stripe et les passerelles TPE ne sont pas configurés pour encaisser de vraies transactions.</li>
+              <li class="pt-3"><strong class="font-medium text-[#181614]">0 client, 0 revendeur</strong> : seules des données fictives de démonstration existent.</li>
+              <li class="pt-3"><strong class="font-medium text-[#181614]">Pas de support matériel terrain</strong> : aucune logistique bornes/imprimantes ni astreinte commerciale.</li>
+              <li class="pt-3"><strong class="font-medium text-[#181614]">Homonymes existants</strong> : aucun lien avec le thème WordPress tiers « Pizza Hub » ni avec le projet « NodeCore » (dRPC).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTE 5 : RÉPONSES AUX OBJECTIONS & IDENTITÉ DE L'AUTEUR -->
+    <section id="questions" class="py-20 sm:py-28 bg-[#F7F7F6] line-b">
+      <div class="max-w-6xl mx-auto px-6 space-y-16">
+        <div class="space-y-8">
+          <h2 class="text-3xl font-semibold text-[#181614]">Questions techniques fréquentes</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 pt-6 line-t text-[15px]">
+            <div class="space-y-1.5">
+              <h3 class="text-[16px] font-semibold text-[#181614]">Que se passe-t-il en cas de panne Internet ?</h3>
+              <p class="text-[#54504B]">La caisse POS met en file locale les tickets avec un `client_uuid` unique et resynchronise au retour du réseau sans créer de doublon (vérifié par test automatisé).</p>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="text-[16px] font-semibold text-[#181614]">Comment les écrans internes sont-ils protégés ?</h3>
+              <p class="text-[#54504B]">L'extension WordPress permet d'activer un verrouillage par adresse IP publique du restaurant ainsi qu'un appairage par appareil révocable en un clic.</p>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="text-[16px] font-semibold text-[#181614]">À qui appartiennent les données et le site ?</h3>
+              <p class="text-[#54504B]">Dans l'architecture conçue, le site de commande tourne sur le propre WordPress du restaurateur et le serveur Node.js peut être auto-hébergé avec base SQLite locale.</p>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="text-[16px] font-semibold text-[#181614]">Pourquoi ne pas commercialiser le projet ?</h3>
+              <p class="text-[#54504B]">L'étude de marché a confirmé que ces briques existent déjà chez des éditeurs certifiés et dotés d'équipes support. Le projet est donc valorisé comme démonstration technique complète.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- AUTEUR & INTENTION -->
+        <div id="auteur" class="pt-12 line-t grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-7 space-y-3">
+            <h2 class="text-2xl sm:text-3xl font-semibold text-[#181614]">À propos de l'auteur</h2>
+            <p class="text-[15px] text-[#54504B] leading-relaxed">
+              Conçu, architecturé, intégré et testé par <strong class="font-medium text-[#181614]">Ernest</strong> (avec assistance IA revue et vérifiée par l'auteur). L'objectif était de prouver la capacité à mener un écosystème multi-écrans complet (backend Node.js, extension et thème WordPress/PHP, temps réel Socket.IO, sécurité applicative et suite de tests) jusqu'à un niveau de finition propre et documenté.
+            </p>
+          </div>
+          <div class="lg:col-span-5 flex flex-col gap-2.5">
+            <a href="/guides" class="btn-secondary w-full">Consulter la documentation locale</a>
+            <a href="/tv-studio" class="btn-secondary w-full">Tester le Studio Menus 4K</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PIED DE PAGE DÉMONSTRATION 2026 -->
+  <footer class="bg-white py-12 text-[14px] text-[#54504B]">
+    <div class="max-w-6xl mx-auto px-6 space-y-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2 space-y-2.5">
+          <div class="text-[15px] font-semibold text-[#181614]">Pizza Hub OS (Démonstration portfolio)</div>
+          <p class="max-w-md leading-relaxed text-[14px]">
+            Projet personnel de démonstration conçu par Ernest. 0 client, données fictives, paiements non configurés, non certifié NF525. Aucun lien avec les homonymes Pizza Hub ou NodeCore.
+          </p>
+        </div>
+        <div class="space-y-2">
+          <div class="font-medium text-[#181614]">Écrans de démonstration</div>
+          <ul class="space-y-1.5 list-none p-0 m-0">
+            <li><a href="/kiosk.html" class="hover:text-[#181614]">Borne tactile</a></li>
+            <li><a href="/pos.html" class="hover:text-[#181614]">Caisse POS</a></li>
+            <li><a href="/kitchen.kds2.html" class="hover:text-[#181614]">Cuisine KDS</a></li>
+            <li><a href="/tv-studio" class="hover:text-[#181614]">Studio Menus 4K</a></li>
+            <li><a href="/pickup.html" class="hover:text-[#181614]">Écran retrait</a></li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <div class="font-medium text-[#181614]">Informations</div>
+          <ul class="space-y-1.5 list-none p-0 m-0">
+            <li><a href="/mentions-legales" class="hover:text-[#181614]">Mentions légales (démo)</a></li>
+            <li><a href="/confidentialite" class="hover:text-[#181614]">Confidentialité</a></li>
+            <li><a href="/cookies" class="hover:text-[#181614]">Cookies</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 line-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12px] text-[#6F6A64]">
+        <div>© 2026 Ernest, Pizza Hub OS (projet de démonstration sous licence GPL-2.0-or-later).</div>
+        <div>Polices sous licence libre SIL OFL 1.1.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/cookie-consent.js?v=1208" defer></script>
+  <script src="/assets/js/landing-app.js?v=1208" defer></script>
+</body>
+</html>

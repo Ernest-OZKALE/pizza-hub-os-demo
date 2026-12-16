@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza Hub OS — Licences</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --bg-hover: #F8FAFC;
+            --border: #E2E8F0;
+            --border-strong: #CBD5E1;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --text-light: #94A3B8;
+            --primary: #111827;
+            --primary-hover: #1E293B;
+            --indigo: #4F46E5;
+            --indigo-hover: #4338CA;
+            --radius-card: 12px;
+            --radius-btn: 8px;
+            --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04);
+            --shadow-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header */
+        .sa-topbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .sa-topbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .sa-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sa-logo-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: -0.02em;
+        }
+
+        .sa-page-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+        }
+
+        .sa-page-sep {
+            color: var(--border-strong);
+            font-weight: 400;
+            margin: 0 4px;
+        }
+
+        .sa-page-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Main Container */
+        .sa-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        /* Buttons */
+        .sa-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: var(--radius-btn);
+            font-family: var(--font-sans);
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            text-decoration: none;
+            white-space: nowrap;
+            line-height: 1.25;
+        }
+
+        .sa-btn-primary {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+        .sa-btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .sa-btn-indigo {
+            background: var(--indigo);
+            color: #FFFFFF;
+        }
+        .sa-btn-indigo:hover {
+            background: var(--indigo-hover);
+        }
+
+        .sa-btn-secondary {
+            background: var(--bg-card);
+            border-color: var(--border);
+            color: var(--text-main);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+        }
+        .sa-btn-secondary:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border-strong);
+        }
+
+        .sa-btn-danger {
+            background: #FEF2F2;
+            border-color: #FECACA;
+            color: #B91C1C;
+        }
+        .sa-btn-danger:hover {
+            background: #FEE2E2;
+        }
+
+        .sa-btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 6px 10px;
+        }
+        .sa-btn-ghost:hover {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        .sa-btn-sm {
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        /* 4 KPI Cards on 1 Row */
+        .sa-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        @media (max-width: 900px) {
+            .sa-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 520px) {
+            .sa-kpi-grid { grid-template-columns: 1fr; }
+        }
+
+        .sa-kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .sa-kpi-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .sa-kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .sa-kpi-sub {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* Table Card Wrapper */
+        .sa-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            overflow: visible;
+        }
+
+        /* Toolbar inside Card */
+        .sa-toolbar {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .sa-search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+            max-width: 380px;
+        }
+
+        .sa-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .sa-search-input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            padding: 8px 12px 8px 34px;
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .sa-search-input:focus {
+            border-color: var(--indigo);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .sa-filter-pills {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .sa-filter-pill {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .sa-filter-pill:hover {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+        }
+        .sa-filter-pill.active {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        /* Bulk Bar */
+        .sa-bulk-bar {
+            background: #EEF2FF;
+            border-bottom: 1px solid #E0E7FF;
+            padding: 12px 24px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .sa-bulk-bar.visible {
+            display: flex;
+        }
+
+        /* Clean Table */
+        .sa-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .sa-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .sa-table th {
+            padding: 12px 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: #FAFBFD;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .sa-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            font-size: 13.5px;
+        }
+
+        .sa-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .sa-table tbody tr:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .sa-table tbody tr.selected {
+            background-color: #F5F7FF;
+        }
+
+        .sa-checkbox {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--indigo);
+            cursor: pointer;
+            border-radius: 4px;
+            vertical-align: middle;
+        }
+
+        /* Client Column */
+        .sa-client-name {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sa-client-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Clickable Monospace Key Pill */
+        .sa-key-pill {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 500;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 2px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+        .sa-key-pill:hover {
+            background: #E2E8F0;
+            border-color: var(--border-strong);
+        }
+
+        /* Pastel Status & Plan Badges */
+        .sa-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .sa-badge-active {
+            background: #ECFDF5;
+            color: #047857;
+        }
+        .sa-badge-trial {
+            background: #EFF6FF;
+            color: #1D4ED8;
+        }
+        .sa-badge-expiring {
+            background: #FFFBEB;
+            color: #B45309;
+        }
+        .sa-badge-blocked {
+            background: #FEF2F2;
+            color: #B91C1C;
+        }
+        .sa-badge-neutral {
+            background: var(--bg-subtle);
+            color: #334155;
+        }
+
+        /* Compact Extend Select inside Table */
+        .sa-extend-select {
+            appearance: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            padding: 6px 10px;
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .sa-extend-select:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border-strong);
+        }
+
+        /* Modals & Login Screen */
+        .sa-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 24px;
+        }
+
+        .sa-login-overlay {
+            background: var(--bg-page);
+        }
+
+        .sa-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            max-width: 680px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 28px;
+            box-shadow: var(--shadow-modal);
+        }
+
+        .sa-modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+        }
+
+        .sa-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 640px) {
+            .sa-form-grid { grid-template-columns: 1fr; }
+        }
+
+        .sa-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .sa-form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .sa-label {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .sa-input, .sa-select, .sa-textarea {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            padding: 9px 12px;
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .sa-input:focus, .sa-select:focus, .sa-textarea:focus {
+            border-color: var(--indigo);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        .sa-input:disabled {
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Modern Toggle Switches for Modules */
+        .sa-modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+            gap: 10px;
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .sa-toggle-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .sa-switch {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+        .sa-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .sa-slider {
+            position: absolute;
+            inset: 0;
+            background-color: #CBD5E1;
+            border-radius: 999px;
+            transition: 0.2s;
+        }
+        .sa-slider::before {
+            content: "";
+            position: absolute;
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: #FFFFFF;
+            border-radius: 50%;
+            transition: 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+        }
+        .sa-switch input:checked + .sa-slider {
+            background-color: var(--indigo);
+        }
+        .sa-switch input:checked + .sa-slider::before {
+            transform: translateX(16px);
+        }
+
+        /* Quick Extend Pills inside Modal */
+        .sa-quick-extend-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+        }
+
+        .sa-inline-error {
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #B91C1C;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        /* Toast Notifications */
+        #sa-toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .sa-toast {
+            background: var(--text-main);
+            color: #FFFFFF;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.12);
+        }
+        .sa-toast.error {
+            background: #B91C1C;
+        }
+    
+    html { -webkit-tap-highlight-color: transparent; }
+    a, button, summary, [role="button"] { touch-action: manipulation; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body>
+
+    <!-- ÉCRAN DE CONNEXION ULTRA-SOBRE -->
+    <div id="sa-login-gate" class="sa-overlay sa-login-overlay">
+        <div class="sa-modal" style="max-width: 400px; padding: 32px;">
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 24px;">
+                <div class="sa-logo-mark" style="width: 42px; height: 42px; font-size: 15px; border-radius: 10px; margin-bottom: 14px;">PH</div>
+                <h1 class="sa-modal-title">Pizza Hub OS</h1>
+                <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Connectez-vous pour gérer vos licences clients</p>
+            </div>
+            <div id="sa-login-error" class="sa-inline-error">Mot de passe administrateur incorrect.</div>
+            <form id="sa-login-form">
+                <div class="sa-form-group" style="margin-bottom: 18px;">
+                    <label class="sa-label" for="sa-secret-input">Mot de passe administrateur</label>
+                    <input type="password" id="sa-secret-input" class="sa-input" placeholder="••••••••••••" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="sa-btn sa-btn-primary" style="width: 100%; padding: 10px 16px;">
+                    Se connecter
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- HEADER ÉPURÉ -->
+    <header class="sa-topbar">
+        <div class="sa-topbar-inner">
+            <div class="sa-brand">
+                <div class="sa-logo-mark">PH</div>
+                <div>
+                    <span class="sa-page-title">Licences</span>
+                    <span class="sa-page-sep">/</span>
+                    <span class="sa-page-sub">Pizza Hub OS</span>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="sa-btn sa-btn-ghost" id="sa-refresh-btn" title="Actualiser">
+                    Actualiser
+                </button>
+                <button type="button" class="sa-btn sa-btn-secondary" id="sa-export-btn">
+                    Exporter
+                </button>
+                <button type="button" class="sa-btn sa-btn-primary" id="sa-open-create-btn">
+                    + Nouvelle licence
+                </button>
+                <button type="button" class="sa-btn sa-btn-ghost" id="sa-logout-btn">
+                    Déconnexion
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="sa-container">
+
+        <!-- ONGLETS SUPER-ADMIN : COCKPIT GLOBAL, LICENCES, LEADS, REVENDEURS, TARIFS & SANTÉ -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:12px;flex-wrap:wrap;">
+            <button type="button" id="sa-tab-cockpit" class="sa-btn sa-btn-primary" data-sa-tab="cockpit">Cockpit Global</button>
+            <button type="button" id="sa-tab-licenses" class="sa-btn sa-btn-secondary" data-sa-tab="licenses">Licences &amp; Clients</button>
+            <button type="button" id="sa-tab-leads" class="sa-btn sa-btn-secondary" data-sa-tab="leads">
+                Demandes de démo <span id="sa-leads-badge" style="margin-left:4px;padding:1px 7px;border-radius:999px;background:#4F46E5;color:#FFFFFF;font-size:11px;font-weight:700;">0</span>
+            </button>
+            <button type="button" id="sa-tab-resellers" class="sa-btn sa-btn-secondary" data-sa-tab="resellers">
+                Revendeurs <span id="sa-resellers-badge" style="margin-left:4px;padding:1px 7px;border-radius:999px;background:#B91C1C;color:#FFFFFF;font-size:11px;font-weight:700;">0</span>
+            </button>
+            <button type="button" id="sa-tab-pricing" class="sa-btn sa-btn-secondary" data-sa-tab="pricing">Tarifs &amp; Rentabilité</button>
+            <button type="button" id="sa-tab-health" class="sa-btn sa-btn-secondary" data-sa-tab="health">Santé SQLite &amp; Backups</button>
+            <a href="/" target="_blank" class="sa-btn sa-btn-secondary" style="margin-left:auto;">Landing principale</a>
+        </div>
+
+        <!-- BLOC STATUT EMAIL SMTP -->
+        <section id="sa-smtp-card" style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-card);padding:14px 20px;margin-bottom:20px;box-shadow:var(--shadow-card);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <span style="font-size:13px;font-weight:700;color:var(--text-main);">Statut Email SMTP</span>
+                <span id="sa-smtp-pill" class="sa-badge sa-badge-neutral">Vérification...</span>
+                <span id="sa-smtp-detail" style="font-size:12px;color:var(--text-muted);"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input type="email" id="sa-smtp-test-to" placeholder="email-test@domaine.fr" style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;min-width:210px;outline:none;">
+                <button type="button" id="sa-smtp-test-btn" class="sa-btn sa-btn-secondary sa-btn-sm" data-sa-action="send-test-email">
+                    Envoyer un email test
+                </button>
+            </div>
+        </section>
+
+        <!-- SECTION GRAND COCKPIT GLOBAL (VUE D'ENSEMBLE SITES, SOUS-SITES, ÉCRANS & CLOUDFLARE) -->
+        <section id="sa-cockpit-section" style="margin-bottom:28px;">
+            <!-- KPIs globaux Cockpit -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px;font-variant-numeric:tabular-nums;">
+                <div class="sa-kpi-card" style="padding:18px 20px;">
+                    <span class="sa-kpi-label">Sites &amp; Environnements</span>
+                    <div class="sa-kpi-value" id="ck-kpi-total">0</div>
+                    <span class="sa-kpi-sub" id="ck-kpi-demos-sub">0 démo &middot; 0 client</span>
+                </div>
+                <div class="sa-kpi-card" style="padding:18px 20px;">
+                    <span class="sa-kpi-label">Partenaires Revendeurs</span>
+                    <div class="sa-kpi-value" id="ck-kpi-resellers">0</div>
+                    <span class="sa-kpi-sub"><a href="/reseller.html" target="_blank" style="color:var(--indigo);text-decoration:none;font-weight:600;">Ouvrir le portail revendeurs</a></span>
+                </div>
+                <div class="sa-kpi-card" style="padding:18px 20px;">
+                    <span class="sa-kpi-label">Autres sites &amp; outils</span>
+                    <div class="sa-kpi-value" id="ck-kpi-custom">0</div>
+                    <span class="sa-kpi-sub">Liens projet centralisés</span>
+                </div>
+                <div class="sa-kpi-card" style="padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                    <span class="sa-kpi-label" style="margin-bottom:0;">Contrôle santé réseau</span>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" id="ck-ping-all-btn" class="sa-btn sa-btn-primary sa-btn-sm" data-sa-action="ping-all-sites">Tester tous les sites</button>
+                        <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" data-sa-action="load-cockpit">Actualiser</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOC 1 : TOUS LES SITES & SOUS-SITES RESTAURANTS (DÉMOS, CLIENTS, SANDBOX) -->
+            <div class="sa-card" style="margin-bottom:20px;overflow:hidden;">
+                <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                    <div>
+                        <h2 style="font-size:16px;font-weight:700;color:var(--text-main);">Sites et sous-sites restaurants (Démos, Clients, Sandbox)</h2>
+                        <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Renommez librement chaque établissement, associez son domaine WordPress et ouvrez chacun de ses écrans en un clic.</p>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <select id="ck-env-filter" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;background:#fff;">
+                            <option value="all">Tous les environnements</option>
+                            <option value="demo">Démos officielles</option>
+                            <option value="production">Sites clients</option>
+                            <option value="staging">Sandbox / Interne</option>
+                        </select>
+                        <button type="button" class="sa-btn sa-btn-primary sa-btn-sm" data-sa-action="show-new-site-box">+ Nouveau site / sous-site</button>
+                    </div>
+                </div>
+
+                <!-- Formulaire rapide nouveau site / sous-site -->
+                <div id="ck-new-site-box" style="display:none;padding:16px 22px;background:#F8FAFC;border-bottom:1px solid var(--border);">
+                    <form id="ck-new-site-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;">
+                        <label class="sa-label">Nom du site *<input id="ck-nt-name" type="text" required class="sa-input" placeholder="Ex: Démo Burger Artisanal"></label>
+                        <label class="sa-label">Rôle logique
+                            <select id="ck-nt-env" class="sa-input">
+                                <option value="demo">Démo officielle</option>
+                                <option value="production">Client production</option>
+                                <option value="staging">Sandbox / Test</option>
+                                <option value="internal">Interne</option>
+                            </select>
+                        </label>
+                        <label class="sa-label">URL WordPress (optionnel)<input id="ck-nt-wp" type="url" class="sa-input" placeholder="https://demo-burger.nodecore.dev"></label>
+                        <label class="sa-label">Plan
+                            <select id="ck-nt-plan" class="sa-input">
+                                <option value="lifetime">Illimité (Démo / Interne)</option>
+                                <option value="pro">Pro (Client)</option>
+                                <option value="trial">Essai 14 jours</option>
+                            </select>
+                        </label>
+                        <div style="display:flex;gap:6px;">
+                            <button type="submit" id="ck-nt-submit" class="sa-btn sa-btn-primary" style="height:38px;">Créer</button>
+                            <button type="button" class="sa-btn sa-btn-secondary" style="height:38px;" data-sa-action="hide-new-site-box">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Éditeur inline renommage / domaine -->
+                <div id="ck-edit-tenant-box" style="display:none;padding:16px 22px;background:#FFFBEB;border-bottom:1px solid #FDE68A;">
+                    <form id="ck-edit-tenant-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;">
+                        <input type="hidden" id="ck-ed-tid">
+                        <label class="sa-label">Nouveau nom<input id="ck-ed-name" type="text" required class="sa-input"></label>
+                        <label class="sa-label">Rôle logique
+                            <select id="ck-ed-env" class="sa-input">
+                                <option value="demo">Démo officielle</option>
+                                <option value="production">Client production</option>
+                                <option value="staging">Sandbox / Test</option>
+                                <option value="internal">Interne</option>
+                            </select>
+                        </label>
+                        <label class="sa-label">URL WordPress<input id="ck-ed-wp" type="url" class="sa-input" placeholder="https://demo-pizzeria.nodecore.dev"></label>
+                        <label class="sa-label">Sous-domaine custom<input id="ck-ed-domain" type="text" class="sa-input" placeholder="demo-pizzeria.nodecore.dev"></label>
+                        <div style="display:flex;gap:6px;">
+                            <button type="submit" class="sa-btn sa-btn-primary" style="height:38px;">Enregistrer</button>
+                            <button type="button" class="sa-btn sa-btn-secondary" style="height:38px;" data-sa-action="hide-edit-tenant-box">Fermer</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="ck-tenants-body" style="padding:18px 22px;"></div>
+            </div>
+
+            <!-- BLOC 2 : PLATEFORME PRINCIPALE, PORTAILS & RACCOURCIS DÉMO -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;margin-bottom:20px;">
+                <div class="sa-card" style="overflow:hidden;">
+                    <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+                        <h3 style="font-size:15px;font-weight:700;color:var(--text-main);">Plateforme principale, portails et raccourcis démo</h3>
+                    </div>
+                    <div id="ck-platform-body" style="padding:14px 20px;"></div>
+                </div>
+
+                <div class="sa-card" style="overflow:hidden;">
+                    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                        <h3 style="font-size:15px;font-weight:700;color:var(--text-main);">Autres sites et panneaux d'infrastructure</h3>
+                    </div>
+                    <div style="padding:14px 20px;">
+                        <form id="ck-custom-site-form" style="display:grid;grid-template-columns:1fr 1.3fr auto;gap:8px;margin-bottom:12px;">
+                            <input id="ck-cs-name" type="text" required class="sa-input" placeholder="Ex: Coolify / Homarr">
+                            <input id="ck-cs-url" type="url" required class="sa-input" placeholder="https://coolify.nodecore.dev">
+                            <button type="submit" class="sa-btn sa-btn-secondary sa-btn-sm">Ajouter</button>
+                        </form>
+                        <div id="ck-custom-sites-body"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOC 3 : ARCHITECTURE DOMAINES & ROUTES CLOUDFLARE -->
+            <div class="sa-card" style="overflow:hidden;">
+                <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+                    <h3 style="font-size:15px;font-weight:700;color:var(--text-main);">Plan d'architecture domaines et routes Cloudflare (*.nodecore.dev — 1 niveau SSL gratuit)</h3>
+                    <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Utilisez toujours des sous-domaines à 1 seul niveau sous <code>nodecore.dev</code> (ex. <code>cockpit.nodecore.dev</code>) pour profiter du certificat SSL universel Cloudflare sans erreur TLS.</p>
+                </div>
+                <div id="ck-cloudflare-body" style="padding:14px 20px;overflow-x:auto;"></div>
+            </div>
+        </section>
+
+        <!-- SECTION DEMANDES DE DÉMO (LEADS) -->
+        <section id="sa-leads-section" style="display:none;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:24px;">
+            <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div>
+                    <h2 style="font-size:16px;font-weight:700;color:var(--text-main);">Demandes de démo &amp; Essais 14 jours</h2>
+                    <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Convertissez chaque demande en licence d'essai active (PH-XXXX-XXXX) en 1 clic.</p>
+                </div>
+                <button type="button" class="sa-btn sa-btn-secondary" data-sa-action="load-leads">Actualiser les demandes</button>
+            </div>
+            <div id="sa-leads-body" style="padding:18px 22px;"></div>
+        </section>
+
+        <!-- SECTION REVENDEURS & CANDIDATURES (CHANTIER 2) -->
+        <section id="sa-resellers-section" style="display:none;margin-bottom:24px;">
+            <div id="sa-reseller-creds-banner" style="display:none;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:var(--radius-card);padding:16px 20px;margin-bottom:16px;color:#166534;"></div>
+
+            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-card);padding:18px 22px;margin-bottom:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                    <div>
+                        <h2 style="font-size:16px;font-weight:700;color:var(--text-main);">Créer un compte revendeur</h2>
+                        <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Ouvre immédiatement un accès isolé sur <a href="/reseller.html" target="_blank" style="color:var(--indigo);font-weight:600;">/reseller.html</a> avec mot de passe temporaire généré.</p>
+                    </div>
+                    <a href="/reseller.html" target="_blank" class="sa-btn sa-btn-secondary sa-btn-sm">Ouvrir le Portail Revendeur</a>
+                </div>
+                <form id="sa-create-reseller-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;">
+                    <label class="sa-label">Société *<input id="sr-company" type="text" required class="sa-input" placeholder="Solutions CHR Sud"></label>
+                    <label class="sa-label">Contact<input id="sr-contact" type="text" class="sa-input" placeholder="Camille Laurent"></label>
+                    <label class="sa-label">Email pro *<input id="sr-email" type="email" required class="sa-input" placeholder="partenaire@domaine.fr"></label>
+                    <label class="sa-label">Commission (%)<input id="sr-comm" type="number" min="0" max="70" value="20" class="sa-input"></label>
+                    <label class="sa-label">Quota licences<input id="sr-quota" type="number" min="1" max="1000" value="25" class="sa-input"></label>
+                    <button type="submit" id="sr-submit-btn" class="sa-btn sa-btn-primary" style="height:38px;">Créer l'accès revendeur</button>
+                </form>
+            </div>
+
+            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:16px;">
+                <div style="padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                    <h3 style="font-size:15px;font-weight:700;color:var(--text-main);">Candidatures partenaires reçues</h3>
+                    <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" data-sa-action="load-resellers">Actualiser</button>
+                </div>
+                <div id="sa-reseller-apps-body" style="padding:16px 22px;"></div>
+            </div>
+
+            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-card);overflow:hidden;">
+                <div style="padding:16px 22px;border-bottom:1px solid var(--border);">
+                    <h3 style="font-size:15px;font-weight:700;color:var(--text-main);">Partenaires revendeurs actifs</h3>
+                </div>
+                <div id="sa-resellers-list-body" style="padding:16px 22px;"></div>
+            </div>
+        </section>
+
+        <!-- SECTION TARIFS, MATÉRIEL & RENTABILITÉ (V10) -->
+        <section id="sa-pricing-section" style="display:none;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-card);padding:20px 22px;margin-bottom:24px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:16px;">
+                <div>
+                    <h2 style="font-size:17px;font-weight:700;">💶 Abonnement Unique, Bornes/Matériel &amp; Calculateur de Rentabilité</h2>
+                    <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Ajustez vos prix de vente, loyers mensuels, coûts fournisseurs et engagements en temps réel (stockés dans SQLite).</p>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <span id="sa-stripe-status-pill" class="sa-badge sa-badge-neutral">Stripe...</span>
+                    <button type="button" class="sa-btn sa-btn-primary" data-sa-action="save-pricing">💾 Enregistrer les tarifs</button>
+                </div>
+            </div>
+            <div id="sa-pricing-editor-body">Chargement du catalogue tarifaire...</div>
+            <div id="sa-profit-sim-box" style="margin-top:18px;padding:16px;border-radius:12px;background:#F8FAFC;border:1px solid var(--border);"></div>
+            <div id="sa-saas-orders-box" style="margin-top:18px;"></div>
+        </section>
+
+        <!-- SECTION SANTÉ SYSTÈME, SQLITE WAL & BACKUPS CHIFFRÉS (V10) -->
+        <section id="sa-health-section" style="display:none;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-card);padding:20px 22px;margin-bottom:24px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:16px;">
+                <div>
+                    <h2 style="font-size:17px;font-weight:700;">🩺 Monitoring SQLite WAL, Sync WooCommerce &amp; Backups Chiffrés</h2>
+                    <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Surveillance proactive des erreurs 401 WooCommerce, disque VPS et sauvegardes AES-256-GCM.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="sa-btn sa-btn-secondary" data-sa-action="load-health">↻ Actualiser</button>
+                    <button type="button" class="sa-btn sa-btn-secondary" data-sa-action="test-alert">🔔 Tester Alerte</button>
+                    <button type="button" class="sa-btn sa-btn-primary" data-sa-action="run-backup">🔒 Lancer Backup Chiffré</button>
+                </div>
+            </div>
+            <div id="sa-health-body">Chargement...</div>
+        </section>
+
+        <div id="sa-licenses-wrapper">
+        <!-- 4 CARTES KPI SOBRES SUR 1 LIGNE -->
+        <section class="sa-kpi-grid">
+            <div class="sa-kpi-card">
+                <span class="sa-kpi-label">Clients</span>
+                <div class="sa-kpi-value" id="kpi-total">0</div>
+                <span class="sa-kpi-sub">Total des licences</span>
+            </div>
+            <div class="sa-kpi-card">
+                <span class="sa-kpi-label">Licences actives</span>
+                <div class="sa-kpi-value" id="kpi-active">0</div>
+                <span class="sa-kpi-sub" id="kpi-blocked-sub">0 suspendue / expirée</span>
+            </div>
+            <div class="sa-kpi-card">
+                <span class="sa-kpi-label">Expirent bientôt</span>
+                <div class="sa-kpi-value" id="kpi-expiring">0</div>
+                <span class="sa-kpi-sub">Échéance sous 7 jours</span>
+            </div>
+            <div class="sa-kpi-card">
+                <span class="sa-kpi-label">Écrans connectés</span>
+                <div class="sa-kpi-value" id="kpi-screens">0</div>
+                <span class="sa-kpi-sub">Terminaux actifs en direct</span>
+            </div>
+        </section>
+
+        <!-- CARTE TABLEAU DES LICENCES -->
+        <section class="sa-card">
+            <!-- Barre de recherche & filtres -->
+            <div class="sa-toolbar">
+                <div class="sa-search-wrap">
+                    <span class="sa-search-icon">⌕</span>
+                    <input type="text" id="sa-search-input" class="sa-search-input" placeholder="Rechercher un client, une clé ou un email...">
+                </div>
+                <div class="sa-filter-pills" id="sa-filter-pills">
+                    <button type="button" class="sa-filter-pill active" data-filter="all">Tous</button>
+                    <button type="button" class="sa-filter-pill" data-filter="active">Actifs</button>
+                    <button type="button" class="sa-filter-pill" data-filter="trial">Essai</button>
+                    <button type="button" class="sa-filter-pill" data-filter="expiring">Expire bientôt</button>
+                    <button type="button" class="sa-filter-pill" data-filter="blocked">Suspendus</button>
+                </div>
+            </div>
+
+            <!-- Barre d'actions groupées -->
+            <div id="sa-bulk-bar" class="sa-bulk-bar">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-weight: 600; font-size: 13px; color: var(--indigo);" id="sa-bulk-count">0 sélectionné(s)</span>
+                    <button type="button" class="sa-btn sa-btn-ghost sa-btn-sm" id="sa-bulk-clear">Désélectionner</button>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" data-bulk-action="extend">Prolonger (+1 mois)</button>
+                    <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" data-bulk-action="activate">Réactiver</button>
+                    <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" data-bulk-action="suspend">Suspendre</button>
+                    <button type="button" class="sa-btn sa-btn-danger sa-btn-sm" id="sa-bulk-delete-btn">Supprimer</button>
+                </div>
+            </div>
+
+            <!-- Tableau épuré -->
+            <div class="sa-table-wrap">
+                <table class="sa-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">
+                                <input type="checkbox" id="sa-select-all" class="sa-checkbox" title="Tout sélectionner">
+                            </th>
+                            <th>Client</th>
+                            <th>Plan</th>
+                            <th>Statut</th>
+                            <th>Expiration</th>
+                            <th>Écrans</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sa-tenants-list"></tbody>
+                </table>
+            </div>
+        </section>
+        </div>
+    </main>
+
+    <!-- MODALE BLANCHE ÉPURÉE (CRÉER / GÉRER UNE LICENCE) -->
+    <div id="sa-tenant-modal" class="sa-overlay" style="display: none;">
+        <div class="sa-modal">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px;">
+                <div>
+                    <h2 class="sa-modal-title" id="sa-modal-heading">Gérer la licence</h2>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 2px;" id="sa-modal-subheading">Paramètres de l'enseigne, validité et modules actifs.</p>
+                </div>
+                <button type="button" class="sa-btn sa-btn-ghost sa-btn-sm" id="sa-close-modal-btn">Fermer</button>
+            </div>
+
+            <div id="sa-modal-error" class="sa-inline-error"></div>
+
+            <!-- Barre Clé + Prolongation rapide (Visible uniquement en édition) -->
+            <div id="sa-regen-box" class="sa-quick-extend-bar" style="display: none;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span style="font-size: 12px; font-weight: 500; color: var(--text-muted);">Clé :</span>
+                    <span id="sa-modal-current-key" class="sa-key-pill" title="Cliquer pour copier">PH-XXXX-XXXX</span>
+                    <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" id="sa-regen-key-btn">
+                        Régénérer
+                    </button>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span style="font-size: 12px; font-weight: 500; color: var(--text-muted); margin-right: 2px;">Prolonger :</span>
+                    <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" data-modal-extend="+7d">+7j</button>
+                    <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" data-modal-extend="+30d">+1m</button>
+                    <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" data-modal-extend="+90d">+3m</button>
+                    <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" data-modal-extend="+365d">+1an</button>
+                    <button type="button" class="sa-btn sa-btn-secondary sa-btn-sm" data-modal-extend="lifetime">Illimité</button>
+                </div>
+            </div>
+
+            <form id="sa-tenant-form">
+                <input type="hidden" id="tm-mode" value="create">
+                <div class="sa-form-grid">
+                    <div class="sa-form-group">
+                        <label class="sa-label" for="tm-name">Nom du restaurant *</label>
+                        <input type="text" id="tm-name" class="sa-input" placeholder="Ex: Napoli Pizzeria Lyon" required>
+                    </div>
+                    <div class="sa-form-group">
+                        <label class="sa-label" for="tm-id">Identifiant (tenant_id) *</label>
+                        <input type="text" id="tm-id" class="sa-input" placeholder="ex: napoli-lyon" pattern="[a-z0-9-_]+" required>
+                    </div>
+
+                    <div class="sa-form-group">
+                        <label class="sa-label" for="tm-plan">Plan</label>
+                        <select id="tm-plan" class="sa-select">
+                            <option value="trial">Essai (Trial)</option>
+                            <option value="starter">Starter (Site + KDS)</option>
+                            <option value="pro" selected>Pro (Suite complète)</option>
+                            <option value="lifetime">Illimité (À vie)</option>
+                        </select>
+                    </div>
+                    <div class="sa-form-group">
+                        <label class="sa-label" for="tm-status">Statut</label>
+                        <select id="tm-status" class="sa-select">
+                            <option value="active">Actif</option>
+                            <option value="suspended">Suspendu</option>
+                            <option value="expired">Expiré</option>
+                        </select>
+                    </div>
+
+                    <div class="sa-form-group">
+                        <label class="sa-label" for="tm-expires">Date d'expiration</label>
+                        <input type="date" id="tm-expires" class="sa-input" required>
+                    </div>
+                    <div class="sa-form-group">
+                        <label class="sa-label" for="tm-max-screens">Écrans simultanés max (0 = illimité)</label>
+                        <input type="number" id="tm-max-screens" class="sa-input" min="0" max="999" value="0">
+                    </div>
+
+                    <!-- Interrupteurs (Toggles) modernes pour les modules -->
+                    <div class="sa-form-group full">
+                        <label class="sa-label">Modules activés</label>
+                        <div class="sa-modules-grid">
+                            <label class="sa-toggle-item">
+                                <span>Borne (Kiosk)</span>
+                                <span class="sa-switch"><input type="checkbox" id="mod-kiosk" checked><span class="sa-slider"></span></span>
+                            </label>
+                            <label class="sa-toggle-item">
+                                <span>Caisse (POS)</span>
+                                <span class="sa-switch"><input type="checkbox" id="mod-pos" checked><span class="sa-slider"></span></span>
+                            </label>
+                            <label class="sa-toggle-item">
+                                <span>Cuisine (KDS)</span>
+                                <span class="sa-switch"><input type="checkbox" id="mod-kds" checked><span class="sa-slider"></span></span>
+                            </label>
+                            <label class="sa-toggle-item">
+                                <span>Écran Retrait</span>
+                                <span class="sa-switch"><input type="checkbox" id="mod-pickup" checked><span class="sa-slider"></span></span>
+                            </label>
+                            <label class="sa-toggle-item">
+                                <span>Menu TV</span>
+                                <span class="sa-switch"><input type="checkbox" id="mod-tv" checked><span class="sa-slider"></span></span>
+                            </label>
+                            <label class="sa-toggle-item">
+                                <span>App Mobile</span>
+                                <span class="sa-switch"><input type="checkbox" id="mod-mobile_app" checked><span class="sa-slider"></span></span>
+                            </label>
+                            <label class="sa-toggle-item">
+                                <span>Ruptures de stock</span>
+                                <span class="sa-switch"><input type="checkbox" id="mod-Ruptures de stock" checked><span class="sa-slider"></span></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="sa-form-group">
+                        <label class="sa-label" for="tm-contact-name">Nom du contact</label>
+                        <input type="text" id="tm-contact-name" class="sa-input" placeholder="Marco Rossi">
+                    </div>
+                    <div class="sa-form-group">
+                        <label class="sa-label" for="tm-contact-email">Email du contact</label>
+                        <input type="email" id="tm-contact-email" class="sa-input" placeholder="marco@napoli-pizza.fr">
+                    </div>
+
+                    <div class="sa-form-group full">
+                        <label class="sa-label" for="tm-notes">Notes internes</label>
+                        <textarea id="tm-notes" class="sa-textarea" rows="2" placeholder="Informations de facturation ou mémo client..."></textarea>
+                    </div>
+
+                    <div class="sa-form-group full">
+                        <label class="sa-label" for="tm-wp-url">URL WordPress / WooCommerce</label>
+                        <input type="url" id="tm-wp-url" class="sa-input" placeholder="https://monsite-pizza.com">
+                    </div>
+                    <div class="sa-form-group">
+                        <label class="sa-label" for="tm-wc-key">Clé WooCommerce (ck_...)</label>
+                        <input type="text" id="tm-wc-key" class="sa-input" placeholder="Laisser vide pour conserver">
+                    </div>
+                    <div class="sa-form-group">
+                        <label class="sa-label" for="tm-wc-secret">Secret WooCommerce (cs_...)</label>
+                        <input type="password" id="tm-wc-secret" class="sa-input" placeholder="Laisser vide pour conserver">
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);">
+                    <div>
+                        <button type="button" class="sa-btn sa-btn-danger sa-btn-sm" id="sa-modal-delete-btn" style="display: none;">
+                            Supprimer la licence
+                        </button>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="sa-btn sa-btn-secondary" id="sa-cancel-modal-btn">Annuler</button>
+                        <button type="submit" class="sa-btn sa-btn-primary" id="sa-save-tenant-btn">Enregistrer</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="sa-toast-container"></div>
+
+    <script src="/assets/js/super-admin-app.js?v=1104"></script>
+</body>
+</html>

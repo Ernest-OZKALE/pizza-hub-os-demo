@@ -1,0 +1,33 @@
+{
+  "name": "pizza-hub-os-demo",
+  "version": "1.0.0",
+  "description": "Démonstration portfolio d'un écosystème complet pour la restauration : commande directe, borne, caisse POS multi-TVA, cuisine KDS et écrans menus 4K.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:css": "npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i src/tailwind-input.css -o public/assets/css/tailwind.min.css --minify",
+    "map": "node scripts/generate-repo-map.js",
+    "test": "node --test tests/*.test.js tests/security-exploits/*.test.js"
+  },
+  "keywords": [
+    "restaurant-pos",
+    "kds",
+    "kiosk",
+    "wordpress-plugin",
+    "woocommerce",
+    "nodejs",
+    "portfolio-demo"
+  ],
+  "author": "Ernest",
+  "license": "GPL-2.0-or-later",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.20.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "nodemailer": "^10.6.1",
+    "socket.io": "^4.8.3",
+    "stripe": "^23.2.0",
+    "web-push": "^4.0.0"
+  }
+}

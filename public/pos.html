@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-wl-title-suffix=" — Caisse POS">Caisse POS</title>
+  <link rel="manifest" href="/manifest-pos.json">
+  <meta name="theme-color" content="#1A1A1A">
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/whitelabel.js?v=1001"></script>
+  <script src="/assets/js/pos-offline-queue.js?v=1000"></script>
+  <link rel="stylesheet" href="/assets/motion-system.css">
+  <script src="/assets/motion-system.js"></script>
+  <script src="/assets/merchandising-engine.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand-primary: #D62828;
+      --brand-secondary: #1A1A1A;
+      --brand-font: 'Outfit', sans-serif;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F7F7F8;
+      color: #1A1A1A;
+    }
+    html[data-theme="dark"] body {
+      background: #0F0F12;
+      color: #F9FAFB;
+    }
+    html[data-theme="dark"] .pos-surface {
+      background: #18181D !important;
+      border-color: #2A2A35 !important;
+      color: #F9FAFB !important;
+    }
+    html[data-theme="dark"] .pos-subsurface {
+      background: #23232B !important;
+      border-color: #32323E !important;
+      color: #F9FAFB !important;
+    }
+    .font-display { font-family: var(--brand-font, 'Outfit', sans-serif); }
+    .bg-brand { background-color: var(--brand-primary, #D62828) !important; }
+    .text-brand { color: var(--brand-primary, #D62828) !important; }
+    .border-brand { border-color: var(--brand-primary, #D62828) !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media print {
+      @page { size: 80mm auto; margin: 0; }
+      body > *:not(#pos-thermal-receipt) { display: none !important; }
+      #pos-thermal-receipt {
+        display: block !important;
+        width: 80mm;
+        max-width: 80mm;
+        margin: 0;
+        padding: 3mm 2.5mm;
+        font-family: 'Courier New', monospace;
+        font-size: 11px;
+        line-height: 1.35;
+        color: #000000;
+        background: #FFFFFF;
+      }
+    }
+  
+    html { -webkit-tap-highlight-color: transparent; }
+    a, button, summary, [role="button"] { touch-action: manipulation; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body class="h-screen flex flex-col overflow-hidden select-none antialiased">
+
+  <!-- Zone Impression 80mm -->
+  <div id="pos-thermal-receipt" class="hidden"></div>
+
+  <!-- Top Bar POS (Accès direct sans verrouillage PIN) -->
+  <header class="pos-surface bg-[#FFFFFF] border-b border-[#ECECEF] px-4 py-2.5 flex items-center justify-between gap-3 shrink-0 flex-wrap">
+    <div class="flex items-center gap-3">
+      <div data-wl-logo class="w-10 h-10 rounded-xl bg-brand text-[#FFFFFF] flex items-center justify-center font-display font-extrabold text-sm overflow-hidden shrink-0">PH</div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span data-wl-brand-name class="font-display font-extrabold text-lg leading-none">Mon Restaurant</span>
+          <span class="bg-[#F7F7F8] text-[#1A1A1A] px-2.5 py-0.5 rounded-full text-[11px] font-bold">CAISSE POS</span>
+        </div>
+        <div class="text-[11px] text-[#6B7280] font-semibold mt-0.5 flex items-center gap-2">
+          <span id="pos-socket-dot" class="w-2 h-2 rounded-full bg-[#16A34A] inline-block"></span>
+          <span id="pos-socket-label">Temps réel connecté</span>
+          <span>&bull;</span>
+          <span id="pos-clock">--:--:--</span>
+          <span id="pos-staff-pill" class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#334155] text-[10px] font-extrabold">Caisse POS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglets Principaux : Caisse / À encaisser (Borne & Comptoir) / Tables / Historique / Caisse X-Z -->
+    <div class="flex items-center gap-1 bg-[#F1F5F9] p-1 rounded-xl flex-wrap">
+      <button type="button" id="pos-nav-register" data-pos-act="switch-view" data-val="register" class="px-3 py-1.5 rounded-lg bg-[#111827] text-[#FFFFFF] text-xs font-extrabold">
+        🖥️ Caisse
+      </button>
+      <button type="button" id="pos-nav-orders" data-pos-act="switch-view" data-val="orders" class="px-3 py-1.5 rounded-lg text-[#334155] hover:bg-white text-xs font-extrabold flex items-center gap-1.5">
+        <span>🔔 À encaisser (Borne)</span>
+        <span id="pos-unpaid-orders-badge" class="px-1.5 py-0.5 rounded-full bg-[#EA580C] text-[#FFFFFF] text-[10px] font-black leading-none">0</span>
+      </button>
+      <button type="button" id="pos-tables-open-btn" data-pos-flag="posEnableTables" data-pos-act="open-tables" class="px-3 py-1.5 rounded-lg text-[#DC2626] hover:bg-white text-xs font-extrabold flex items-center gap-1.5">
+        <span>🍽️ Tables</span>
+        <span id="pos-tables-badge" class="px-1.5 py-0.5 rounded-full bg-[#DC2626] text-[#FFFFFF] text-[10px] font-black leading-none">0</span>
+      </button>
+      <button type="button" id="pos-nav-history" data-pos-act="switch-view" data-val="history" class="px-3 py-1.5 rounded-lg text-[#334155] hover:bg-white text-xs font-extrabold flex items-center gap-1.5">
+        <span>🕒 Historique</span>
+        <span id="pos-history-badge" class="px-1.5 py-0.5 rounded-full bg-[#16A34A] text-[#FFFFFF] text-[10px] font-black leading-none">0 • 0,00 €</span>
+      </button>
+      <button type="button" id="pos-nav-cash" data-pos-flag="posEnableXZReports" data-pos-act="switch-view" data-val="cash" class="px-3 py-1.5 rounded-lg text-[#92400E] hover:bg-white text-xs font-extrabold flex items-center gap-1.5">
+        <span>📊 Caisse & Clôture</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button type="button" id="pos-held-open-btn" data-pos-flag="posEnableParkingTicket" data-pos-act="open-held" class="pos-subsurface bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
+        <span>⏸ Attente</span>
+        <span id="pos-held-badge" class="px-1.5 py-0.5 rounded-full bg-[#1D4ED8] text-[#FFFFFF] text-[10px] font-black leading-none">0</span>
+      </button>
+      <button type="button" data-pos-act="open-Ruptures de stock" class="pos-subsurface bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] px-2.5 py-1.5 rounded-xl text-xs font-extrabold" title="Ruptures produits immédiates sur tous les écrans">🚫 Ruptures de stock</button>
+      <button type="button" id="pos-pause-web-btn" data-pos-act="toggle-web-pause" class="pos-subsurface bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] px-2.5 py-1.5 rounded-xl text-xs font-extrabold" title="Mettre en pause les commandes web et borne">⏸ Pause Web</button>
+      <button type="button" id="pos-pin-lock-btn" data-pos-flag="posEnablePinLock" data-pos-act="open-pin" class="pos-subsurface bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] px-2.5 py-1.5 rounded-xl text-xs font-extrabold" title="Verrouiller / Changer d'équipier">🔒 PIN</button>
+      <label class="pos-subsurface bg-[#F7F7F8] px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+        <input id="pos-autoprint" type="checkbox" class="accent-[#D62828]">
+        <span>Auto 80mm</span>
+      </label>
+      <button type="button" id="pos-printer-pill" data-pos-act="check-bridge" class="pos-subsurface bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0] px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" title="État du pont d'impression thermique local (localhost:9100)">
+        <span id="pos-printer-dot" class="w-2 h-2 rounded-full bg-[#94A3B8] inline-block"></span>
+        <span id="pos-printer-label">80mm : Navigateur</span>
+      </button>
+      
+      <button type="button" data-pos-act="open-voucher" class="pos-subsurface bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] px-2.5 py-1.5 rounded-xl text-xs font-extrabold" title="Générer un code avoir unique pour un geste commercial">Avoir</button>
+      <a href="/formation.html?module=pos" target="_blank" rel="noopener" class="pos-subsurface bg-[#F8FAFC] text-[#1E293B] border border-[#CBD5E1] px-2.5 py-1.5 rounded-xl text-xs font-extrabold" title="Formation Caisse POS de A à Z">Formation</a>
+      <a id="pos-kds-link" href="/kitchen.kds2.html" target="_blank" class="pos-subsurface bg-[#111827] text-[#FFFFFF] px-2.5 py-1.5 rounded-xl text-xs font-extrabold">👨‍🍳 KDS</a>
+      <button type="button" data-pos-act="refresh-all" class="pos-subsurface bg-[#F7F7F8] hover:bg-[#ECECEF] px-2.5 py-1.5 rounded-xl text-xs font-bold">↻</button>
+    </div>
+  </header>
+
+  <!-- BANDEAU MODE HORS-LIGNE POS (INDEXEDDB + RESYNC AUTO V10) -->
+  <div id="pos-offline-banner" class="hidden bg-[#FEF3C7] border-b-2 border-[#F59E0B] text-[#92400E] px-4 py-2 items-center justify-between gap-3 text-xs font-extrabold shrink-0">
+    <span id="pos-offline-banner-text">MODE HORS-LIGNE ACTIF</span>
+    <button type="button" data-pos-act="sync-offline" class="px-3 py-1 rounded-lg bg-[#92400E] text-[#FFFFFF] text-[11px] font-black">🔄 Synchroniser</button>
+  </div>
+
+  <!-- TOAST FLOTTANT GLOBAL (TOUJOURS VISIBLE SUR TOUS LES ONGLETS) -->
+  <div id="pos-global-toast" class="fixed bottom-4 right-4 z-[999] max-w-md hidden rounded-2xl px-4 py-3 shadow-2xl border-2 text-xs font-extrabold flex items-center justify-between gap-3"></div>
+
+  <!-- VUE ONGLET « CAISSE / CLÔTURE X & Z / TIROIR-CAISSE » -->
+  <section id="pos-cash-view" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F7F7F8]">
+    <div class="max-w-6xl mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-black">📊 Caisse, Tiroir Espèces &amp; Bilan & Clôture de caisse</h2>
+          <p class="text-xs text-[#6B7280] font-semibold">Fond de caisse, entrées/sorties, multi-TVA (5,5% / 10% / 20%), Bilan intermédiaire & Clôture de caisse officielle</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <input id="pos-cash-date" type="date" data-pos-change="load-cash" class="px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] text-xs font-extrabold">
+          <button type="button" data-pos-act="load-cash" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] text-xs font-extrabold">↻ Actualiser</button>
+          <button type="button" data-pos-act="print-xz" data-val="X" class="px-3.5 py-2 rounded-xl bg-[#1D4ED8] text-[#FFFFFF] text-xs font-extrabold">🖨️ Imprimer Ticket X</button>
+          <a id="pos-cash-csv-link" href="/api/pos/reports/x?format=csv" download class="px-3.5 py-2 rounded-xl bg-[#16A34A] text-[#FFFFFF] text-xs font-extrabold">⬇ Export CSV</a>
+          <button type="button" data-pos-act="verify-fiscal" class="px-3.5 py-2 rounded-xl bg-[#0F766E] text-[#FFFFFF] text-xs font-extrabold">🔐 Vérifier SHA-256</button>
+          <a href="/api/pos/reports/fec" download class="px-3.5 py-2 rounded-xl bg-[#4338CA] text-[#FFFFFF] text-xs font-extrabold">⬇ Export FEC</a>
+          <a href="/api/pos/reports/attestation" target="_blank" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-[#111827] text-xs font-extrabold">📄 Attestation TVA</a>
+          <button type="button" data-pos-act="switch-view" data-val="register" class="px-4 py-2 rounded-xl bg-[#111827] text-[#FFFFFF] text-xs font-extrabold">Retour Caisse</button>
+        </div>
+      </div>
+
+      <!-- Barre Statut Chaînage Fiscal SHA-256 (Loi Anti-Fraude TVA) -->
+      <div id="pos-fiscal-status-bar" class="hidden rounded-2xl px-4 py-2.5 text-xs font-extrabold border flex items-center justify-between gap-3 flex-wrap"></div>
+
+      <!-- KPIs Financiers & Multi-TVA -->
+      <div id="pos-cash-kpis" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Colonne Gauche : Multi-TVA + Moyens de paiement + Annulations -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="pos-cash-vat-card" class="pos-surface bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-3"></div>
+          <div id="pos-cash-payments-card" class="pos-surface bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-3"></div>
+          <div id="pos-cash-cancellations-card" class="pos-surface bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-2"></div>
+        </div>
+
+        <!-- Colonne Droite : Tiroir-caisse + Comptage fin de journée + Clôture de caisse -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="pos-surface bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-3" data-pos-flag="posEnableCashDrawer">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-lg font-black">💵 Tiroir-Caisse &amp; Mouvements</h3>
+              <button type="button" data-pos-act="drawer-move" data-val="open_drawer" class="px-3 py-1.5 rounded-xl bg-[#111827] text-[#FFFFFF] text-xs font-extrabold">🔓 Ouvrir tiroir</button>
+            </div>
+            <div id="pos-drawer-summary" class="grid grid-cols-2 gap-2 text-xs"></div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#E2E8F0]">
+              <select id="pos-drawer-action" class="bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-2.5 py-2 text-xs font-extrabold">
+                <option value="float_open">Fond de caisse (+)</option>
+                <option value="cash_in">Entrée espèces (+)</option>
+                <option value="cash_out">Petite dépense (-)</option>
+                <option value="cash_drop">Prélèvement coffre (-)</option>
+              </select>
+              <input id="pos-drawer-amount" type="number" step="0.50" min="0" placeholder="Montant €" class="bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs font-extrabold">
+              <input id="pos-drawer-reason" type="text" placeholder="Motif (ex: monnaie, achat pain, coffre...)" class="col-span-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs font-bold">
+              <button type="button" data-pos-act="drawer-move" data-val="" class="col-span-2 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] text-xs font-extrabold">✓ Enregistrer le mouvement espèces</button>
+            </div>
+            <div id="pos-drawer-moves-list" class="max-h-36 overflow-y-auto space-y-1.5 text-xs pt-1"></div>
+          </div>
+
+          <div class="pos-surface bg-[#FFFFFF] border-2 border-[#F59E0B] rounded-2xl p-4 space-y-3">
+            <h3 class="font-display text-lg font-black">🔒 Clôture de caisse officielle &amp; Comptage Espèces</h3>
+            <div class="grid grid-cols-4 gap-1.5 text-xs" id="pos-cash-denom-grid">
+              <label class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-1.5 text-center"><span class="block text-[10px] font-black">50 €</span><input type="number" min="0" data-denom="50" data-pos-input="recalc-cash" class="w-full text-center font-black bg-white border border-[#CBD5E1] rounded mt-0.5 py-0.5" placeholder="0"></label>
+              <label class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-1.5 text-center"><span class="block text-[10px] font-black">20 €</span><input type="number" min="0" data-denom="20" data-pos-input="recalc-cash" class="w-full text-center font-black bg-white border border-[#CBD5E1] rounded mt-0.5 py-0.5" placeholder="0"></label>
+              <label class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-1.5 text-center"><span class="block text-[10px] font-black">10 €</span><input type="number" min="0" data-denom="10" data-pos-input="recalc-cash" class="w-full text-center font-black bg-white border border-[#CBD5E1] rounded mt-0.5 py-0.5" placeholder="0"></label>
+              <label class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-1.5 text-center"><span class="block text-[10px] font-black">5 €</span><input type="number" min="0" data-denom="5" data-pos-input="recalc-cash" class="w-full text-center font-black bg-white border border-[#CBD5E1] rounded mt-0.5 py-0.5" placeholder="0"></label>
+              <label class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-1.5 text-center"><span class="block text-[10px] font-black">2 €</span><input type="number" min="0" data-denom="2" data-pos-input="recalc-cash" class="w-full text-center font-black bg-white border border-[#CBD5E1] rounded mt-0.5 py-0.5" placeholder="0"></label>
+              <label class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-1.5 text-center"><span class="block text-[10px] font-black">1 €</span><input type="number" min="0" data-denom="1" data-pos-input="recalc-cash" class="w-full text-center font-black bg-white border border-[#CBD5E1] rounded mt-0.5 py-0.5" placeholder="0"></label>
+              <label class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-1.5 text-center"><span class="block text-[10px] font-black">0,50 €</span><input type="number" min="0" data-denom="0.5" data-pos-input="recalc-cash" class="w-full text-center font-black bg-white border border-[#CBD5E1] rounded mt-0.5 py-0.5" placeholder="0"></label>
+              <label class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-1.5 text-center"><span class="block text-[10px] font-black">0,20 €</span><input type="number" min="0" data-denom="0.2" data-pos-input="recalc-cash" class="w-full text-center font-black bg-white border border-[#CBD5E1] rounded mt-0.5 py-0.5" placeholder="0"></label>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="pos-z-counted-cash" type="number" step="0.01" min="0" data-pos-input="cash-variance" placeholder="Total espèces comptées (€)" class="flex-1 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs font-extrabold">
+              <div id="pos-z-variance-badge" class="px-3 py-2 rounded-xl bg-[#F1F5F9] text-xs font-black">Écart : 0,00 €</div>
+            </div>
+            <button type="button" data-pos-act="exec-z" class="w-full py-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] font-display text-sm font-black">
+              🔒 Valider &amp; Éditer la Clôture de caisse
+            </button>
+            <div id="pos-z-closures-list" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VUE ONGLET « COMMANDES (BORNE & WEB) » EN TEMPS RÉEL -->
+  <section id="pos-orders-view" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-[#F7F7F8]">
+    <div class="max-w-6xl mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-black">📋 Commandes reçues (Borne, Web, App &amp; Tables)</h2>
+          <p class="text-xs text-[#6B7280] font-semibold">Synchronisation temps réel • Encaissez les commandes Espèces/Comptoir en 1 clic</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-pos-act="load-live" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] text-xs font-extrabold">↻ Actualiser</button>
+          <button type="button" data-pos-act="switch-view" data-val="register" class="px-4 py-2 rounded-xl bg-[#111827] text-[#FFFFFF] text-xs font-extrabold">Retour Caisse</button>
+        </div>
+      </div>
+
+      <!-- 1. COMMANDES À ENCAISSER (ESPÈCES / COMPTOIR) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-[#EA580C] text-[#FFFFFF] font-display text-xs font-black uppercase">À ENCAISSER AU COMPTOIR</span>
+          <span id="pos-orders-unpaid-count" class="text-xs font-extrabold text-[#6B7280]">0 commande</span>
+        </div>
+        <div id="pos-orders-unpaid-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- 2. COMMANDES PAYÉES (CB / EN LIGNE) -->
+      <div class="space-y-2.5 pt-2 border-t border-[#E2E8F0]">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-[#FFFFFF] font-display text-xs font-black uppercase">PAYÉES CB / EN LIGNE</span>
+          <span id="pos-orders-paid-count" class="text-xs font-extrabold text-[#6B7280]">0 commande</span>
+        </div>
+        <div id="pos-orders-paid-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VUE ONGLET « HISTORIQUE DU JOUR » INTERACTIF -->
+  <section id="pos-history-view" class="hidden flex-1 overflow-hidden p-4 sm:p-5 bg-[#F7F7F8] flex flex-col">
+    <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col gap-4 overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 class="font-display text-2xl font-black">🕒 Historique du jour</h2>
+          <p id="pos-hist-subtitle" class="text-xs text-[#6B7280] font-semibold">Toutes les commandes de la journée • Réimpression Duplicata 80mm, Recommander &amp; Annulation</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <input id="pos-hist-date" type="date" data-pos-change="load-history" class="px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] text-xs font-extrabold">
+          <button type="button" data-pos-act="load-history" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] text-xs font-extrabold">↻ Actualiser</button>
+          <button type="button" data-pos-act="switch-view" data-val="register" class="px-4 py-2 rounded-xl bg-[#111827] text-[#FFFFFF] text-xs font-extrabold">Retour Caisse</button>
+        </div>
+      </div>
+
+      <!-- Filtres rapides + Recherche -->
+      <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-hist-filter="all" data-pos-act="history-filter" data-val="all" class="pos-hist-fbtn px-3 py-1.5 rounded-xl bg-[#111827] text-[#FFFFFF] text-xs font-extrabold">Toutes (<span id="hist-cnt-all">0</span>)</button>
+          <button type="button" data-hist-filter="paid" data-pos-act="history-filter" data-val="paid" class="pos-hist-fbtn px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] text-[#15803D] text-xs font-extrabold">✓ Payées (<span id="hist-cnt-paid">0</span>)</button>
+          <button type="button" data-hist-filter="in_progress" data-pos-act="history-filter" data-val="in_progress" class="pos-hist-fbtn px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] text-[#D97706] text-xs font-extrabold">⏳ En cours (<span id="hist-cnt-prog">0</span>)</button>
+          <button type="button" data-hist-filter="cancelled" data-pos-act="history-filter" data-val="cancelled" class="pos-hist-fbtn px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] text-[#DC2626] text-xs font-extrabold">✕ Annulées (<span id="hist-cnt-canc">0</span>)</button>
+        </div>
+        <div class="relative min-w-[230px] flex-1 max-w-sm">
+          <input id="pos-hist-search" type="search" data-pos-input="render-history" placeholder="Rechercher #1001, Table 1, client..." class="w-full px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] text-xs font-bold outline-none focus:border-[#D62828]">
+        </div>
+      </div>
+
+      <!-- Grille 2 colonnes : Liste des commandes à gauche / Détail & Actions à droite -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden min-h-0">
+        <div id="pos-hist-list" class="lg:col-span-5 overflow-y-auto space-y-2.5 pr-1"></div>
+        <div id="pos-hist-detail" class="lg:col-span-7 pos-surface bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 overflow-y-auto flex flex-col justify-between">
+          <div class="py-16 text-center text-xs font-bold text-[#6B7280]">Sélectionnez une commande à gauche pour afficher son détail et les actions.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main 2-column POS Workspace -->
+  <main id="pos-register-view" class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+
+    <!-- GAUCHE : Recherche, Catégories & Grille rapide (7 cols) -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col overflow-hidden p-3 sm:p-4 gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 min-w-[200px]">
+          <input id="pos-search" type="search" placeholder="Rechercher un produit ou ingrédient..." class="pos-surface w-full bg-[#FFFFFF] border border-[#ECECEF] rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:border-[#D62828]">
+        </div>
+        <div id="pos-cats" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <div id="pos-products-grid" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 auto-rows-max gap-3 content-start pr-1 pb-4"></div>
+    </section>
+
+    <!-- DROITE : Ticket en cours, Clavier Espèces & Encaissement (5 cols) -->
+    <aside class="pos-surface bg-[#FFFFFF] border-l border-[#ECECEF] lg:col-span-5 xl:col-span-4 flex flex-col overflow-hidden">
+
+      <!-- Type de service (Sur Place / À Emporter / Livraison) + Client / Table / Bipper -->
+      <div class="p-3.5 border-b border-[#ECECEF] space-y-2 shrink-0">
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="pos-mode-dine" data-pos-flag="enableDineIn" data-pos-act="set-order-type" data-val="Sur Place" class="py-2 rounded-xl font-bold text-xs bg-brand text-[#FFFFFF]">🍽️ Sur Place</button>
+          <button type="button" id="pos-mode-take" data-pos-flag="enableTakeaway" data-pos-act="set-order-type" data-val="À Emporter" class="pos-subsurface py-2 rounded-xl font-bold text-xs bg-[#F7F7F8] text-[#6B7280]">🛍️ Emporter</button>
+          <button type="button" id="pos-mode-delivery" data-pos-flag="enableDelivery" data-pos-act="set-order-type" data-val="Livraison" class="pos-subsurface py-2 rounded-xl font-bold text-xs bg-[#F7F7F8] text-[#6B7280]">🛵 Livraison</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <input id="pos-customer" type="text" placeholder="Client" class="pos-subsurface bg-[#F7F7F8] border border-[#ECECEF] rounded-xl px-2.5 py-2 text-xs font-semibold outline-none">
+          <div class="relative flex items-center">
+            <input id="pos-bipper-input" type="text" placeholder="Table / Bipeur #" class="w-full pos-subsurface bg-[#F7F7F8] border border-[#ECECEF] rounded-xl pl-2.5 pr-8 py-2 text-xs font-semibold outline-none">
+            <button type="button" data-pos-act="open-buzzer-picker" title="Choisir un bipeur disponible (#1 à #24)" class="absolute right-1 w-6 h-6 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] text-xs font-black flex items-center justify-center cursor-pointer">🔔</button>
+          </div>
+          <input id="pos-order-note" type="text" placeholder="Note cuisine" class="pos-subsurface bg-[#F7F7F8] border border-[#ECECEF] rounded-xl px-2.5 py-2 text-xs font-semibold outline-none">
+        </div>
+        <div id="pos-delivery-box" class="hidden rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] p-2 grid grid-cols-2 gap-1.5">
+          <input id="pos-del-phone" type="tel" placeholder="Tél. client *" class="bg-white border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 text-[11px] font-bold">
+          <input id="pos-del-driver" type="text" placeholder="Livreur affecté" class="bg-white border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 text-[11px] font-bold">
+          <input id="pos-del-address" type="text" placeholder="Adresse complète + étage/code *" class="col-span-2 bg-white border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 text-[11px] font-bold">
+          <input id="pos-del-fee" type="number" step="0.50" min="0" value="0" data-pos-input="render-cart" placeholder="Frais livraison (€)" class="col-span-2 bg-white border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 text-[11px] font-bold">
+        </div>
+      </div>
+
+      <!-- Bandeau Mode Modification d'une Commande Existante (envoie rectificatif MODIFIÉ au KDS) -->
+      <div id="pos-edit-order-banner" class="hidden mx-3.5 mt-2.5 px-3 py-2.5 rounded-xl bg-[#EFF6FF] border-2 border-[#2563EB] text-[#1E3A8A] text-xs font-extrabold flex items-center justify-between gap-2 shrink-0">
+        <span id="pos-edit-order-label">✏️ Modification Commande #--</span>
+        <button type="button" data-pos-act="cancel-edit" class="px-2 py-0.5 rounded-lg bg-[#FFFFFF] text-[#1E3A8A] border border-[#2563EB] text-[11px] font-black">Annuler</button>
+      </div>
+
+      <!-- Bandeau Confirmation Vert Fluide (Commande #XX envoyée en cuisine + Réimprimer 1-clic) -->
+      <div id="pos-success-banner" class="hidden mx-3.5 mt-2.5 p-3 rounded-2xl bg-[#16A34A] text-[#FFFFFF] shadow-[0_8px_20px_rgba(22,163,74,0.28)] shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center font-black text-sm shrink-0">✓</span>
+            <div class="min-w-0">
+              <div id="pos-success-title" class="font-display font-black text-sm leading-tight truncate">Commande #-- envoyée en cuisine</div>
+              <div id="pos-success-sub" class="text-[11px] font-semibold opacity-90 truncate">Ticket transmis au KDS en direct</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-pos-act="trigger-print" class="px-2.5 py-1.5 rounded-xl bg-[#FFFFFF] text-[#15803D] font-extrabold text-[11px] shadow-sm whitespace-nowrap">🖨️ Réimprimer ticket</button>
+            <button type="button" data-pos-act="hide-el" data-target="pos-success-banner" aria-label="Fermer" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 font-black text-sm">&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bandeau Ajout sur Table Ouverte -->
+      <div id="pos-active-table-banner" class="hidden mx-3.5 mt-2.5 px-3 py-2.5 rounded-xl bg-[#FEF3C7] border-2 border-[#F59E0B] text-[#92400E] text-xs font-extrabold flex items-center justify-between gap-2 shrink-0">
+        <span id="pos-active-table-label">🍽️ Ajout d'articles sur TABLE --</span>
+        <button type="button" data-pos-act="clear-table-target" class="px-2 py-0.5 rounded-lg bg-[#FFFFFF] text-[#92400E] border border-[#F59E0B] text-[11px] font-black">Quitter</button>
+      </div>
+
+      <!-- Alertes / Confirmations inline (zéro pop-up natif) -->
+      <div id="pos-feedback" class="hidden mx-3.5 mt-2.5 px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 shrink-0"></div>
+
+      <!-- Lignes du ticket -->
+      <div id="pos-cart-list" class="flex-1 overflow-y-auto p-3.5 space-y-2">
+        <div class="text-center text-xs text-[#6B7280] py-10 font-semibold">Touchez un produit à gauche pour démarrer le ticket.</div>
+      </div>
+
+      <!-- Zone Paiement + Promo + Fidélité + Total + Clavier espèces -->
+      <div class="p-3.5 border-t border-[#ECECEF] space-y-2.5 shrink-0">
+        <!-- Module 5 & 6 : Code Promo + Fidélité Téléphone + Remise Manager -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <div class="flex gap-1">
+            <input id="pos-promo-input" type="text" placeholder="Code promo" class="pos-subsurface flex-1 min-w-0 bg-[#F7F7F8] border border-[#ECECEF] rounded-lg px-2 py-1.5 text-[11px] font-bold uppercase outline-none">
+            <button type="button" data-pos-act="apply-promo" class="px-2 py-1.5 rounded-lg bg-[#1A1A1A] text-[#FFFFFF] text-[10px] font-extrabold">OK</button>
+          </div>
+          <div class="flex gap-1">
+            <input id="pos-loyalty-phone" type="tel" placeholder="Tél. Fidélité" class="pos-subsurface flex-1 min-w-0 bg-[#F7F7F8] border border-[#ECECEF] rounded-lg px-2 py-1.5 text-[11px] font-bold outline-none">
+            <button type="button" data-pos-act="check-loyalty" class="px-2 py-1.5 rounded-lg bg-[#16A34A] text-[#FFFFFF] text-[10px] font-extrabold">Pts</button>
+          </div>
+        </div>
+        <div id="pos-promo-loy-bar" class="hidden flex flex-wrap items-center justify-between gap-1 text-[11px] font-extrabold text-[#16A34A] bg-[#ECFDF5] px-2.5 py-1.5 rounded-lg"></div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-[#6B7280] uppercase block">Total TTC</span>
+            <span id="pos-total-display" class="font-display text-3xl font-black">0,00 €</span>
+            <div id="pos-vat-mini" class="text-[10px] font-bold text-[#64748B]">dont TVA 10% : 0,00 €</div>
+          </div>
+          <div class="flex gap-1 flex-wrap justify-end">
+            <button type="button" data-pos-flag="posEnableParkingTicket" data-pos-act="hold-order" title="Mettre ce ticket en attente" class="pos-subsurface bg-[#EFF6FF] text-[#1D4ED8] px-2.5 py-2 rounded-xl text-[11px] font-extrabold">⏸ Attente</button>
+            <button type="button" data-pos-flag="posEnableSplitBill" data-pos-act="open-propay-cart" data-tab="split" title="Partager l'addition" class="pos-subsurface bg-[#F3E8FF] text-[#7E22CE] px-2.5 py-2 rounded-xl text-[11px] font-extrabold">✂️ Partager</button>
+            <button type="button" data-pos-flag="posEnableDiscounts" data-pos-act="open-discount-cart" class="pos-subsurface bg-[#FEF3C7] text-[#92400E] px-2.5 py-2 rounded-xl text-[11px] font-extrabold">% Remise</button>
+            <button type="button" data-pos-act="open-cancel-cart" class="pos-subsurface bg-[#FEF2F2] text-[#D62828] px-2.5 py-2 rounded-xl text-[11px] font-extrabold">Annuler</button>
+            <button type="button" id="pos-reprint-btn" data-pos-act="trigger-print" class="pos-subsurface hidden bg-[#F7F7F8] hover:bg-[#ECECEF] px-2.5 py-2 rounded-xl text-[11px] font-bold">🖨️ Ticket</button>
+          </div>
+        </div>
+
+        <!-- Résumé Paiement Mixte si configuré -->
+        <div id="pos-split-summary-bar" class="hidden bg-[#F3E8FF] border border-[#D8B4FE] text-[#6B21A8] rounded-xl px-3 py-2 text-[11px] font-extrabold flex items-center justify-between gap-2">
+          <span id="pos-split-summary-txt" class="truncate">Paiement mixte actif</span>
+          <button type="button" data-pos-act="clear-splits" class="underline shrink-0">Effacer</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" id="pos-pro-pay-trigger" data-pos-act="open-propay-cart" data-tab="pay" class="py-3.5 px-3 bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] font-display text-sm font-extrabold rounded-xl shadow-[0_6px_16px_rgba(22,163,74,0.22)]">
+            💳 Encaisser (Mixte / Espèces)
+          </button>
+          <button type="button" id="pos-submit-btn" data-pos-act="primary-submit" class="py-3.5 px-3 bg-brand text-[#FFFFFF] font-display text-sm font-extrabold rounded-xl shadow-[0_6px_16px_rgba(214,40,40,0.22)]">
+            ⚡ Encaisser CB Direct
+          </button>
+        </div>
+        <div class="hidden">
+          <button type="button" id="pay-btn-card"></button><button type="button" id="pay-btn-cash"></button><button type="button" id="pay-btn-tr"></button>
+          <div id="pos-cash-box"><div id="pos-cash-change-panel"><div id="pos-cash-given"></div><div id="pos-cash-change-label"></div><div id="pos-cash-change"></div></div></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modale dynamique de personnalisation produit (Pizzas, Burgers Smash, Menus & Box, etc.) -->
+  <div id="pos-variant-modal" class="ph-anim-backdrop fixed inset-0 bg-black/55 hidden items-center justify-center p-3 sm:p-4 z-50" data-pos-backdrop="variant">
+    <div class="ph-anim-modal pos-surface bg-[#FFFFFF] rounded-3xl max-w-xl w-full p-5 shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex justify-between items-center border-b border-[#ECECEF] pb-3.5 shrink-0 gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="pos-var-img" src="" alt="" class="w-12 h-12 rounded-2xl object-cover bg-[#F7F7F8] border border-[#ECECEF] hidden shrink-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="pos-var-title" class="font-display text-lg sm:text-xl font-black truncate">Personnaliser</h3>
+              <span id="pos-var-badge" class="hidden px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[10px] font-black uppercase"></span>
+            </div>
+            <p id="pos-var-sub" class="text-xs font-bold text-[#6B7280] truncate"></p>
+          </div>
+        </div>
+        <button type="button" data-pos-act="close-variant" class="pos-subsurface bg-[#F7F7F8] hover:bg-[#ECECEF] w-9 h-9 rounded-xl font-black text-lg shrink-0">&times;</button>
+      </div>
+
+      <!-- Corps défilant : groupes d'options dynamiques + remarques cuisine rapides -->
+      <div class="flex-1 overflow-y-auto py-4 space-y-4 pr-1">
+        <div id="pos-var-dynamic-groups" class="space-y-4"></div>
+
+        <!-- Remarques cuisine rapides en caisse (contraste élevé sur KDS & ticket) -->
+        <div class="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-[#475569] uppercase tracking-wider">👨‍🍳 Remarques cuisine rapides (KDS &amp; Ticket)</span>
+            <span class="text-[10px] font-bold text-[#64748B]">Optionnel</span>
+          </div>
+          <div id="pos-var-quick-notes" class="flex flex-wrap gap-1.5"></div>
+          <input id="pos-var-note" type="text" data-pos-input="variant-note" placeholder="Note cuisine libre (allergie, cuisson, instructions...)" class="pos-subsurface w-full bg-[#FFFFFF] border border-[#CBD5E1] focus:border-[#D62828] rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none">
+        </div>
+      </div>
+
+      <div class="pt-3.5 border-t border-[#ECECEF] flex items-center gap-2.5 shrink-0">
+        <button type="button" data-pos-act="close-variant" class="pos-subsurface px-4 py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-xs font-extrabold">Annuler</button>
+        <button type="button" id="pos-var-confirm-btn" data-pos-act="confirm-variant" class="flex-1 py-3.5 px-4 bg-brand hover:bg-[#B91C1C] text-[#FFFFFF] font-display text-sm sm:text-base font-extrabold rounded-xl flex items-center justify-between shadow-[0_8px_20px_rgba(214,40,40,0.28)]">
+          <span id="pos-var-confirm-lbl">✓ Valider &amp; Ajouter au ticket</span>
+          <span id="pos-var-price-badge" class="px-2.5 py-0.5 rounded-lg bg-white/20 font-black">0,00 €</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE COMMANDES À TABLE QR EN ATTENTE DE RÈGLEMENT -->
+  <div id="pos-tables-modal" class="ph-anim-backdrop fixed inset-0 bg-black/55 hidden items-center justify-center p-4 z-50" data-pos-backdrop="tables">
+    <div class="ph-anim-modal pos-surface bg-[#FFFFFF] rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-[#ECECEF] pb-3 shrink-0">
+        <div>
+          <h3 class="font-display text-2xl font-black">🍽️ Tables — Additions à encaisser</h3>
+          <p class="text-xs text-[#6B7280] font-semibold">Commandes QR Code en attente de règlement au comptoir (temps réel)</p>
+        </div>
+        <button type="button" data-pos-act="close-tables" class="pos-subsurface bg-[#F7F7F8] w-9 h-9 rounded-xl font-black text-lg">&times;</button>
+      </div>
+      <div id="pos-tables-list" class="flex-1 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MODALE PRO ENCAISSEMENT MULTI-PAIEMENTS & PARTAGE D'ADDITION (SPLIT BILL) -->
+  <div id="pos-pro-pay-modal" class="ph-anim-backdrop fixed inset-0 bg-black/60 hidden items-center justify-center p-3 sm:p-4 z-[60]" data-pos-backdrop="propay">
+    <div class="ph-anim-modal pos-surface bg-[#FFFFFF] rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-[#ECECEF] pb-3 shrink-0 gap-2">
+        <div>
+          <h3 id="pro-pay-title" class="font-display text-xl sm:text-2xl font-black">💳 Encaissement Caisse Pro</h3>
+          <p id="pro-pay-sub" class="text-xs text-[#6B7280] font-semibold">Multi-paiements, calculatrice espèces &amp; partage d'addition</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="pro-pay-proforma-btn" data-pos-act="print-proforma" class="px-3 py-1.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#111827] text-xs font-extrabold">🖨️ Proforma</button>
+          <button type="button" data-pos-act="close-propay" class="pos-subsurface bg-[#F7F7F8] w-9 h-9 rounded-xl font-black text-lg">&times;</button>
+        </div>
+      </div>
+
+      <!-- 4 KPI Permanents : Total / Déjà encaissé / Reste à payer / Monnaie à rendre -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+        <div class="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-3">
+          <div class="text-[10px] font-extrabold uppercase text-[#64748B]">Total à payer</div>
+          <div id="pp-kpi-total" class="font-display text-xl font-black text-[#111827]">0,00 €</div>
+        </div>
+        <div class="rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-3">
+          <div class="text-[10px] font-extrabold uppercase text-[#1D4ED8]">Déjà encaissé</div>
+          <div id="pp-kpi-paid" class="font-display text-xl font-black text-[#1D4ED8]">0,00 €</div>
+        </div>
+        <div class="rounded-2xl bg-[#FEF2F2] border border-[#FECACA] p-3">
+          <div class="text-[10px] font-extrabold uppercase text-[#B91C1C]">Reste à payer</div>
+          <div id="pp-kpi-rem" class="font-display text-xl font-black text-[#D62828]">0,00 €</div>
+        </div>
+        <div id="pp-kpi-change-box" class="rounded-2xl bg-[#DCFCE7] border-2 border-[#16A34A] p-3">
+          <div id="pp-kpi-change-label" class="text-[10px] font-extrabold uppercase text-[#166534]">Monnaie à rendre</div>
+          <div id="pp-kpi-change" class="font-display text-xl font-black text-[#15803D]">0,00 €</div>
+          <div id="pp-kpi-change-sub" class="hidden text-[10px] font-extrabold text-[#7E22CE] leading-tight mt-0.5">0,00 € à rendre (pas de rendu monnaie sur Ticket Restaurant)</div>
+        </div>
+      </div>
+
+      <!-- Bandeau Reste à payer après règlement partiel / Bandeau légal Ticket Restaurant -->
+      <div id="pp-partial-rem-banner" class="hidden rounded-2xl bg-[#FEF2F2] border-2 border-[#D62828] px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="text-xs font-extrabold text-[#991B1B]" id="pp-partial-rem-text">Reste à payer : 0,00 €</div>
+        <div class="text-[11px] font-bold text-[#B91C1C]">Choisissez le moyen de paiement complémentaire (CB / Espèces)</div>
+      </div>
+      <div id="pp-tr-nochange-notice" class="hidden rounded-2xl bg-[#FAF5FF] border-2 border-[#9333EA] px-4 py-2 text-xs font-extrabold text-[#6B21A8] shrink-0">
+        ⚖️ 0,00 € à rendre (pas de rendu monnaie sur Ticket Restaurant) — la commande sera soldée à 0,00 €.
+      </div>
+
+      <!-- Onglets Encaissement vs Partager l'addition -->
+      <div class="flex gap-2 shrink-0">
+        <button type="button" id="pp-tab-pay" data-pos-act="propay-tab" data-val="pay" class="flex-1 py-2.5 rounded-xl bg-[#111827] text-[#FFFFFF] text-xs font-extrabold">💳 Encaissement &amp; Mixte</button>
+        <button type="button" id="pp-tab-split" data-pos-act="propay-tab" data-val="split" class="flex-1 py-2.5 rounded-xl bg-[#F1F5F9] text-[#475569] text-xs font-extrabold">✂️ Partager l'addition (Split Bill)</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-4 pr-0.5">
+        <!-- PANE 1 : ENCAISSEMENT MULTI-PAIEMENTS + CALCULATRICE ESPÈCES -->
+        <div id="pp-pane-pay" class="space-y-3.5">
+          <div>
+            <div class="text-[11px] font-extrabold uppercase text-[#64748B] mb-1.5">1. Moyen de paiement</div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              <button type="button" data-pp-method="cod" data-pos-act="propay-method" data-method="cod" data-label="Espèces" class="pp-method-btn py-2.5 px-2 rounded-xl border-2 border-[#16A34A] bg-[#DCFCE7] text-[#15803D] text-xs font-extrabold">💵 Espèces</button>
+              <button type="button" data-pp-method="kiosk_nfc" data-pos-act="propay-method" data-method="kiosk_nfc" data-label="CB / TPE" class="pp-method-btn py-2.5 px-2 rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#111827] text-xs font-extrabold">💳 CB / TPE</button>
+              <button type="button" data-pp-method="contactless" data-pos-act="propay-method" data-method="contactless" data-label="Sans contact" class="pp-method-btn py-2.5 px-2 rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#111827] text-xs font-extrabold">📱 Sans contact</button>
+              <button type="button" data-pp-method="ticket_resto" data-pos-flag="posEnableTicketResto" data-pos-act="propay-method" data-method="ticket_resto" data-label="Ticket Restaurant" class="pp-method-btn py-2.5 px-2 rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#111827] text-xs font-extrabold">🍽️ T. Resto</button>
+              <button type="button" data-pp-method="check" data-pos-act="propay-method" data-method="check" data-label="Chèque" class="pp-method-btn py-2.5 px-2 rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#111827] text-xs font-extrabold">📄 Chèque</button>
+              <button type="button" data-pp-method="voucher" data-pos-act="propay-method" data-method="voucher" data-label="Avoir / Fidélité" class="pp-method-btn py-2.5 px-2 rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#111827] text-xs font-extrabold">🎁 Avoir</button>
+            </div>
+          </div>
+
+          <!-- PANNEAU SPÉCIFIQUE TICKET RESTAURANT : CARTE TR vs TICKETS PAPIER -->
+          <div id="pp-tr-panel" class="hidden rounded-2xl bg-[#FAF5FF] border-2 border-[#D8B4FE] p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-black text-[#6B21A8] uppercase">🍽️ Mode Ticket Restaurant (Partiel / Carte / Papier)</div>
+              <div class="grid grid-cols-2 gap-1.5 bg-[#FFFFFF] p-1 rounded-xl border border-[#E9D5FF]">
+                <button type="button" id="pp-tr-mode-card" data-pos-act="pp-tr-mode" data-val="card" class="px-3 py-1.5 rounded-lg bg-[#7E22CE] text-[#FFFFFF] text-xs font-extrabold">💳 Carte TR</button>
+                <button type="button" id="pp-tr-mode-paper" data-pos-act="pp-tr-mode" data-val="paper" class="px-3 py-1.5 rounded-lg text-[#6B21A8] text-xs font-extrabold">🎟️ Tickets Papier</button>
+              </div>
+            </div>
+
+            <!-- Sous-mode 1 : Carte TR -->
+            <div id="pp-tr-card-box" class="space-y-2">
+              <div class="text-[11px] font-bold text-[#6B21A8]">Saisissez au pavé numérique le montant réellement débité sur la carte TR :</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                <button type="button" data-pos-act="pp-tr-quick-num" data-val="25" class="py-2 px-2.5 rounded-xl bg-[#7E22CE] text-[#FFFFFF] text-xs font-extrabold">Plafond 25,00 €</button>
+                <button type="button" id="pp-tr-card-rem-btn" data-pos-act="pp-tr-quick-str" data-val="rem" class="py-2 px-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#C084FC] text-[#6B21A8] text-xs font-extrabold">Reste à payer</button>
+                <button type="button" data-pos-act="pp-clear" class="col-span-2 sm:col-span-1 py-2 px-2.5 rounded-xl bg-[#FFFFFF] border border-[#E9D5FF] text-[#6B21A8] text-xs font-extrabold">Saisie libre (0,00 €)</button>
+              </div>
+            </div>
+
+            <!-- Sous-mode 2 : Tickets Papier (Valeur faciale × Quantité) -->
+            <div id="pp-tr-paper-box" class="hidden space-y-2.5">
+              <div class="text-[11px] font-bold text-[#6B21A8]">Valeur faciale du ticket papier × Nombre de tickets remis :</div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                <button type="button" data-tr-face="8" data-pos-act="pp-tr-face" data-val="8" class="pp-tr-face-btn py-2 rounded-xl bg-[#FFFFFF] border-2 border-[#D8B4FE] text-xs font-black text-[#6B21A8]">8,00 €</button>
+                <button type="button" data-tr-face="9" data-pos-act="pp-tr-face" data-val="9" class="pp-tr-face-btn py-2 rounded-xl bg-[#7E22CE] border-2 border-[#7E22CE] text-xs font-black text-[#FFFFFF]">9,00 €</button>
+                <button type="button" data-tr-face="10" data-pos-act="pp-tr-face" data-val="10" class="pp-tr-face-btn py-2 rounded-xl bg-[#FFFFFF] border-2 border-[#D8B4FE] text-xs font-black text-[#6B21A8]">10,00 €</button>
+                <button type="button" data-tr-face="11" data-pos-act="pp-tr-face" data-val="11" class="pp-tr-face-btn py-2 rounded-xl bg-[#FFFFFF] border-2 border-[#D8B4FE] text-xs font-black text-[#6B21A8]">11,00 €</button>
+                <div class="col-span-2 sm:col-span-1 flex items-center bg-[#FFFFFF] border-2 border-[#D8B4FE] rounded-xl px-2">
+                  <input id="pp-tr-paper-custom" type="number" step="0.01" min="0.50" placeholder="Autre €" data-pos-input="pp-tr-custom-face" class="w-full py-1.5 text-xs font-black text-[#6B21A8] outline-none bg-transparent text-center">
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFFFFF] border border-[#E9D5FF] rounded-xl p-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-[#6B21A8]">Nombre de tickets :</span>
+                  <button type="button" data-pos-act="pp-tr-qty" data-val="-1" class="w-8 h-8 rounded-lg bg-[#F3E8FF] text-[#6B21A8] font-black text-base border border-[#D8B4FE]">-</button>
+                  <span id="pp-tr-paper-qty" class="w-8 text-center font-display text-base font-black text-[#6B21A8]">1</span>
+                  <button type="button" data-pos-act="pp-tr-qty" data-val="1" class="w-8 h-8 rounded-lg bg-[#7E22CE] text-[#FFFFFF] font-black text-base">+</button>
+                </div>
+                <div id="pp-tr-paper-calc" class="font-display text-sm font-black text-[#6B21A8]">1 × 9,00 € = 9,00 €</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANNEAU TERMINAL CB PHYSIQUE (TPE — STRIPE TERMINAL / SUMUP / SIMULATEUR) -->
+          <div id="pp-tpe-panel" class="hidden rounded-2xl bg-[#F0FDF4] border-2 border-[#86EFAC] p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-[#14532D]">Terminal CB Physique (TPE)</div>
+                <div id="pp-tpe-status" class="text-[11px] font-semibold text-[#166534]">Prêt à transmettre le montant au lecteur de carte</div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" id="pp-tpe-send-btn" data-pos-act="pp-send-tpe" class="px-3.5 py-2 rounded-xl bg-[#15803D] hover:bg-[#166534] text-[#FFFFFF] text-xs font-extrabold">
+                  Envoyer au TPE
+                </button>
+                <button type="button" id="pp-tpe-check-btn" data-pos-act="pp-check-tpe" class="hidden px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#86EFAC] text-[#14532D] text-xs font-extrabold">
+                  Vérifier statut
+                </button>
+                <button type="button" id="pp-tpe-cancel-btn" data-pos-act="pp-cancel-tpe" class="hidden px-3 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs font-extrabold">
+                  Annuler TPE
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <!-- Billets rapides & Montant saisi -->
+            <div class="md:col-span-5 space-y-2">
+              <div class="rounded-2xl bg-[#F8FAFC] border-2 border-[#CBD5E1] px-3.5 py-2.5 flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase text-[#64748B]">Montant reçu / saisi</span>
+                <span id="pp-input-display" class="font-display text-2xl font-black text-[#111827]">0,00 €</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-pos-act="pp-exact" class="col-span-2 py-2.5 rounded-xl bg-[#111827] text-[#FFFFFF] text-xs font-extrabold">✓ Montant exact</button>
+                <button type="button" data-pos-act="pp-bill" data-val="5" class="py-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#CBD5E1] text-xs font-black">+ 5 €</button>
+                <button type="button" data-pos-act="pp-bill" data-val="10" class="py-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#CBD5E1] text-xs font-black">+ 10 €</button>
+                <button type="button" data-pos-act="pp-bill" data-val="20" class="py-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#CBD5E1] text-xs font-black">+ 20 €</button>
+                <button type="button" data-pos-act="pp-bill" data-val="50" class="py-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#CBD5E1] text-xs font-black">+ 50 €</button>
+                <button type="button" data-pos-act="pp-clear" class="col-span-2 py-2 rounded-xl bg-[#FEF2F2] text-[#D62828] border border-[#FECACA] text-xs font-extrabold">Effacer</button>
+              </div>
+            </div>
+
+            <!-- Pavé numérique tactile -->
+            <div class="md:col-span-7 grid grid-cols-3 gap-1.5">
+              <button type="button" data-pos-act="pp-key" data-val="7" class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">7</button>
+              <button type="button" data-pos-act="pp-key" data-val="8" class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">8</button>
+              <button type="button" data-pos-act="pp-key" data-val="9" class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">9</button>
+              <button type="button" data-pos-act="pp-key" data-val="4" class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">4</button>
+              <button type="button" data-pos-act="pp-key" data-val="5" class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">5</button>
+              <button type="button" data-pos-act="pp-key" data-val="6" class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">6</button>
+              <button type="button" data-pos-act="pp-key" data-val="1" class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">1</button>
+              <button type="button" data-pos-act="pp-key" data-val="2" class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">2</button>
+              <button type="button" data-pos-act="pp-key" data-val="3" class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">3</button>
+              <button type="button" data-pos-act="pp-key" data-val="0" class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">0</button>
+              <button type="button" data-pos-act="pp-key" data-val="," class="py-3 rounded-xl bg-[#FFFFFF] border border-[#CBD5E1] text-base font-black">,</button>
+              <button type="button" data-pos-act="pp-backspace" class="py-3 rounded-xl bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-extrabold">Effacer</button>
+            </div>
+          </div>
+
+          <button type="button" id="pp-record-btn" data-pos-act="pp-record" class="w-full py-3.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] font-display text-base font-extrabold shadow-md">
+            ✓ Enregistrer ce règlement
+          </button>
+
+          <!-- Historique des règlements déjà saisis -->
+          <div id="pp-payments-history-wrap" class="hidden space-y-1.5">
+            <div class="text-[11px] font-extrabold uppercase text-[#64748B]">Règlements enregistrés sur cette addition</div>
+            <div id="pp-payments-history" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- PANE 2 : PARTAGE D'ADDITION (SPLIT BILL — 3 MODES) -->
+        <div id="pp-pane-split" class="hidden space-y-4">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="pp-split-mode-equal" data-pos-act="pp-split-mode" data-val="equal" class="py-2 rounded-xl bg-[#7E22CE] text-[#FFFFFF] text-xs font-extrabold">Parts égales</button>
+            <button type="button" id="pp-split-mode-items" data-pos-act="pp-split-mode" data-val="items" class="py-2 rounded-xl bg-[#F1F5F9] text-[#475569] text-xs font-extrabold">Par articles</button>
+            <button type="button" id="pp-split-mode-custom" data-pos-act="pp-split-mode" data-val="custom" class="py-2 rounded-xl bg-[#F1F5F9] text-[#475569] text-xs font-extrabold">Montant libre</button>
+          </div>
+
+          <!-- Mode A : Parts égales -->
+          <div id="pp-split-equal-box" class="space-y-3 rounded-2xl bg-[#FAF5FF] border border-[#E9D5FF] p-4">
+            <div class="text-xs font-extrabold text-[#6B21A8]">Diviser le reste à payer en parts égales :</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-pos-act="pp-equal-parts" data-val="2" class="px-4 py-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#D8B4FE] text-sm font-black text-[#6B21A8]">/ 2</button>
+              <button type="button" data-pos-act="pp-equal-parts" data-val="3" class="px-4 py-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#D8B4FE] text-sm font-black text-[#6B21A8]">/ 3</button>
+              <button type="button" data-pos-act="pp-equal-parts" data-val="4" class="px-4 py-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#D8B4FE] text-sm font-black text-[#6B21A8]">/ 4</button>
+              <button type="button" data-pos-act="pp-equal-parts" data-val="5" class="px-4 py-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#D8B4FE] text-sm font-black text-[#6B21A8]">/ 5</button>
+              <input id="pp-equal-custom-n" type="number" min="2" max="20" value="2" data-pos-input="pp-equal-parts" class="w-20 px-3 py-2 rounded-xl border-2 border-[#D8B4FE] text-sm font-black text-center">
+              <span class="text-xs font-bold text-[#6B21A8]">convives</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-[#E9D5FF]">
+              <span class="text-xs font-bold text-[#6B21A8]">Montant par personne :</span>
+              <span id="pp-equal-share-val" class="font-display text-2xl font-black text-[#6B21A8]">0,00 €</span>
+            </div>
+            <button type="button" data-pos-act="pp-apply-equal" class="w-full py-3 rounded-xl bg-[#7E22CE] text-[#FFFFFF] font-display text-sm font-extrabold">
+              Encaisser 1 part — Choisir le paiement
+            </button>
+          </div>
+
+          <!-- Mode B : Par articles -->
+          <div id="pp-split-items-box" class="hidden space-y-3">
+            <div class="text-xs font-bold text-[#475569]">Cochez les articles réglés par le convive actuel :</div>
+            <div id="pp-split-items-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-[#FAF5FF] border border-[#E9D5FF]">
+              <span class="text-xs font-extrabold text-[#6B21A8]">Sélection du convive :</span>
+              <span id="pp-split-items-total" class="font-display text-xl font-black text-[#6B21A8]">0,00 €</span>
+            </div>
+            <button type="button" data-pos-act="pp-apply-items" class="w-full py-3 rounded-xl bg-[#7E22CE] text-[#FFFFFF] font-display text-sm font-extrabold">
+              Encaisser ces articles — Choisir le paiement
+            </button>
+          </div>
+
+          <!-- Mode C : Montant libre -->
+          <div id="pp-split-custom-box" class="hidden space-y-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+            <label for="pp-split-custom-amt" class="block text-xs font-extrabold text-[#334155]">Montant à encaisser (€) :</label>
+            <input id="pp-split-custom-amt" type="number" step="0.01" min="0.01" placeholder="Ex: 15.00" class="w-full px-4 py-3 rounded-xl border-2 border-[#CBD5E1] font-display text-xl font-black">
+            <button type="button" data-pos-act="pp-apply-custom" class="w-full py-3 rounded-xl bg-[#7E22CE] text-[#FFFFFF] font-display text-sm font-extrabold">
+              Encaisser ce montant — Choisir le paiement
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE REMISE (% OU MONTANT FIXE €) -->
+  <div id="pos-discount-modal" class="ph-anim-backdrop fixed inset-0 bg-black/55 hidden items-center justify-center p-4 z-[65]" data-pos-backdrop="discount">
+    <div class="ph-anim-modal pos-surface bg-[#FFFFFF] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b border-[#ECECEF] pb-3">
+        <h3 class="font-display text-xl font-black">% Appliquer une remise</h3>
+        <button type="button" data-pos-act="close-discount" class="pos-subsurface bg-[#F7F7F8] w-8 h-8 rounded-lg font-bold">&times;</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-pos-act="quick-disc-pct" data-val="5" class="py-3 rounded-xl bg-[#FEF3C7] text-[#92400E] font-display text-base font-black">-5 %</button>
+        <button type="button" data-pos-act="quick-disc-pct" data-val="10" class="py-3 rounded-xl bg-[#FEF3C7] text-[#92400E] font-display text-base font-black">-10 %</button>
+        <button type="button" data-pos-act="quick-disc-pct" data-val="20" class="py-3 rounded-xl bg-[#FEF3C7] text-[#92400E] font-display text-base font-black">-20 %</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] font-bold text-[#64748B] mb-1">Pourcentage libre (%)</label>
+          <div class="flex gap-1">
+            <input id="disc-custom-pct" type="number" min="0" max="100" step="1" placeholder="15" class="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm font-bold">
+            <button type="button" data-pos-act="custom-disc-pct" class="px-3 py-2 rounded-xl bg-[#111827] text-[#FFFFFF] text-xs font-extrabold">OK</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#64748B] mb-1">Montant fixe (€)</label>
+          <div class="flex gap-1">
+            <input id="disc-custom-eur" type="number" min="0" step="0.5" placeholder="5.00" class="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-sm font-bold">
+            <button type="button" data-pos-act="custom-disc-eur" class="px-3 py-2 rounded-xl bg-[#111827] text-[#FFFFFF] text-xs font-extrabold">OK</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" data-pos-act="clear-disc" class="w-full py-2.5 rounded-xl bg-[#F1F5F9] text-[#475569] text-xs font-extrabold">Retirer la remise</button>
+    </div>
+  </div>
+
+  <!-- MODALE ANNULATION / REMBOURSEMENT AVEC MOTIF JOURNALISÉ -->
+  <div id="pos-cancel-modal" class="ph-anim-backdrop fixed inset-0 bg-black/55 hidden items-center justify-center p-4 z-[65]" data-pos-backdrop="cancel">
+    <div class="ph-anim-modal pos-surface bg-[#FFFFFF] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b border-[#ECECEF] pb-3">
+        <h3 class="font-display text-xl font-black text-[#D62828]">Annuler / Rembourser</h3>
+        <button type="button" data-pos-act="close-cancel" class="pos-subsurface bg-[#F7F7F8] w-8 h-8 rounded-lg font-bold">&times;</button>
+      </div>
+      <p class="text-xs font-semibold text-[#64748B]">Sélectionnez le motif (journalisé côté serveur sans effacer l'historique) :</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-pos-act="confirm-cancel" data-val="Erreur caisse" class="py-3 px-3 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] text-xs font-extrabold">Erreur caisse</button>
+        <button type="button" data-pos-act="confirm-cancel" data-val="Client parti" class="py-3 px-3 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] text-xs font-extrabold">Client parti</button>
+        <button type="button" data-pos-act="confirm-cancel" data-val="entry_error" class="py-3 px-3 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] text-xs font-extrabold">Erreur de saisie</button>
+        <button type="button" data-pos-act="confirm-cancel" data-val="client_abandoned" class="py-3 px-3 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] text-xs font-extrabold">Client parti / Abandon</button>
+        <button type="button" data-pos-act="confirm-cancel" data-val="out_of_stock" class="py-3 px-3 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] text-xs font-extrabold">Rupture ingrédient</button>
+        <button type="button" data-pos-act="confirm-cancel" data-val="customer_request" class="py-3 px-3 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] text-xs font-extrabold">Demande client</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="pos-cancel-custom-reason" type="text" maxlength="100" placeholder="Autre motif personnalisé (ex: doublon, erreur TPE)..." class="flex-1 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-[#D62828]">
+        <button type="button" data-pos-act="confirm-cancel" data-val="other" class="px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#000000] text-[#FFFFFF] text-xs font-extrabold shrink-0">Valider</button>
+      </div>
+      <label class="flex items-center gap-2 pt-2 border-t border-[#ECECEF] text-xs font-bold text-[#334155] cursor-pointer">
+        <input id="pos-cancel-refund-cb" type="checkbox" checked class="w-4 h-4 accent-[#D62828]">
+        <span>Remboursement / Avoir effectué au client (tracé dans le Z)</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- MODALE Ruptures de stock RAPIDE (RUPTURES PRODUITS TEMPS RÉEL) -->
+  <div id="pos-Ruptures de stock-modal" class="ph-anim-backdrop fixed inset-0 bg-black/55 hidden items-center justify-center p-4 z-50" data-pos-backdrop="Ruptures de stock">
+    <div class="ph-anim-modal pos-surface bg-[#FFFFFF] rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-3 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-[#ECECEF] pb-3 shrink-0">
+        <div>
+          <h3 class="font-display text-xl font-black">🚫 Ruptures de stock — Gestion des Ruptures</h3>
+          <p class="text-xs text-[#6B7280] font-semibold">Un tap désactive instantanément un article sur le Site, la Borne, l'App Table et la Caisse</p>
+        </div>
+        <button type="button" data-pos-act="close-Ruptures de stock" class="pos-subsurface bg-[#F7F7F8] w-9 h-9 rounded-xl font-black text-lg">&times;</button>
+      </div>
+      <input id="pos-Ruptures de stock-search" type="search" data-pos-input="render-86" placeholder="Filtrer un produit..." class="bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2 text-xs font-bold outline-none shrink-0">
+      <div id="pos-Ruptures de stock-list" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- MODALE VERROUILLAGE CODE PIN ÉQUIPIER (OPTIONNEL) -->
+  <div id="pos-pin-modal" class="fixed inset-0 bg-[#0F172A]/90 hidden items-center justify-center p-4 z-[90]">
+    <div class="bg-[#FFFFFF] rounded-3xl max-w-xs w-full p-6 shadow-2xl space-y-4 text-center">
+      <div>
+        <div class="text-3xl mb-1">🔒</div>
+        <h3 class="font-display text-xl font-black">Accès Caisse POS</h3>
+        <p class="text-xs text-[#64748B] font-semibold">Saisissez votre code PIN équipier</p>
+      </div>
+      <div id="pos-pin-dots" class="flex justify-center gap-3 py-2">
+        <span class="w-4 h-4 rounded-full border-2 border-[#CBD5E1]"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-[#CBD5E1]"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-[#CBD5E1]"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-[#CBD5E1]"></span>
+      </div>
+      <div id="pos-pin-err" class="hidden text-xs font-extrabold text-[#DC2626]">Code PIN incorrect</div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-pos-act="pin-key" data-val="1" class="py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] font-display text-xl font-black">1</button>
+        <button type="button" data-pos-act="pin-key" data-val="2" class="py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] font-display text-xl font-black">2</button>
+        <button type="button" data-pos-act="pin-key" data-val="3" class="py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] font-display text-xl font-black">3</button>
+        <button type="button" data-pos-act="pin-key" data-val="4" class="py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] font-display text-xl font-black">4</button>
+        <button type="button" data-pos-act="pin-key" data-val="5" class="py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] font-display text-xl font-black">5</button>
+        <button type="button" data-pos-act="pin-key" data-val="6" class="py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] font-display text-xl font-black">6</button>
+        <button type="button" data-pos-act="pin-key" data-val="7" class="py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] font-display text-xl font-black">7</button>
+        <button type="button" data-pos-act="pin-key" data-val="8" class="py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] font-display text-xl font-black">8</button>
+        <button type="button" data-pos-act="pin-key" data-val="9" class="py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] font-display text-xl font-black">9</button>
+        <button type="button" data-pos-act="pin-clear" class="py-3.5 rounded-xl bg-[#FEF2F2] text-[#DC2626] font-extrabold text-xs">Effacer</button>
+        <button type="button" data-pos-act="pin-key" data-val="0" class="py-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] font-display text-xl font-black">0</button>
+        <button type="button" id="pos-pin-close-btn" data-pos-act="close-pin" class="py-3.5 rounded-xl bg-[#F1F5F9] text-[#64748B] font-extrabold text-xs">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE COMMANDES EN ATTENTE (PARKING TICKETS) -->
+  <div id="pos-held-modal" class="ph-anim-backdrop fixed inset-0 bg-black/55 hidden items-center justify-center p-4 z-50" data-pos-backdrop="held">
+    <div class="ph-anim-modal pos-surface bg-[#FFFFFF] rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-[#ECECEF] pb-3 shrink-0">
+        <div>
+          <h3 class="font-display text-xl font-black">⏸ Tickets en attente</h3>
+          <p class="text-xs text-[#6B7280] font-semibold">Reprenez un ticket garé en 1 tap sans rien perdre</p>
+        </div>
+        <button type="button" data-pos-act="close-held" class="pos-subsurface bg-[#F7F7F8] w-9 h-9 rounded-xl font-black text-lg">&times;</button>
+      </div>
+      <div id="pos-held-list" class="flex-1 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- MODALE PARTAGE D'ADDITION (÷2 / ÷3 / ÷4) & PAIEMENT MIXTE -->
+  <div id="pos-split-modal" class="ph-anim-backdrop fixed inset-0 bg-black/55 hidden items-center justify-center p-4 z-50" data-pos-backdrop="split">
+    <div class="ph-anim-modal pos-surface bg-[#FFFFFF] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b border-[#ECECEF] pb-3">
+        <div>
+          <h3 class="font-display text-xl font-black">✂️ Diviser / Paiement Mixte</h3>
+          <p class="text-xs text-[#6B7280] font-semibold">Total ticket : <strong id="pos-split-total-lbl" class="text-brand">0,00 €</strong></p>
+        </div>
+        <button type="button" data-pos-act="close-split" class="pos-subsurface bg-[#F7F7F8] w-9 h-9 rounded-xl font-black text-lg">&times;</button>
+      </div>
+
+      <!-- Parts égales -->
+      <div class="space-y-2">
+        <div class="text-[11px] font-extrabold uppercase text-[#6B7280]">Division à parts égales</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-pos-act="compute-split" data-val="2" class="py-2.5 rounded-xl bg-[#F7F7F8] hover:bg-[#F3E8FF] border border-[#E2E8F0] font-display font-black text-sm">÷ 2</button>
+          <button type="button" data-pos-act="compute-split" data-val="3" class="py-2.5 rounded-xl bg-[#F7F7F8] hover:bg-[#F3E8FF] border border-[#E2E8F0] font-display font-black text-sm">÷ 3</button>
+          <button type="button" data-pos-act="compute-split" data-val="4" class="py-2.5 rounded-xl bg-[#F7F7F8] hover:bg-[#F3E8FF] border border-[#E2E8F0] font-display font-black text-sm">÷ 4</button>
+        </div>
+        <div id="pos-equal-split-result" class="hidden rounded-xl bg-[#F3E8FF] border border-[#D8B4FE] p-3 text-center"></div>
+      </div>
+
+      <!-- Paiement Mixte -->
+      <div class="space-y-2 pt-2 border-t border-[#ECECEF]">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase text-[#6B7280]">Paiement mixte (ex: 10 € Espèces + reste CB)</span>
+          <span class="text-xs font-black text-[#D62828]">Reste : <span id="pos-split-remaining">0,00 €</span></span>
+        </div>
+        <div class="flex gap-1.5">
+          <select id="pos-split-method" class="pos-subsurface bg-[#F7F7F8] border border-[#ECECEF] rounded-xl px-2.5 py-2 text-xs font-extrabold">
+            <option value="cod">💵 Espèces</option>
+            <option value="kiosk_nfc">💳 CB / TPE</option>
+            <option value="ticket_resto">🍽️ Ticket Resto / Swile</option>
+          </select>
+          <input id="pos-split-amount" type="number" step="0.50" min="0.50" placeholder="Montant €" class="pos-subsurface flex-1 min-w-0 bg-[#F7F7F8] border border-[#ECECEF] rounded-xl px-3 py-2 text-xs font-extrabold">
+          <button type="button" data-pos-act="add-split-part" class="px-3.5 py-2 rounded-xl bg-[#111827] text-[#FFFFFF] text-xs font-extrabold shrink-0">+ Ajouter</button>
+        </div>
+        <div id="pos-split-parts-list" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" data-pos-act="clear-splits-close" class="pos-subsurface px-4 py-2.5 rounded-xl bg-[#F1F5F9] text-xs font-extrabold">Réinitialiser</button>
+        <button type="button" data-pos-act="apply-splits-close" class="flex-1 py-2.5 rounded-xl bg-brand text-[#FFFFFF] font-display font-extrabold text-sm">Appliquer au règlement</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CLÔTURE DE CAISSE VISUELLE (PROTÉGÉE PIN MANAGER) -->
+  <div id="pos-z-modal" class="ph-anim-backdrop fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50" data-pos-backdrop="zmodal">
+    <div class="ph-anim-modal pos-surface bg-[#FFFFFF] rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-[#ECECEF] pb-3 shrink-0">
+        <div>
+          <span class="inline-block bg-[#FEF3C7] text-[#92400E] text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">Clôture de caisse — Manager</span>
+          <h3 class="font-display text-2xl font-black mt-1">📊 Résumé &amp; Clôture du jour</h3>
+          <p id="pos-z-meta" class="text-xs text-[#6B7280] font-semibold">Chargement des encaissements...</p>
+        </div>
+        <button type="button" data-pos-act="close-zmodal" class="pos-subsurface bg-[#F7F7F8] w-9 h-9 rounded-xl font-black text-lg">&times;</button>
+      </div>
+      <div id="pos-z-body" class="flex-1 overflow-y-auto space-y-4"></div>
+      <div class="flex gap-2 pt-3 border-t border-[#ECECEF] shrink-0">
+        <button type="button" data-pos-act="close-zmodal" class="pos-subsurface px-4 py-3 rounded-xl bg-[#F1F5F9] text-xs font-extrabold">Fermer</button>
+        <a id="pos-z-csv-link" href="/api/pos/daily-z?format=csv" download class="flex-1 py-3 px-4 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] font-display font-extrabold text-sm text-center">
+          ⬇ Télécharger Z CSV
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE GESTE COMMERCIAL & CODE AVOIR UNIQUE -->
+  <div id="pos-voucher-modal" class="ph-anim-backdrop fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50" data-pos-backdrop="voucher">
+    <div class="ph-anim-modal pos-surface bg-[#FFFFFF] rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-[#ECECEF] pb-3 shrink-0">
+        <div>
+          <h3 class="font-display text-xl font-black text-[#1C1917]">Geste commercial &amp; Code Avoir</h3>
+          <p class="text-xs text-[#57534E] font-medium mt-0.5">Crée un code à usage unique utilisable sur le site, la borne ou la caisse.</p>
+        </div>
+        <button type="button" data-pos-act="close-voucher" class="pos-subsurface bg-[#F7F7F8] w-9 h-9 rounded-xl font-black text-lg">&times;</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-4">
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-[#44403C]">Montant de l'avoir (€)</div>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-pos-act="voucher-preset" data-val="5" class="py-2 rounded-xl bg-[#F7F7F8] hover:bg-[#1C1917] hover:text-white border border-[#E2E8F0] text-xs font-extrabold">5 €</button>
+            <button type="button" data-pos-act="voucher-preset" data-val="10" class="py-2 rounded-xl bg-[#F7F7F8] hover:bg-[#1C1917] hover:text-white border border-[#E2E8F0] text-xs font-extrabold">10 €</button>
+            <button type="button" data-pos-act="voucher-preset" data-val="15" class="py-2 rounded-xl bg-[#F7F7F8] hover:bg-[#1C1917] hover:text-white border border-[#E2E8F0] text-xs font-extrabold">15 €</button>
+            <button type="button" data-pos-act="voucher-preset" data-val="20" class="py-2 rounded-xl bg-[#F7F7F8] hover:bg-[#1C1917] hover:text-white border border-[#E2E8F0] text-xs font-extrabold">20 €</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="pos-voucher-amt" type="number" step="0.50" min="0.50" max="200" value="10" placeholder="Montant libre €" class="pos-subsurface bg-[#F7F7F8] border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs font-extrabold">
+            <input id="pos-voucher-order" type="text" placeholder="N° commande (optionnel)" class="pos-subsurface bg-[#F7F7F8] border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs font-bold">
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="pos-voucher-reason" class="block text-xs font-bold text-[#44403C]">Motif (obligatoire pour la traçabilité)</label>
+          <select id="pos-voucher-reason" class="w-full pos-subsurface bg-[#F7F7F8] border border-[#E2E8F0] rounded-xl px-3 py-2.5 text-xs font-bold">
+            <option value="Oubli article sur commande">Oubli article sur commande</option>
+            <option value="Attente trop longue">Attente trop longue</option>
+            <option value="Erreur de préparation cuisine">Erreur de préparation cuisine</option>
+            <option value="Produit arrivé froid">Produit arrivé froid</option>
+            <option value="Geste commercial fidélité">Geste commercial fidélité</option>
+          </select>
+        </div>
+
+        <div id="pos-voucher-err" class="hidden rounded-xl p-2.5 bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs font-bold"></div>
+
+        <button type="button" id="pos-voucher-create-btn" data-pos-act="create-voucher" class="w-full py-3 rounded-xl bg-[#1C1917] text-[#FFFFFF] font-display font-extrabold text-sm">
+          Générer le code avoir unique (valable 30 jours)
+        </button>
+
+        <div id="pos-voucher-result" class="hidden rounded-2xl p-4 bg-[#ECFDF5] border border-[#A7F3D0] space-y-2.5 text-center">
+          <div class="text-xs font-bold text-[#065F46]">Code avoir créé et actif immédiatement</div>
+          <div id="pos-voucher-code" class="font-mono text-2xl font-black tracking-wider text-[#1C1917]">AVOIR-XXXX</div>
+          <div id="pos-voucher-meta" class="text-xs font-semibold text-[#047857]"></div>
+          <div class="flex gap-2 justify-center pt-1">
+            <button type="button" data-pos-act="copy-voucher" class="px-3.5 py-2 rounded-xl bg-[#1C1917] text-white text-xs font-bold">Copier le code</button>
+            <button type="button" data-pos-act="print-voucher" class="px-3.5 py-2 rounded-xl bg-white border border-[#A7F3D0] text-[#065F46] text-xs font-bold">Imprimer le bon</button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-[#ECECEF] space-y-2">
+          <div class="text-xs font-bold text-[#57534E]">Derniers avoirs émis</div>
+          <div id="pos-voucher-list" class="space-y-1.5 text-xs text-[#57534E]">Chargement...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <script src="/assets/js/pos-app.js"></script>
+</body>
+</html>

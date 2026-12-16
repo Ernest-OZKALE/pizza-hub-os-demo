@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guides Pizza Hub OS — Espace Restaurateurs et Partenaires Revendeurs</title>
+  <meta name="description" content="Guide opérationnel pour les restaurateurs (réglages de l'extension, caisse POS, KDS, borne, clôture de caisse) et pour les partenaires revendeurs (installation client, Dashboard Admin licences).">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="canonical" href="https://pizza.nodecore.dev/guides">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Pizza Hub OS">
+  <meta property="og:title" content="Guides pratiques Pizza Hub OS — Restaurateurs et Revendeurs">
+  <meta property="og:description" content="Procédures complètes : réglages WordPress, borne tactile, caisse POS multi-TVA, cuisine KDS 3 colonnes, clôture de caisse et déploiement revendeur.">
+  <meta property="og:url" content="https://pizza.nodecore.dev/guides">
+  <meta property="og:image" content="https://pizza.nodecore.dev/assets/landing/pos-counter-live.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/assets/css/tailwind.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Une commande borne payer au comptoir n'apparaît pas encore en cuisine",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "C'est une protection contre les commandes abandonnées. Ouvrez l'onglet À encaisser sur la caisse POS et validez le règlement pour transmettre la commande en cuisine."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Puis-je activer ou retirer le code PIN équipier sur la caisse ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Oui. Dans WordPress, ouvrez Pizza Hub / Contrôle Total & Modules / Caisse POS Pro et basculez l'interrupteur Verrouillage par Code PIN équipier."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Mes clients voient-ils une mention d'abonnement ou de tarifs logiciel sur mon site ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Jamais. Le site WordPress, la borne, l'application table et les guides internes sont 100 % marque blanche au nom de l'établissement."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-subtle: #F7F7F8;
+      --surface: #FFFFFF;
+      --ink: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #71717A;
+      --border-warm: rgba(24, 24, 27, 0.09);
+      --border-strong: rgba(24, 24, 27, 0.18);
+      --accent: #B91C1C;
+      --accent-hover: #991B1B;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html {
+      scroll-behavior: smooth;
+      scrollbar-color: rgba(24, 24, 27, 0.22) transparent;
+      scrollbar-width: thin;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: var(--bg-page);
+      caret-color: var(--accent);
+    }
+    ::selection { background: #FEF2F2; color: #991B1B; }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+    a { text-underline-offset: 4px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .warm-border { border-color: var(--border-warm); }
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      transition: background-color 150ms ease, transform 140ms var(--ease-out);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.97); transition: transform 100ms var(--ease-out); }
+    .btn-ink {
+      background: var(--ink);
+      color: #FFFFFF;
+      transition: background-color 150ms ease, transform 140ms var(--ease-out);
+    }
+    .btn-ink:hover { background: #27272A; }
+    .btn-ink:active { transform: scale(0.97); transition: transform 100ms var(--ease-out); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid rgba(24, 24, 27, 0.16);
+      transition: background-color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out);
+    }
+    .btn-outline:hover { background: #F4F4F5; border-color: rgba(24, 24, 27, 0.28); }
+    .btn-outline:active { transform: scale(0.97); transition: transform 100ms var(--ease-out); }
+
+    .role-choice {
+      background: var(--surface);
+      border: 1px solid var(--border-warm);
+      transition: transform 200ms var(--ease-out), border-color 160ms ease, box-shadow 200ms var(--ease-out), background-color 160ms ease;
+    }
+    .role-choice:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 30px rgba(24, 24, 27, 0.06);
+    }
+    .role-choice:active { transform: scale(0.99); }
+    .role-choice[aria-selected="true"] {
+      border-color: var(--ink);
+      box-shadow: 0 14px 36px rgba(24, 24, 27, 0.08);
+    }
+    .role-choice[aria-selected="true"] .role-indicator {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .photo-frame img {
+      transition: transform 320ms var(--ease-out);
+    }
+    .photo-frame:hover img {
+      transform: scale(1.02);
+    }
+
+    .topic-pill {
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out);
+    }
+    .topic-pill:active { transform: scale(0.97); }
+
+    .guide-anchor { scroll-margin-top: 96px; }
+    details summary { list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .chev-icon { transform: rotate(180deg); }
+    .chev-icon { transition: transform 180ms var(--ease-out); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+    html { -webkit-tap-highlight-color: transparent; }
+    a, button, summary, [role="button"] { touch-action: manipulation; }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body class="antialiased">
+
+  <!-- NAVIGATION UNIFIÉE -->
+  <header class="sticky top-0 z-40 bg-white/92 backdrop-blur-md border-b warm-border">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <a href="/guides.html" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-lg bg-[#B91C1C] text-white font-display font-semibold text-sm flex items-center justify-center">PH</span>
+        <span class="font-display font-semibold text-lg text-[#18181B]">Pizza Hub OS</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-[#52525B]" aria-label="Navigation principale">
+        <a href="/#solution" class="hover:text-[#18181B] transition-colors">La solution</a>
+        <a href="/#tarifs" class="hover:text-[#18181B] transition-colors">Offre restaurateurs</a>
+        <a href="/#revendeurs" class="hover:text-[#18181B] transition-colors">Devenir revendeur</a>
+        <a href="/guides" class="text-[#18181B] font-semibold" aria-current="page">Guides</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a href="/opening-checklist.html" class="hidden sm:inline-flex px-3.5 py-2 rounded-lg border warm-border bg-white text-xs font-semibold text-[#18181B] hover:bg-[#F4F4F5] transition-colors">Checklist Ouverture &amp; Menu A4</a>
+        <a href="/reseller.html" class="inline-flex px-3.5 py-2 rounded-lg border warm-border bg-white text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5] transition-colors">Connexion revendeur</a>
+        <a href="/#demo" class="px-4 py-2 rounded-lg btn-ink text-xs sm:text-sm font-medium">Essai gratuit 14 jours</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- EN-TÊTE ET SÉLECTEUR PAR PROFIL -->
+  <section class="pt-12 pb-14 sm:pt-16 sm:pb-16 border-b warm-border bg-[#F7F7F8]">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6">
+      <div class="max-w-3xl space-y-4">
+        <h1 class="font-display text-3xl sm:text-5xl text-[#18181B] leading-[1.1]">
+          Guides pratiques Pizza Hub OS
+        </h1>
+        <p class="text-base sm:text-lg text-[#52525B] leading-relaxed max-w-[64ch]">
+          Sélectionnez votre profil ci-dessous pour accéder aux procédures adaptées à l'exploitation quotidienne de votre établissement ou au déploiement client.
+        </p>
+      </div>
+
+      <div class="mt-9 grid grid-cols-1 md:grid-cols-2 gap-5" role="tablist" aria-label="Choix du profil de guide">
+        <button type="button" id="tab-restaurateur" role="tab" aria-selected="true" aria-controls="panel-restaurateur" data-guide-role="restaurateur" class="role-choice text-left rounded-2xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-4">
+              <span class="w-10 h-10 rounded-xl bg-[#F4F4F5] text-[#18181B] flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 11l19-9-9 19-2-8-8-2z"/>
+                </svg>
+              </span>
+              <span class="role-indicator inline-flex items-center px-2.5 py-1 rounded-md border warm-border text-xs font-medium text-[#52525B]">
+                Parcours restaurateur
+              </span>
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl text-[#18181B]">
+              Vous êtes restaurateur ?
+            </h2>
+            <p class="text-sm text-[#52525B] leading-relaxed">
+              Comprendre chaque réglage de votre extension WordPress, configurer vos écrans sans jargon technique et conduire votre service du matin jusqu'à la clôture de caisse.
+            </p>
+          </div>
+          <div class="text-sm font-medium text-[#18181B] underline">
+            Lire le guide restaurateur
+          </div>
+        </button>
+
+        <button type="button" id="tab-revendeur" role="tab" aria-selected="false" aria-controls="panel-revendeur" data-guide-role="revendeur" class="role-choice text-left rounded-2xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-4">
+              <span class="w-10 h-10 rounded-xl bg-[#F4F4F5] text-[#18181B] flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                </svg>
+              </span>
+              <span class="role-indicator inline-flex items-center px-2.5 py-1 rounded-md border warm-border text-xs font-medium text-[#52525B]">
+                Accès partenaire
+              </span>
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl text-[#18181B]">
+              Vous souhaitez devenir revendeur ?
+            </h2>
+            <p class="text-sm text-[#52525B] leading-relaxed">
+              Découvrir l'extension et le thème à installer chez vos clients restaurateurs, piloter votre portefeuille depuis le Dashboard Admin licences et nous adresser votre demande.
+            </p>
+          </div>
+          <div class="text-sm font-medium text-[#18181B] underline">
+            Voir le guide revendeur et le formulaire
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PARCOURS A : VOUS ÊTES RESTAURATEUR ?                                 -->
+  <!-- ===================================================================== -->
+  <main id="panel-restaurateur" role="tabpanel" aria-labelledby="tab-restaurateur">
+    <div class="bg-white border-b warm-border">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap" role="group" aria-label="Filtrer par sujet restaurateur">
+          <button type="button" data-rfilter="all" class="topic-pill px-3.5 py-2 rounded-lg bg-[#18181B] text-white text-xs font-medium cursor-pointer">Tout le guide</button>
+          <button type="button" data-rfilter="web" class="topic-pill px-3.5 py-2 rounded-lg bg-[#F4F4F5] text-[#3F3F46] hover:text-[#18181B] text-xs font-medium cursor-pointer">Boutons de l'extension</button>
+          <button type="button" data-rfilter="kiosk" class="topic-pill px-3.5 py-2 rounded-lg bg-[#F4F4F5] text-[#3F3F46] hover:text-[#18181B] text-xs font-medium cursor-pointer">Borne &amp; Service</button>
+          <button type="button" data-rfilter="pos" class="topic-pill px-3.5 py-2 rounded-lg bg-[#F4F4F5] text-[#3F3F46] hover:text-[#18181B] text-xs font-medium cursor-pointer">Caisse POS &amp; Clôture de caisse</button>
+          <button type="button" data-rfilter="kds" class="topic-pill px-3.5 py-2 rounded-lg bg-[#F4F4F5] text-[#3F3F46] hover:text-[#18181B] text-xs font-medium cursor-pointer">Cuisine KDS</button>
+          <button type="button" data-rfilter="tv-table" class="topic-pill px-3.5 py-2 rounded-lg bg-[#F4F4F5] text-[#3F3F46] hover:text-[#18181B] text-xs font-medium cursor-pointer">TV 4K &amp; Table QR</button>
+        </div>
+        <div class="text-xs text-[#71717A] tabular-nums">
+          Avancement mise en route : <strong id="guide-progress-txt" class="text-[#18181B] font-semibold">0 / 6</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 py-14 sm:py-16 space-y-16">
+
+      <!-- SECTION : LES BOUTONS DE VOTRE EXTENSION WORDPRESS -->
+      <section id="r-extension" data-rtopic="web" class="guide-anchor space-y-8">
+        <div class="max-w-3xl space-y-3">
+          <h2 class="font-display text-2xl sm:text-3xl text-[#18181B]">
+            Piloter les boutons de votre extension WordPress
+          </h2>
+          <p class="text-base text-[#52525B] leading-relaxed">
+            Dans votre administration WordPress, ouvrez le menu <strong>Pizza Hub / Contrôle Total &amp; Modules</strong>. Tout se règle par interrupteurs marche / arrêt répartis par domaine fonctionnel. Un clic sur <strong>Enregistrer</strong> met à jour vos écrans instantanément.
+          </p>
+        </div>
+
+        <div class="bg-[#F7F7F8] border warm-border rounded-2xl divide-y divide-[rgba(24,24,27,0.08)] overflow-hidden">
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">Identité, Thème &amp; Polices</h3>
+              <p class="text-xs text-[#71717A] mt-0.5">Apparence générale de vos écrans</p>
+            </div>
+            <div class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed space-y-2">
+              <p>Choisissez votre ambiance parmi les <strong>10 thèmes marque blanche</strong>, importez votre logo et vos photos, puis ajustez la police des titres et leur graisse. L'aperçu en haut de l'onglet montre immédiatement le rendu avant d'enregistrer.</p>
+              <p class="text-xs text-[#71717A]">Bouton utile : « Utiliser la couleur du thème » réinitialise une couleur personnalisée sans toucher au reste.</p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">Site Web, Commande &amp; Avis Google</h3>
+              <p class="text-xs text-[#71717A] mt-0.5">Ce que voient vos clients en ligne</p>
+            </div>
+            <div class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed space-y-2">
+              <p>Activez ou coupez librement vos modes de retrait : <strong>Sur place</strong>, <strong>À emporter</strong> et <strong>Livraison</strong>. Vous choisissez aussi d'afficher les avis clients, le lien de collecte d'avis Google 5 étoiles en fin de commande, votre histoire, les codes promo et les allergènes.</p>
+              <p class="text-xs text-[#71717A]">Réglage rapide : sélectionnez 4, 6 ou 8 plats mis en avant sur votre page d'accueil.</p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">Borne Tactile &amp; Bipeurs</h3>
+              <p class="text-xs text-[#71717A] mt-0.5">Parcours autonome en salle</p>
+            </div>
+            <div class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed space-y-2">
+              <p>Activez le <strong>Paiement au comptoir</strong>, les suggestions de boissons et desserts avant règlement, la saisie du numéro de bipeur client et le délai de retour automatique à l'écran de veille (90 secondes par défaut).</p>
+              <p class="text-xs text-[#71717A]">Sécurité recommandée : laissez « Envoyer en cuisine avant paiement comptoir » désactivé pour éviter tout impayé.</p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">Caisse POS Pro</h3>
+              <p class="text-xs text-[#71717A] mt-0.5">Masquez les boutons superflus</p>
+            </div>
+            <div class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed space-y-2">
+              <p>Ne gardez à l'écran que ce dont votre équipe a besoin : <strong>Tables &amp; Plan</strong>, <strong>Grille Bipeurs #1 à #24</strong>, <strong>Partage d'addition</strong>, <strong>Mise en attente (Parking)</strong>, <strong>Remises</strong>, <strong>Offerts</strong>, <strong>Tickets Restaurant (plafond 25 €)</strong>, <strong>Tiroir-caisse</strong> et <strong>Bilan en cours & Clôture de caisse</strong>.</p>
+              <p class="text-xs text-[#71717A]">Option libre : l'interrupteur « Verrouillage par Code PIN équipier » s'active ou se coupe en un clic selon votre organisation.</p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">Cuisine KDS &amp; Suivi</h3>
+              <p class="text-xs text-[#71717A] mt-0.5">Cadence devant le four</p>
+            </div>
+            <div class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed space-y-2">
+              <p>Activez les alertes sonores à l'arrivée d'un bon, la sonnerie bipeur directe depuis le ticket prêt, la mise en pause ou le marquage prioritaire, l'annulation tracée depuis la cuisine et vos seuils d'alerte (ex. 8 min en orange, 15 min en rouge).</p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">TV 4K &amp; App Table QR</h3>
+              <p class="text-xs text-[#71717A] mt-0.5">Affichage salle et commande à table</p>
+            </div>
+            <div class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed space-y-2">
+              <p>Réglez la durée de rotation de vos diapositives sur l'écran TV 4K (12 secondes par défaut) et autorisez le panier partagé pour que plusieurs convives commandent ensemble depuis le QR code de leur table.</p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">Stocks, Coût des plats, TPE &amp; Livraison</h3>
+              <p class="text-xs text-[#71717A] mt-0.5">Modules avancés de votre barre latérale</p>
+            </div>
+            <div class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed space-y-2">
+              <p>Suivez vos matières premières et marges dans <strong>Stocks & Coût des plats</strong> (avec rupture Ruptures de stock automatique), envoyez le montant directement sur votre lecteur de carte (Stripe Terminal ou SumUp) via le bouton <strong>Envoyer au TPE</strong> de la caisse, et configurez vos zones postales, la passerelle HubRise (Uber Eats / Deliveroo) ainsi que l'<strong>Écran Mobile Livreur</strong> dans <strong>Livraison &amp; Agrégateurs</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION : LES GESTES DU SERVICE QUOTIDIEN -->
+      <section id="r-service" data-rtopic="kiosk" class="guide-anchor grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-8 border-t warm-border">
+        <div class="lg:col-span-5">
+          <div class="photo-frame rounded-2xl overflow-hidden border warm-border bg-white shadow-[0_14px_36px_rgba(24,24,27,0.06)]">
+            <img src="/assets/landing/team-kitchen-human.jpg" alt="Équipe en cuisine pendant le service" width="1200" height="800" loading="lazy" class="w-full h-[320px] sm:h-[380px] object-cover">
+          </div>
+        </div>
+        <div class="lg:col-span-7 space-y-6">
+          <div class="space-y-2">
+            <h2 class="font-display text-2xl sm:text-3xl text-[#18181B]">
+              Les réflexes essentiels pendant le service
+            </h2>
+            <p class="text-base text-[#52525B] leading-relaxed">
+              Une fois vos préférences enregistrées dans WordPress, votre équipe conduit l'ensemble du service autour de quatre gestes quotidiens.
+            </p>
+          </div>
+
+          <dl class="divide-y warm-border border-t border-b warm-border">
+            <div class="py-4 space-y-1">
+              <dt class="font-display text-base text-[#18181B]">Valider une commande borne « payer au comptoir »</dt>
+              <dd class="text-sm text-[#52525B] leading-relaxed">Ouvrez l'onglet <strong>À encaisser</strong> sur la caisse POS, attribuez un bipeur libre si besoin et choisissez le moyen de paiement : le bon part immédiatement sur l'écran cuisine.</dd>
+            </div>
+
+            <div class="py-4 space-y-1">
+              <dt class="font-display text-base text-[#18181B]">Signaler une rupture de stock (Ruptures de stock)</dt>
+              <dd class="text-sm text-[#52525B] leading-relaxed">Cliquez sur <strong>Ruptures de stock</strong> en caisse et touchez le plat épuisé : il disparaît aussitôt du site web, de la borne tactile, de l'app table QR et s'affiche barré sur votre TV 4K.</dd>
+            </div>
+
+            <div class="py-4 space-y-1">
+              <dt class="font-display text-base text-[#18181B]">Mettre en pause les commandes en ligne</dt>
+              <dd class="text-sm text-[#52525B] leading-relaxed">En cas d'affluence en salle, activez <strong>Pause Web</strong> depuis la caisse : les clients en ligne voient un message d'attente temporaire pendant que votre comptoir continue d'encaisser normalement.</dd>
+            </div>
+
+            <div class="py-4 space-y-1">
+              <dt class="font-display text-base text-[#18181B]">Encaisser même sans connexion Internet</dt>
+              <dd class="text-sm text-[#52525B] leading-relaxed">Si votre box coupe, un bandeau ambre vous informe du passage hors-ligne. Continuez d'encaisser : chaque ticket est gardé en mémoire locale et envoyé automatiquement sans doublon dès le retour du réseau.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- SECTION : CUISINE KDS & TV / TABLE QR -->
+      <section id="r-kds-tv" data-rtopic="kds" class="guide-anchor pt-8 border-t warm-border space-y-8">
+        <div class="max-w-3xl space-y-2">
+          <h2 class="font-display text-2xl sm:text-3xl text-[#18181B]">
+            Suivre vos commandes en cuisine et en salle
+          </h2>
+          <p class="text-base text-[#52525B] leading-relaxed">
+            Chaque étape validée en cuisine met automatiquement à jour la page de suivi client et l'affichage comptoir.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-[#F7F7F8] border warm-border rounded-2xl overflow-hidden flex flex-col">
+            <div class="photo-frame aspect-[16/10] overflow-hidden bg-[#E4E4E7]">
+              <img src="/assets/landing/kds-kitchen-live.jpg" alt="Écran cuisine KDS trois colonnes" width="1280" height="800" loading="lazy" class="w-full h-full object-cover">
+            </div>
+            <div class="p-6 space-y-3">
+              <h3 class="font-display text-lg text-[#18181B]">Écran Cuisine KDS en 3 colonnes</h3>
+              <p class="text-sm text-[#52525B] leading-relaxed">
+                Les commandes progressent de gauche à droite : <strong>Garniture</strong>, <strong>Au four</strong>, puis <strong>Prêt</strong>. Un toucher suffit pour avancer le ticket, consulter la fiche recette, biper le client ou placer un bon en priorité.
+              </p>
+            </div>
+          </div>
+
+          <div data-rtopic="tv-table" class="bg-[#F7F7F8] border warm-border rounded-2xl overflow-hidden flex flex-col">
+            <div class="photo-frame aspect-[16/10] overflow-hidden bg-[#E4E4E7]">
+              <img src="/assets/landing/tv-board-table-live.jpg" alt="TV Menu Board 4K et commande à table QR" width="1280" height="800" loading="lazy" class="w-full h-full object-cover">
+            </div>
+            <div class="p-6 space-y-3">
+              <h3 class="font-display text-lg text-[#18181B]">TV Menu Board 4K &amp; QR Code Table</h3>
+              <p class="text-sm text-[#52525B] leading-relaxed">
+                Votre TV affiche vos plats, prix et formules directement depuis WordPress sans jamais recréer d'affiche. Sur table, vos clients scannent le QR code pour commander ensemble et suivre leur addition.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION : CLÔTURE DE CAISSE, COMPTABILITÉ & CHECKLIST MÉMORISÉE -->
+      <section id="r-cloture" data-rtopic="pos" class="guide-anchor pt-8 border-t warm-border grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5 space-y-5">
+          <h2 class="font-display text-2xl sm:text-3xl text-[#18181B]">
+            Clôture de caisse du soir et documents comptables
+          </h2>
+          <p class="text-base text-[#52525B] leading-relaxed">
+            En fin de journée, toutes vos recettes et ventilations de TVA (5,5 %, 10 %, 20 %) sont déjà calculées et chaînées cryptographiquement (SHA-256).
+          </p>
+          <div class="photo-frame rounded-2xl overflow-hidden border warm-border bg-white">
+            <img src="/assets/landing/pos-counter-live.jpg" alt="Caisse tactile POS et imprimante thermique sur comptoir" width="1280" height="800" loading="lazy" class="w-full h-[240px] object-cover">
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-[#F7F7F8] border warm-border rounded-2xl p-6 sm:p-8 space-y-5">
+          <div class="flex items-center justify-between gap-4 border-b warm-border pb-4">
+            <div>
+              <h3 class="font-display text-lg text-[#18181B]">Checklist de démarrage et fin de service</h3>
+              <p class="text-xs text-[#71717A] mt-0.5">Cochez au fur et à mesure, votre progression est conservée sur cet appareil.</p>
+            </div>
+            <div class="w-24 h-1.5 rounded-sm bg-[#E4E4E7] overflow-hidden shrink-0">
+              <div id="guide-progress-bar" class="h-full bg-[#B91C1C]" style="width:0%; transition: width 220ms cubic-bezier(0.22,1,0.36,1);"></div>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-sm text-[#3F3F46]">
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border warm-border cursor-pointer hover:border-[rgba(24,24,27,0.2)] transition-colors">
+              <input type="checkbox" data-step="r_1" class="guide-cb mt-0.5 w-4 h-4 accent-[#B91C1C] shrink-0">
+              <span><strong class="text-[#18181B] font-medium block">Choisir son thème et son logo</strong>Ouvrir <strong>Contrôle Total &amp; Modules / Identité</strong> puis cliquer sur Enregistrer.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border warm-border cursor-pointer hover:border-[rgba(24,24,27,0.2)] transition-colors">
+              <input type="checkbox" data-step="r_2" class="guide-cb mt-0.5 w-4 h-4 accent-[#B91C1C] shrink-0">
+              <span><strong class="text-[#18181B] font-medium block">Masquer les boutons POS inutiles</strong>Décocher dans l'onglet <strong>Caisse POS Pro</strong> les options non utilisées (ex. tables ou code PIN).</span>
+            </label>
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border warm-border cursor-pointer hover:border-[rgba(24,24,27,0.2)] transition-colors">
+              <input type="checkbox" data-step="r_3" class="guide-cb mt-0.5 w-4 h-4 accent-[#B91C1C] shrink-0">
+              <span><strong class="text-[#18181B] font-medium block">Tester une commande complète</strong>Passer un test depuis la borne ou le site, l'encaisser en POS et l'avancer jusqu'à <strong>Prêt</strong> sur le KDS.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border warm-border cursor-pointer hover:border-[rgba(24,24,27,0.2)] transition-colors">
+              <input type="checkbox" data-step="r_4" class="guide-cb mt-0.5 w-4 h-4 accent-[#B91C1C] shrink-0">
+              <span><strong class="text-[#18181B] font-medium block">Valider la Clôture de caisse en fin de journée</strong>Dans <strong>Caisse & Clôture</strong>, compter le tiroir par coupures puis cliquer sur <strong>Valider la Clôture de caisse</strong>.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border warm-border cursor-pointer hover:border-[rgba(24,24,27,0.2)] transition-colors">
+              <input type="checkbox" data-step="r_5" class="guide-cb mt-0.5 w-4 h-4 accent-[#B91C1C] shrink-0">
+              <span><strong class="text-[#18181B] font-medium block">Vérifier le chaînage SHA-256</strong>Cliquer sur <strong>Vérifier SHA-256</strong> pour contrôler le sceau cryptographique et le Grand Total Perpétuel.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border warm-border cursor-pointer hover:border-[rgba(24,24,27,0.2)] transition-colors">
+              <input type="checkbox" data-step="r_6" class="guide-cb mt-0.5 w-4 h-4 accent-[#B91C1C] shrink-0">
+              <span><strong class="text-[#18181B] font-medium block">Transmettre l'Export FEC au comptable</strong>Télécharger le fichier FEC 18 colonnes DGFIP et l'Attestation TVA individuelle.</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUESTIONS FRÉQUENTES RESTAURATEURS -->
+      <section class="pt-8 border-t warm-border space-y-6">
+        <h2 class="font-display text-2xl sm:text-3xl text-[#18181B]">
+          Questions fréquentes des restaurateurs
+        </h2>
+        <div class="bg-[#F7F7F8] border warm-border rounded-2xl divide-y divide-[rgba(24,24,27,0.08)]">
+          <details class="p-5 sm:p-6" open>
+            <summary class="flex items-center justify-between gap-4 cursor-pointer font-medium text-sm sm:text-base text-[#18181B]">
+              <span>Une commande borne « payer au comptoir » n'apparaît pas encore en cuisine</span>
+              <svg class="chev-icon text-[#71717A] shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <p class="mt-3 text-sm text-[#52525B] leading-relaxed max-w-[70ch]">
+              C'est une protection volontaire contre les commandes abandonnées. Ouvrez l'onglet <strong>À encaisser</strong> sur la caisse POS et validez le règlement : la commande est aussitôt transmise en cuisine.
+            </p>
+          </details>
+          <details class="p-5 sm:p-6">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer font-medium text-sm sm:text-base text-[#18181B]">
+              <span>Puis-je activer ou retirer le code PIN équipier sur la caisse ?</span>
+              <svg class="chev-icon text-[#71717A] shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <p class="mt-3 text-sm text-[#52525B] leading-relaxed max-w-[70ch]">
+              Oui. Dans WordPress, ouvrez <strong>Pizza Hub / Contrôle Total &amp; Modules / Caisse POS Pro</strong> et basculez l'interrupteur « Verrouillage par Code PIN équipier ».
+            </p>
+          </details>
+          <details class="p-5 sm:p-6">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer font-medium text-sm sm:text-base text-[#18181B]">
+              <span>Mes clients voient-ils une mention d'abonnement ou de tarifs logiciel sur mon site ?</span>
+              <svg class="chev-icon text-[#71717A] shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <p class="mt-3 text-sm text-[#52525B] leading-relaxed max-w-[70ch]">
+              Jamais. Votre site WordPress, votre borne, votre app table et vos guides internes dans WordPress sont 100 % marque blanche à votre nom.
+            </p>
+          </details>
+        </div>
+
+        <div class="bg-[#F7F7F8] border warm-border rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="space-y-1">
+            <h3 class="font-display text-xl text-[#18181B]">Prêt à équiper votre établissement ?</h3>
+            <p class="text-sm text-[#52525B]">Testez gratuitement pendant 14 jours ou configurez votre pack matériel et accompagnement.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <a href="/#tarifs" class="px-5 py-3 rounded-xl btn-primary text-sm font-medium">Voir l'offre restaurateurs</a>
+            <a href="/#demo" class="px-5 py-3 rounded-xl btn-outline text-sm font-medium">Essai gratuit 14 jours</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PARCOURS B : VOUS SOUHAITEZ DEVENIR REVENDEUR ?                       -->
+  <!-- ===================================================================== -->
+  <main id="panel-revendeur" role="tabpanel" aria-labelledby="tab-revendeur" class="hidden">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 py-14 sm:py-16 space-y-16">
+
+      <!-- INTRO PARTENAIRE + PHOTO HUMAINE -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6 space-y-5">
+          <h2 class="font-display text-3xl sm:text-4xl text-[#18181B] leading-tight">
+            Déployez Pizza Hub OS chez vos clients restaurateurs et pilotez vos licences en autonomie
+          </h2>
+          <p class="text-base text-[#52525B] leading-relaxed">
+            Que vous soyez installateur de matériel CHR, agence digitale, intégrateur WordPress ou distributeur régional, nous vous fournissons l'ensemble des outils techniques pour installer chaque restaurant en 15 minutes et gérer votre parc depuis votre propre espace.
+          </p>
+          <div class="pt-1 flex flex-wrap items-center gap-3">
+            <a href="#formulaire-revendeur" class="px-5 py-3 rounded-xl btn-primary text-sm font-medium">Demander mon accès revendeur</a>
+            <a href="/reseller.html" class="px-5 py-3 rounded-xl btn-ink text-sm font-medium">Connexion Dashboard Revendeur</a>
+            <a href="#installation-revendeur" class="px-5 py-3 rounded-xl btn-outline text-sm font-medium">Voir la procédure d'installation</a>
+          </div>
+        </div>
+        <div class="lg:col-span-6">
+          <div class="photo-frame rounded-2xl overflow-hidden border warm-border bg-white shadow-[0_14px_36px_rgba(24,24,27,0.06)]">
+            <img src="/assets/landing/reseller-partner.jpg" alt="Partenaire présentant la solution sur tablette à un restaurateur" width="1200" height="800" loading="lazy" class="w-full h-[300px] sm:h-[360px] object-cover">
+          </div>
+        </div>
+      </section>
+
+      <!-- CE QUE VOUS INSTALLEZ (EXTENSION + THÈME) -->
+      <section class="pt-8 border-t warm-border space-y-8">
+        <div class="max-w-3xl space-y-2">
+          <h2 class="font-display text-2xl sm:text-3xl text-[#18181B]">
+            Comprendre les deux briques WordPress livrées à vos clients
+          </h2>
+          <p class="text-base text-[#52525B] leading-relaxed">
+            Les deux archives sont optimisées sous 8 Mo pour passer sans restriction sur tous les hébergements mutualisés et serveurs WordPress standards.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-[#F7F7F8] border warm-border rounded-2xl p-6 sm:p-7 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="font-display text-xl text-[#18181B]">L'extension WordPress</h3>
+              <span class="px-2.5 py-1 rounded-md bg-white border warm-border text-xs font-mono text-[#3F3F46] tabular-nums">pizza-hub-manager.zip — 2,0 Mo</span>
+            </div>
+            <p class="text-sm text-[#52525B] leading-relaxed">
+              Le pont opérationnel entre la boutique WooCommerce du restaurateur et le serveur temps réel Pizza Hub OS.
+            </p>
+            <ul class="space-y-2.5 text-sm text-[#3F3F46] pt-1">
+              <li class="flex items-start gap-2.5">
+                <svg class="mt-0.5 text-[#B91C1C] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Gère la connexion par clé de licence <code class="text-xs bg-white border warm-border px-1.5 py-0.5 rounded">PH-XXXX-XXXX</code> et identifiant tenant.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="mt-0.5 text-[#B91C1C] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Installe l'interface <strong>Contrôle Total &amp; Modules</strong> (réglages clairs par onglet pour le client) et les guides marque blanche intégrés.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="mt-0.5 text-[#B91C1C] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Diffuse les changements de thème, de carte ou de rupture de stock en direct vers la Borne, le POS, le KDS et la TV 4K.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-[#F7F7F8] border warm-border rounded-2xl p-6 sm:p-7 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="font-display text-xl text-[#18181B]">Le thème vitrine restaurant</h3>
+              <span class="px-2.5 py-1 rounded-md bg-white border warm-border text-xs font-mono text-[#3F3F46] tabular-nums">pizza-hub-storefront.zip — 6,6 Mo</span>
+            </div>
+            <p class="text-sm text-[#52525B] leading-relaxed">
+              Un thème WooCommerce clé en main conçu pour la commande en ligne sans commission, personnalisable sans écrire une ligne de code.
+            </p>
+            <ul class="space-y-2.5 text-sm text-[#3F3F46] pt-1">
+              <li class="flex items-start gap-2.5">
+                <svg class="mt-0.5 text-[#B91C1C] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Inclut <strong>10 thèmes complets</strong> (bistrot, pizzeria, burger, street-food, moderne) pilotés depuis l'extension.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="mt-0.5 text-[#B91C1C] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Crée automatiquement les pages <strong>/commander/</strong> (carte + personnalisation rapide) et <strong>/suivi-commande/</strong> (statut temps réel).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="mt-0.5 text-[#B91C1C] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>100 % marque blanche : aucune référence commerciale à Pizza Hub OS sur le site public de votre client.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROCÉDURE D'INSTALLATION CLIENT -->
+      <section id="installation-revendeur" class="guide-anchor pt-8 border-t warm-border space-y-8">
+        <div class="max-w-3xl space-y-2">
+          <h2 class="font-display text-2xl sm:text-3xl text-[#18181B]">
+            Installer la solution chez un client restaurateur
+          </h2>
+          <p class="text-base text-[#52525B] leading-relaxed">
+            La mise en service complète d'un nouvel établissement prend environ 15 minutes une fois le domaine WordPress prêt.
+          </p>
+        </div>
+
+        <div class="bg-[#F7F7F8] border warm-border rounded-2xl divide-y divide-[rgba(24,24,27,0.08)]">
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">Créer la licence client</h3>
+            </div>
+            <p class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed">
+              Depuis votre Dashboard Admin revendeur, ajoutez le restaurant. Le système génère un identifiant isolé (<code class="text-xs bg-white border warm-border px-1.5 py-0.5 rounded">tenant_id</code>), une clé de licence <code class="text-xs bg-white border warm-border px-1.5 py-0.5 rounded">PH-XXXX-XXXX</code> et les liens dédiés vers sa Borne, sa Caisse POS, son KDS et sa TV 4K.
+            </p>
+          </div>
+
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">Téléverser l'extension et le thème</h3>
+            </div>
+            <p class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed">
+              Sur le WordPress du client (avec WooCommerce activé), téléversez <strong>pizza-hub-manager.zip</strong> dans <strong>Extensions / Ajouter</strong> puis <strong>pizza-hub-storefront.zip</strong> dans <strong>Apparence / Thèmes / Ajouter</strong>.
+            </p>
+          </div>
+
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">Relier WooCommerce en Lecture / Écriture</h3>
+            </div>
+            <p class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed">
+              Dans <strong>WooCommerce / Réglages / Avancé / API REST</strong>, créez une clé avec les permissions <strong>Lecture / Écriture</strong> (indispensable pour synchroniser les statuts de commande sans erreur <code class="text-xs bg-white border warm-border px-1.5 py-0.5 rounded">401</code>). Saisissez ensuite la licence et l'adresse du serveur dans <strong>Pizza Hub / Réglages</strong>.
+            </p>
+          </div>
+
+          <div class="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <h3 class="font-display text-base text-[#18181B]">Ouvrir les écrans et le pont 80mm</h3>
+            </div>
+            <p class="lg:col-span-8 text-sm text-[#52525B] leading-relaxed">
+              Configurez la charte du client dans <strong>Contrôle Total &amp; Modules</strong>, ouvrez l'URL borne en plein écran sur le terminal salle, l'URL POS sur la caisse (avec le pont local <code class="text-xs bg-white border warm-border px-1.5 py-0.5 rounded">print-bridge</code> pour l'imprimante thermique 80mm, le tiroir-caisse, les bipeurs et le terminal CB physique TPE), l'écran KDS en cuisine, ainsi que l'<strong>Écran Mobile Livreur</strong> (<code class="text-xs bg-white border warm-border px-1.5 py-0.5 rounded">/driver.html</code>) si le restaurant dispose de ses propres livreurs.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VOTRE DASHBOARD ADMIN POUR LES LICENCES -->
+      <section class="pt-8 border-t warm-border grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5 space-y-2">
+          <h2 class="font-display text-2xl sm:text-3xl text-[#18181B]">
+            Votre Dashboard Admin pour piloter vos licences
+          </h2>
+          <p class="text-base text-[#52525B] leading-relaxed">
+            Dès validation de votre partenariat, vous recevez un accès dédié à votre espace d'administration revendeur pour suivre votre portefeuille en autonomie.
+          </p>
+        </div>
+
+        <dl class="lg:col-span-7 divide-y warm-border border-t border-b warm-border">
+          <div class="py-5 space-y-1.5">
+            <dt class="font-display text-lg text-[#18181B]">Gestion directe de vos clés licences</dt>
+            <dd class="text-sm text-[#52525B] leading-relaxed">
+              Créez des espaces d'essai 14 jours pour vos démonstrations, activez une licence définitive à la signature ou suspendez un compte en un clic.
+            </dd>
+          </div>
+
+          <div class="py-5 space-y-1.5">
+            <dt class="font-display text-lg text-[#18181B]">Portefeuille client isolé</dt>
+            <dd class="text-sm text-[#52525B] leading-relaxed">
+              Vous accédez uniquement à vos propres établissements, leurs statuts de synchronisation WooCommerce et leurs archives de mise à jour.
+            </dd>
+          </div>
+
+          <div class="py-5 space-y-1.5">
+            <dt class="font-display text-lg text-[#18181B]">Kit déploiement signé et documenté</dt>
+            <dd class="text-sm text-[#52525B] leading-relaxed">
+              Téléchargez à tout moment les dernières versions signées du plugin, du thème vitrine, du pont d'impression 80mm et des grilles partenaires.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- FORMULAIRE DE DEMANDE REVENDEUR -->
+      <section id="formulaire-revendeur" class="guide-anchor pt-8 border-t warm-border">
+        <div class="bg-[#F7F7F8] border warm-border rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <h2 class="font-display text-2xl sm:text-3xl text-[#18181B]">
+              Demander votre accès revendeur
+            </h2>
+            <p class="text-sm sm:text-base text-[#52525B] leading-relaxed">
+              Présentez-nous votre activité et le volume d'établissements envisagé. Nous vous recontactons sous 24 heures ouvrées pour ouvrir votre Dashboard Admin licences, partager les conditions partenaires et vous remettre votre kit d'installation.
+            </p>
+            <div class="pt-2 space-y-2.5 text-sm text-[#3F3F46]">
+              <div class="flex items-center gap-2.5">
+                <svg class="text-[#B91C1C] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Remises partenaires sur licences et bornes</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <svg class="text-[#B91C1C] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Environnement de démonstration prêt à présenter</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <svg class="text-[#B91C1C] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Accompagnement technique sur vos premiers déploiements</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white border warm-border rounded-2xl p-6 sm:p-8 shadow-[0_12px_34px_rgba(24,24,27,0.05)]">
+            <form id="guides-partner-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="gp-company" class="block text-xs font-medium text-[#3F3F46] mb-1.5">Société ou agence *</label>
+                  <input id="gp-company" type="text" required placeholder="Ex: Solutions CHR Ouest" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#18181B] text-sm outline-none transition-colors">
+                </div>
+                <div>
+                  <label for="gp-name" class="block text-xs font-medium text-[#3F3F46] mb-1.5">Nom et prénom *</label>
+                  <input id="gp-name" type="text" required placeholder="Ex: Thomas Martin" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#18181B] text-sm outline-none transition-colors">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="gp-email" class="block text-xs font-medium text-[#3F3F46] mb-1.5">Email professionnel *</label>
+                  <input id="gp-email" type="email" required placeholder="contact@votre-societe.fr" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#18181B] text-sm outline-none transition-colors">
+                </div>
+                <div>
+                  <label for="gp-phone" class="block text-xs font-medium text-[#3F3F46] mb-1.5">Téléphone</label>
+                  <input id="gp-phone" type="tel" placeholder="06 12 34 56 78" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#18181B] text-sm outline-none transition-colors">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="gp-profile" class="block text-xs font-medium text-[#3F3F46] mb-1.5">Votre activité</label>
+                  <select id="gp-profile" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] text-sm outline-none">
+                    <option value="Installateur caisse / matériel CHR">Installateur caisse / matériel CHR</option>
+                    <option value="Agence web / intégrateur WordPress">Agence web / intégrateur WordPress</option>
+                    <option value="Commercial indépendant / apporteur d'affaires">Commercial indépendant / apporteur</option>
+                    <option value="Distributeur / réseau de franchises">Distributeur / réseau de franchises</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="gp-volume" class="block text-xs font-medium text-[#3F3F46] mb-1.5">Volume estimé</label>
+                  <select id="gp-volume" class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] text-sm outline-none">
+                    <option value="1 à 5 restaurants / an">1 à 5 restaurants / an</option>
+                    <option value="5 à 15 restaurants / an" selected>5 à 15 restaurants / an</option>
+                    <option value="15 à 50 restaurants / an">15 à 50 restaurants / an</option>
+                    <option value="Plus de 50 restaurants / an">Plus de 50 restaurants / an</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="gp-message" class="block text-xs font-medium text-[#3F3F46] mb-1.5">Votre projet et secteur géographique (optionnel)</label>
+                <textarea id="gp-message" rows="3" placeholder="Indiquez votre région, vos types de clients restaurateurs ou vos questions sur le Dashboard Admin licences..." class="w-full px-3.5 py-2.5 rounded-xl border warm-border bg-[#F7F7F8] focus:bg-white focus:border-[#18181B] text-sm outline-none transition-colors"></textarea>
+              </div>
+
+              <div id="gp-feedback" class="hidden rounded-xl p-3.5 text-xs font-medium"></div>
+
+              <button type="submit" id="gp-submit-btn" class="w-full py-3.5 rounded-xl btn-ink font-medium text-sm cursor-pointer">
+                Envoyer ma demande revendeur
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- PIED DE PAGE UNIFIÉ -->
+  <footer class="py-12 bg-[#F7F7F8] border-t warm-border text-xs text-[#52525B]">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="font-medium text-[#18181B]">Pizza Hub OS — Solution d'encaissement et de commande pour la restauration</div>
+      <div class="flex items-center gap-6 font-medium flex-wrap">
+        <a href="/#solution" class="hover:text-[#18181B] transition-colors">La solution</a>
+        <a href="/#tarifs" class="hover:text-[#18181B] transition-colors">Offre restaurateurs</a>
+        <a href="/#revendeurs" class="hover:text-[#18181B] transition-colors">Devenir revendeur</a>
+        <a href="/guides" class="text-[#18181B]">Guides</a>
+        <a href="/reseller.html" class="hover:text-[#18181B] transition-colors">Portail revendeurs</a>
+        <a href="/cockpit" class="hover:text-[#18181B] transition-colors">Cockpit Admin</a>
+        <a href="/legal.html" class="hover:text-[#18181B] transition-colors">Mentions légales &amp; CGV</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/guides-app.js?v=1105"></script>
+</body>
+</html>
