@@ -1,143 +1,98 @@
 # Pizza Hub OS
 
-Un écosystème complet pour la restauration indépendante que j'ai conçu et développé de bout en bout : site de commande en ligne marque blanche, borne tactile salle, caisse POS multi-TVA, écran cuisine KDS temps réel, studio d'écrans menus 4K, pont d'impression thermique ESC/POS et console multi-sites.
+Un logiciel de restauration que j'ai développé pour relier la prise de commande, la caisse, la cuisine et les écrans muraux sur une seule carte.
 
----
+> Projet personnel et portfolio : toutes les données affichées sont fictives (catalogue *Slice Up* en euros), les paiements et e-mails sont désactivés en démo, et le logiciel n'est pas certifié NF525.
 
-## À propos de ce dépôt
+![Borne de commande tactile Pizza Hub OS avec le catalogue fictif Slice Up](docs/screenshots/01-borne-commande.png)
+*La borne en salle : le client choisit sur place ou à emporter, filtre par régime alimentaire et compose sa commande.*
 
-Ce projet est une **démonstration technique et portfolio** figée sur son périmètre actuel :
-- **Données de démo** : catalogue fictif (*Slice Up*, devise euro), aucune donnée client réelle.
-- **Paiements et e-mails** : désactivés par défaut en local (`STRIPE_ENABLED=false`, `SMTP_ENABLED=false`).
-- **Fiscalité** : la clôture Z chaînée SHA-256 et l'export au format FEC 18 colonnes sont une démonstration d'architecture technique ; le logiciel n'est pas certifié NF525.
+## Pourquoi je l'ai construit
 
----
+Quand un restaurateur indépendant s'équipe, il finit souvent avec une tablette pour les commandes en ligne, une caisse séparée, des tickets papier en cuisine et des écrans menus figés. À chaque changement de prix ou rupture d'ingrédient, il faut tout ressaisir à plusieurs endroits.
 
-## Pourquoi j'ai construit Pizza Hub OS
+J'ai voulu voir jusqu'où je pouvais aller en construisant moi-même l'ensemble de la chaîne : une seule carte gérée depuis WordPress/WooCommerce, et des écrans web qui se mettent à jour en direct dès qu'une commande tombe ou passe au four.
 
-En restauration rapide ou pizzeria indépendante, ouvrir ou informatiser son établissement oblige souvent à empiler quatre outils incompatibles : une tablette pour les plateformes, une caisse séparée, des tickets papier qui se perdent au four et des écrans muraux figés.
+## Le parcours d'une commande
 
-Mon objectif a été de concevoir un système cohérent de A à Z qui retire toute cette complexité technique au restaurateur : une seule carte synchronisée partout, des thèmes prédéfinis, des actions en un clic et une communication temps réel entre la salle, le comptoir et la cuisine.
+Une commande passe d'un écran à l'autre sans ressaisie, via un serveur Node.js et Socket.IO.
 
----
+### 1. Prise de commande et encaissement en caisse POS
 
-## Ce que contient le système
+Les commandes de la borne ou du site arrivent au comptoir. En caisse, on peut aussi saisir directement une commande avec les tailles, bases, suppléments et remarques cuisine, tout en ventilant automatiquement les taux de TVA (5,5 %, 10 % et 20 %).
 
-| Surface | Technologie | Rôle |
-|---|---|---|
-| **Site de commande marque blanche** | Thème WordPress (`themes/pizza-hub-storefront`) | Boutique WooCommerce personnalisable avec ambiances prédéfinies |
-| **Extension de pilotage WordPress** | Plugin PHP (`plugins/pizza-hub-manager`) | Synchronisation catalogue, appairage 1-clic et verrouillage IP local des écrans |
-| **Borne tactile salle** | HTML / JS (`public/kiosk.html`) | Prise de commande en salle synchronisée avec la caisse (`AWAITING_PAYMENT`) |
-| **Caisse POS multi-TVA** | HTML / JS + Node.js (`public/pos.html`) | Encaissement, ventilation TVA 5,5 / 10 / 20 %, mode hors-ligne, clôture Z technique |
-| **Cuisine KDS (3 colonnes)** | HTML / JS + Socket.IO (`public/kitchen.kds2.html`) | Suivi temps réel *Garniture / Four / Comptoir*, minuteurs et appel bipeur |
-| **Studio Écrans Menus 4K** | HTML / JS (`public/tv-studio.html`) | Composition de murs d'écrans portrait 9:16 et paysage 16:9 (7 styles, 4 packs) |
-| **Suivi client & Table QR** | HTML / JS (`public/pickup.html`, `public/app.html`) | Affichage d'appel en salle et suivi de commande |
-| **Super-Admin & Modèle Revendeur** | HTML / JS + API (`public/super-admin.html`, `public/reseller.html`) | Isolation multi-tenant (SQLite RLS applicatif) et gestion de parc |
-| **Pont d'impression local** | Node.js (`print-bridge/bridge.js`) | Impression thermique ESC/POS 80 mm avec contrôle d'origine |
-| **Page de présentation** | HTML / Tailwind (`public/landing.html`) | Présentation interactive du projet et simulateur local |
+![Caisse POS Pizza Hub OS avec la modale d'options Pizza Margherita et le ticket en cours](docs/screenshots/02-caisse-pos.png)
+*La caisse comptoir : sélection des options produit, remarques rapides pour le pizzaiolo et calcul du ticket en direct.*
 
----
+### 2. Suivi en cuisine (KDS 3 colonnes)
 
-## Aperçus des écrans
+Dès que la commande est validée, le bon apparaît en cuisine dans trois colonnes : **Garniture**, **Four** et **Comptoir**. Chaque ticket embarque son minuteur et ses remarques.
 
-| Caisse POS comptoir | Cuisine KDS (3 colonnes) |
+![Écran cuisine KDS trois colonnes avec commandes en cuisson et prêtes au comptoir](docs/screenshots/03-cuisine-kds.png)
+*L'écran cuisine : on fait avancer les tickets d'un clic au fil de la préparation, sans papier qui se perd au coup de feu.*
+
+### 3. Appel client et écran de retrait
+
+Quand un bon passe en prêt au comptoir, l'écran de retrait en salle se met à jour en direct avec le numéro de commande et le numéro de bipeur.
+
+![Écran de retrait client affichant les commandes en préparation et prêtes au comptoir avec numéros de bipeur](docs/screenshots/05-suivi-retrait.png)
+*Le tableau de retrait en salle : les numéros en préparation à gauche, les commandes prêtes et leur bipeur à droite.*
+
+## Les autres écrans du projet
+
+### Studio d'écrans menus 4K
+
+J'ai ajouté un éditeur pour composer des murs de deux ou trois écrans TV (portrait 9:16 ou paysage 16:9) à partir de plusieurs styles prédéfinis, avec sauvegarde locale automatique.
+
+![Studio Écrans Menus 4K affichant plusieurs écrans portrait en cours d'édition](docs/screenshots/04-studio-menus-4k.png)
+*Le studio menus 4K : choix du pack d'écrans, édition des titres et aperçu immédiat avant diffusion plein écran.*
+
+### Page de présentation (desktop et mobile)
+
+Le dépôt inclut aussi une page de présentation locale qui explique le projet, affiche les captures réelles et propose un simulateur pédagogique de coûts commande directe.
+
+| Version desktop | Version mobile |
 |---|---|
-| ![Caisse POS](docs/screenshots/02-caisse-pos.png) | ![Cuisine KDS](docs/screenshots/03-cuisine-kds.png) |
+| ![Page de présentation desktop](docs/screenshots/06-landing-demo-desktop.png) | ![Page de présentation mobile](docs/screenshots/07-landing-demo-mobile.png) |
 
-| Studio Écrans Menus 4K | Borne tactile salle |
-|---|---|
-| ![Studio Menus 4K](docs/screenshots/04-studio-menus-4k.png) | ![Borne tactile](docs/screenshots/01-borne-commande.png) |
+## Comment c'est fait
 
----
+- **Backend temps réel** : Node.js, Express 5 et Socket.IO (`server.js`, 17 modules dans `routes/`, 14 services métier dans `services/`).
+- **Base de données** : SQLite en mode WAL (`db/sqlite-store.js`) pour pouvoir lancer la démo en une commande sans installer de serveur externe, avec cloisonnement par `tenant_id`.
+- **Site et administration WordPress** : un thème de boutique (`themes/pizza-hub-storefront`) et une extension PHP (`plugins/pizza-hub-manager`) qui gère la synchro catalogue, l'appairage des écrans et le verrouillage par IP locale.
+- **Impression thermique** : un petit pont Node.js local (`print-bridge/bridge.js`) pour imprimer des tickets 80 mm en ESC/POS.
+- **Sécurité et tests** : 46 tests automatisés (`node:test`) qui vérifient le recalcul des prix côté serveur, la TVA, le mode hors-ligne POS (`client_uuid`), le chaînage SHA-256 des clôtures, l'anti-SSRF, l'isolation entre comptes et l'absence de scripts inline (CSP stricte).
 
-## Architecture
+Le schéma complet et les choix techniques sont détaillés dans [docs/architecture.md](docs/architecture.md) et [docs/decisions-et-limites.md](docs/decisions-et-limites.md).
 
-```mermaid
-flowchart LR
-  WP["WordPress + WooCommerce<br/>(Plugin Manager + Thème Storefront)"]
-  API["Serveur Node.js / Express<br/>(server.js + routes/ + services/)"]
-  DB[("SQLite WAL<br/>Isolation tenant_id")]
-  WS["Socket.IO Temps Réel"]
+## Limites actuelles
 
-  WP <-->|"REST API + Appairage"| API
-  API <--> DB
-  API <--> WS
+Je préfère être clair sur ce que ce projet est — et n'est pas :
+- **Projet personnel / portfolio** : 0 client réel, aucune exploitation commerciale.
+- **Données fictives** : toutes les commandes et le catalogue *Slice Up* sont factices.
+- **Paiements et e-mails coupés** : Stripe et SMTP sont désactivés par défaut dans `.env.example`.
+- **Pas de certification NF525** : le journal chaîné SHA-256 et l'export FEC 18 colonnes montrent comment structurer ce type de logique, mais ne remplacent pas une certification fiscale officielle.
 
-  WS --> KIOSK["Borne Tactile (kiosk.html)"]
-  WS --> POS["Caisse POS (pos.html)"]
-  WS --> KDS["Cuisine KDS (kitchen.kds2.html)"]
-  WS --> TV["Studio Menus 4K (tv-studio.html)"]
-  WS --> PICKUP["Retrait & Bipeurs (pickup.html)"]
-  POS --> BRIDGE["Print Bridge ESC/POS 80mm"]
-```
+## Lancer la démo en local
 
-Détails complets dans [docs/architecture.md](docs/architecture.md).
-
----
-
-## Parcours de démonstration bout-en-bout
-
-Le scénario complet en 12 étapes (catalogue Slice Up en euros, options, multi-TVA, passage en caisse POS, cuisine KDS, bipeur, Studio Menus 4K, Mode 86 et clôture Z technique) est documenté dans [docs/demo-bout-en-bout.md](docs/demo-bout-en-bout.md).
-
----
-
-## Installation locale
-
-Prérequis : **Node.js 20+**. PHP 8.2+ et WordPress sont optionnels et nécessaires uniquement pour activer l'extension et le thème dans une instance WordPress locale.
+Prérequis : **Node.js 20+**. PHP 8.2+ et WordPress sont optionnels (uniquement si vous voulez tester l'extension et le thème dans un WordPress local).
 
 ```bash
-# 1. Installer les dépendances
 npm install
-
-# 2. Copier la configuration locale (mode démo, paiements et e-mails désactivés)
 cp .env.example .env
-
-# 3. Lancer la suite de 46 tests automatisés
 npm test
-
-# 4. Démarrer le serveur local
 npm start
 ```
 
-Ouvrir ensuite `http://localhost:3000/`.
+Une fois le serveur lancé, ouvrez `http://localhost:3000/` (accueil), `/kiosk.html` (borne), `/pos.html` (caisse), `/kitchen.kds2.html` (cuisine), `/tv-studio` (menus 4K) ou `/pickup.html` (retrait). Le parcours détaillé en 12 étapes est dans [docs/demo-bout-en-bout.md](docs/demo-bout-en-bout.md).
 
----
+## Documentation, licence et auteur
 
-## Variables d'environnement
+- [docs/demo-bout-en-bout.md](docs/demo-bout-en-bout.md) : parcours de test complet en local
+- [docs/architecture.md](docs/architecture.md) : architecture et flux temps réel
+- [docs/decisions-et-limites.md](docs/decisions-et-limites.md) : choix techniques et limites
+- [docs/securite-et-licences.md](docs/securite-et-licences.md) : sécurité, inventaire des assets et licences
+- [SECURITY.md](SECURITY.md) et [CHANGELOG.md](CHANGELOG.md)
 
-Toutes les variables sont documentées dans [.env.example](.env.example) :
-- `DEMO_MODE=true` : active l'environnement de démonstration isolé.
-- `STRIPE_ENABLED=false` et `SMTP_ENABLED=false` : désactivent par défaut tout paiement réel et tout envoi d'e-mail externe.
-- `SESSION_SECRET`, `ADMIN_SECRET`, `RESELLER_TOKEN_SECRET` : secrets cryptographiques locaux à définir dans `.env`.
-
----
-
-## Tests et sécurité
-
-La commande `npm test` exécute **46 tests automatisés** (`node:test`) :
-- Calculs de prix côté serveur, multi-TVA et anti-altération client (`tests/security-exploits/tour5-redteam-bypasses.test.js`) ;
-- Chaînage SHA-256 des clôtures, immutabilité SQLite, export FEC 18 colonnes et idempotence hors-ligne (`tests/v10-suite.test.js`) ;
-- Stocks ingrédients, recettes (BOM) et Mode 86 (`tests/inventory-bom.test.js`) ;
-- Bipeurs temps réel, suivi commande et catalogue hybride (`tests/buzzer-checklist-catalog.test.js`) ;
-- Isolation multi-tenant (RLS applicatif), protection locale IP/appairage, anti-SSRF, CSP stricte (0 script inline sur 13 pages HTML) et zéro-trust (`tests/security-hardening-v12.test.js`, `tests/zero-trust-security.test.js`, `tests/security-exploits/*.test.js`).
-
----
-
-## Documentation complémentaire
-
-- [docs/architecture.md](docs/architecture.md) : architecture technique, routes et flux temps réel
-- [docs/demo-bout-en-bout.md](docs/demo-bout-en-bout.md) : parcours reproductible en 12 étapes
-- [docs/decisions-et-limites.md](docs/decisions-et-limites.md) : arbitrages techniques et limites connues
-- [docs/securite-et-licences.md](docs/securite-et-licences.md) : contrôles de sécurité vérifiés, assets et licences
-- [SECURITY.md](SECURITY.md) : politique de sécurité
-- [CHANGELOG.md](CHANGELOG.md) : journal de bord
-
----
-
-## Licence
-
-Distribué sous licence **GNU GPL v2 ou ultérieure (`GPL-2.0-or-later`)** par cohérence avec les composants WordPress. Voir [LICENSE](LICENSE).
-
-## Auteur
-
-**Ernest OZKALE** — conception produit, architecture full-stack (Node.js, Express, SQLite, Socket.IO, PHP / WordPress / WooCommerce, HTML / CSS / Tailwind), sécurité applicative et tests automatisés.
+Distribué sous licence **GNU GPL v2 ou ultérieure** ([LICENSE](LICENSE)).  
+Réalisé par **Ernest OZKALE**.
